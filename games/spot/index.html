@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Spot the guest, an example of a game with a server of its own that's played with a
+     pointer and scored by time: the page plays with logic.js, and the server replays the
+     clicks with the same file to work out the score. See docs/games.md. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Spot the guest</title>
+  <link rel="stylesheet" href="../lib/style.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <h1>Spot the guest</h1>
+  <p class="muted">One guest is wanted, and stands somewhere in the crowd. Click or tap them as soon as you spot them: the faster, the more points, and a wrong guest costs 100. Three rounds, each crowd bigger than the last. There's music, which <em>Sound</em> turns off.</p>
+  <div class="bar">
+    <strong>Score: <span id="score">0</span></strong>
+    <span class="muted"><span id="round">Round 1 of 3</span> · worth <span id="reward">1000</span></span>
+    <button id="sound" type="button">Sound: on</button>
+    <button id="start">Play</button>
+  </div>
+  <canvas id="board" width="480" height="560"></canvas>
+  <p id="result" aria-live="polite"></p>
+  <h2>High scores</h2>
+  <p id="note" class="muted"></p>
+  <table><tbody id="scores"></tbody></table>
+</body>
+</html>

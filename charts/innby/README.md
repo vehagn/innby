@@ -125,9 +125,9 @@ Register `{admin.url}/login/oidc/callback` with the provider.
 
 ## Minigames
 
-The example games, Reaction, Snake, Tetris and Balloon, come as an image of their own,
-`ghcr.io/vehagn/innby-games`, tagged as Innby's is. To offer them on a hostname of their
-own, never the site's:
+The example games, Reaction, Snake, Tetris, Balloon and Spot the guest, come as an image
+of their own, `ghcr.io/vehagn/innby-games`, tagged as Innby's is. To offer them on a
+hostname of their own, never the site's:
 
 ```yaml
 games:
@@ -147,7 +147,8 @@ which proves the game's server to Innby, so keep them in a Secret:
 kubectl create secret generic innby-games-keys \
   --from-literal=INNBY_GAME_KEY_SNAKE="$(innby game-key snake)" \
   --from-literal=INNBY_GAME_KEY_TETRIS="$(innby game-key tetris)" \
-  --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)"
+  --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)" \
+  --from-literal=INNBY_GAME_KEY_SPOT="$(innby game-key spot)"
 ```
 
 or give them as `games.keys.values` (`snake: …`), which go into one the chart makes. Hosts

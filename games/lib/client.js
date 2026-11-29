@@ -1,6 +1,6 @@
 // What a game's page needs, in the browser: the guest's token from the address, rounds
 // from the game's server, a steady tick, the moves made, and the high score table. See
-// docs/games.md; snake/ and tetris/ use it.
+// docs/games.md; snake/, tetris/, balloon/ and spot/ use it.
 /**
  * The guest's score token and language, from the fragment Innby's link put them in.
  * They're taken out of the address bar, so a bookmark or a link to this page doesn't

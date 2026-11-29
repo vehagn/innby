@@ -83,9 +83,10 @@ extraConfig: {}
 #  INNBY_TRUST_FORWARDED: "true"
 
 # Minigames on the guests' pages (docs/games.md). With enabled, the chart runs the example
-# games' image, Reaction, Snake, Tetris and Balloon, on a hostname of its own, and lists
-# them for Innby. Or run games of your own, list them in extraConfig (INNBY_GAMES_URL,
-# INNBY_GAMES), and open the internal port to their servers with internal below.
+# games' image, Reaction, Snake, Tetris, Balloon and Spot the guest, on a hostname of its
+# own, and lists them for Innby. Or run games of your own, list them in extraConfig
+# (INNBY_GAMES_URL, INNBY_GAMES), and open the internal port to their servers with
+# internal below.
 games:
   enabled: false
   # Where guests reach the games: a hostname of its own, never the site's, e.g.
@@ -93,7 +94,7 @@ games:
   url: ""
   # INNBY_GAMES: the games guests are offered, the image's by default. Hosts turn them
   # on per event in the admin UI.
-  list: "reaction:time:Reaction; snake:points:server:Snake; tetris:points:server:Tetris; balloon:points:server:Balloon"
+  list: "reaction:time:Reaction; snake:points:server:Snake; tetris:points:server:Tetris; balloon:points:server:Balloon; spot:points:server:Spot the guest"
   image:
     repository: ghcr.io/vehagn/innby-games
     # Defaults to Innby's image's tag.

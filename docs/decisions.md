@@ -122,5 +122,7 @@ main steps, oldest first:
     by a crowd could have run a pod out of memory with; no link inside a link's text; no
     characters that turn text around; and the board in the benchmark, its worst page
     among them.
+29. Spot the guest, an example game played with a pointer: one guest to find in a crowd,
+    three rounds a game, the faster the better, scored by its own server as the others are.
 
 `git log` has the details.

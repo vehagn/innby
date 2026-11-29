@@ -5,6 +5,7 @@ import { random } from "../lib/random.js";
 import { Rounds } from "../lib/server.js";
 import * as balloon from "../balloon/logic.js";
 import * as snake from "../snake/logic.js";
+import * as spot from "../spot/logic.js";
 import * as tetris from "../tetris/logic.js";
 
 /** Plays a round as a browser does, with random moves, noting them. */
@@ -20,8 +21,8 @@ function play(logic, seed) {
   return { state, moves };
 }
 
-for (const logic of [snake, tetris, balloon]) {
-  test(`${logic.TICK_MS} ms ticks: the server scores a round as the browser played it`, () => {
+for (const [name, logic] of Object.entries({ snake, tetris, balloon, spot })) {
+  test(`${name}: the server scores a round as the browser played it`, () => {
     const rounds = new Rounds();
     const { round, seed } = rounds.start(0);
     const { state, moves } = play(logic, seed);
@@ -31,7 +32,7 @@ for (const logic of [snake, tetris, balloon]) {
     assert.match(rounds.finish(logic, round, moves, took).error, /no such round/);
   });
 
-  test(`${logic.TICK_MS} ms ticks: a round can't be faster than its moves`, () => {
+  test(`${name}: a round can't be faster than its moves`, () => {
     const rounds = new Rounds();
     const { round, seed } = rounds.start(0);
     const { state, moves } = play(logic, seed);
