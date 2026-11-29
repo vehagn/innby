@@ -5,6 +5,7 @@ import { describe, test } from "node:test";
 import { play } from "../lib/client.js";
 import * as balloon from "../balloon/logic.js";
 import * as snake from "../snake/logic.js";
+import * as spot from "../spot/logic.js";
 import * as tetris from "../tetris/logic.js";
 
 function deferred() {
@@ -149,16 +150,22 @@ function target(t, values = {}) {
 
 function pageBrowser(t, game, logic) {
   const keyboard = target(t);
+  // The document's own events: Spot the guest listens for the page going out of sight.
+  const page = target(t);
   const paint = Object.fromEntries(
-    ["clearRect", "fillRect", "beginPath", "arc", "fill", "moveTo", "lineTo", "stroke"]
+    ["clearRect", "fillRect", "beginPath", "arc", "fill", "moveTo", "lineTo", "stroke", "fillText"]
       .map((name) => [name, t.mock.fn()]),
   );
   const elements = Object.fromEntries(
-    ["score", "level", "lines", "result", "note", "scores"].map((id) => [id, target(t)]),
+    ["score", "level", "lines", "round", "reward", "result", "note", "scores", "sound"].map((id) => [id, target(t)]),
   );
   elements.start = target(t, { textContent: "Start", blur: t.mock.fn() });
+  // A canvas the size the rules give it, or Spot the guest's, whose rules know no pixels;
+  // shown at half that size and off the page's corner, as a stylesheet might.
+  const [width, height] = [logic.WIDTH ?? 480, logic.HEIGHT ?? 560];
   elements.board = target(t, {
-    width: logic.WIDTH, height: logic.HEIGHT,
+    width, height,
+    getBoundingClientRect: () => ({ left: 10, top: 20, width: width / 2, height: height / 2 }),
     getContext: t.mock.fn((kind) => {
       assert.equal(kind, "2d");
       return paint;
@@ -174,6 +181,8 @@ function pageBrowser(t, game, logic) {
     location: { hash: `#${new URLSearchParams(who)}`, pathname: `/${game}/`, search: "?test=1" },
     history,
     document: {
+      hidden: false,
+      addEventListener: page.addEventListener,
       getElementById: t.mock.fn((id) => {
         assert.ok(elements[id], `unexpected element: ${id}`);
         return elements[id];
@@ -313,10 +322,13 @@ describe("the game client and its pages", { concurrency: false }, () => {
     });
   }
 
-  for (const [game, logic, key, move] of [
+  for (const [game, logic, key, move, pointer] of [
     ["snake", snake, "ArrowRight", "right"],
     ["tetris", tetris, " ", "drop"],
     ["balloon", balloon, " ", "puff"],
+    // Spot the guest has no key or button, only a pointer on a guest in the crowd: here
+    // the second of the second row of the first, which is four a side.
+    ["spot", spot, null, null, { clientX: 10 + 100, clientY: 20 + 110 }],
   ]) {
     test(`${game}'s page recovers from a rejected submission and completes another round`, async (t) => {
       const clock = harness(t);
@@ -335,9 +347,10 @@ describe("the game client and its pages", { concurrency: false }, () => {
       function idleControls() {
         const requests = clock.requests.length;
         assert.doesNotThrow(() => {
-          browser.key(key);
+          if (key) browser.key(key);
           for (const button of browser.buttons) button.dispatch("click");
           board.dispatch("pointerdown");
+          if (pointer) board.dispatch("pointerdown", pointer);
         });
         assert.equal(clock.frames.size, 0);
         assert.equal(clock.requests.length, requests);
@@ -357,13 +370,15 @@ describe("the game client and its pages", { concurrency: false }, () => {
         await Promise.resolve();
         assert.equal(completion.status, "pending");
         assert.doesNotThrow(() => {
-          browser.key(key);
-          browser.buttons.find((button) => button.dataset.move === move).dispatch("click");
+          if (key) browser.key(key);
+          if (move) browser.buttons.find((button) => button.dataset.move === move).dispatch("click");
           board.dispatch("pointerdown");
         });
         await pump(clock, () => clock.requests.length === before + 2, logic.TICK_MS, 10_000, () => {
           // Hard drops reach Tetris's natural game over without thousands of redraws.
           if (game === "tetris") browser.key(key);
+          // A guest can be clicked only once the crowd shows, so the pointer keeps at it.
+          if (pointer) board.dispatch("pointerdown", pointer);
         });
         const submission = clock.requests.at(-1);
         assert.equal(submission.url, `api/rounds/page-${attempt}`);
@@ -372,6 +387,8 @@ describe("the game client and its pages", { concurrency: false }, () => {
         assert.equal(sent.lang, who.lang);
         assert.ok(sent.moves.length > 0, "the page's controls must reach the real round");
         assert.ok(sent.moves.every(([tick, name]) => Number.isInteger(tick) && logic.MOVES.includes(name)));
+        // Nothing from the pause, and then the guest under the pointer on the scaled canvas.
+        if (pointer) assert.deepEqual(sent.moves[0], [logic.LOOK_TICKS, "5"]);
         assert.equal(clock.frames.size, 0);
         assert.equal(start.disabled, true);
         assert.equal(completion.status, "pending");

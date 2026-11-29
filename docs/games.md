@@ -15,8 +15,10 @@ own, that talks to Innby's scores API. There are two kinds:
   to Innby's internal API with the game's key. The browser never says what it scored.
   [`games/snake/`](../games/snake/) and [`games/tetris/`](../games/tetris/) are two,
   meant to be copied: the browser plays with the game's rules, and the server replays
-  the moves with the same rules to score them. [`games/balloon/`](../games/balloon/) is
-  a third, with its rules in Rust, built to WebAssembly that both run.
+  the moves with the same rules to score them. [`games/spot/`](../games/spot/), Spot the
+  guest, is a third, played with a pointer and scored by how fast it goes.
+  [`games/balloon/`](../games/balloon/) is a fourth, with its rules in Rust, built to
+  WebAssembly that both run.
 
 [`games/serve.js`](../games/serve.js) serves the examples, with Node.js and no packages,
 and `just up` runs it on :8082.
@@ -138,7 +140,7 @@ send it.
 
 ### How the examples do it
 
-A round of Snake or Tetris goes:
+A round of Snake, Tetris or Spot the guest goes:
 
 1. The page asks its server for a round, `POST api/rounds`, and gets an id and a random
    seed. The server notes when.
@@ -163,6 +165,20 @@ Copy `games/snake/` and change three files:
 | `logic.js` | The rules, with no side effects: `start(seed)` returns a state with `tick`, `score` and `over`; `step(state, moves)` moves it on one tick; `TICK_MS` is how long a tick is, and `MOVES` names the moves there are. Take every random number from `random(seed)` in `../lib/random.js`, so a replay comes out the same. |
 | `page.js` | Draws the state, and wires the keys and buttons: `play`, `controls`, `scores` and `showScores` from `../lib/client.js` do the rest. |
 | `index.html` | The page, with buttons marked `data-move="{move}"` for touch screens. |
+
+A game needn't be played with keys. In `games/spot/` a move is a click on one of a
+crowd, named by its place, and the page turns a `pointerdown` on its canvas into one
+itself, without `controls`. Its score is the time taken, in ticks, and the server checks
+less of that than it may seem: a round can't be sent sooner than its ticks take, but it
+can take longer, and ticks stop while the page is out of sight. So going away from a
+crowd is a move too, `away`, which gives the round up: the page makes it on
+`visibilitychange`, and the replay scores it as the browser did. That stops a search at
+leisure in a screenshot, not a program: the seed gives the crowd, so one that reads it can
+send a perfect game, as a program can play any of these.
+
+Its music and sounds, in `sound.js`, are made in the browser with Web Audio rather than
+played from files, so the game still loads nothing from anywhere; they follow the states
+the page draws, start with the click on *Play*, as browsers require, and can be muted.
 
 `games/serve.js` finds a game by its `logic.js` and serves its API; add tests beside
 those in `games/test/`, which `just test` runs with `node --test`. List the game in
@@ -219,7 +235,8 @@ on its own hostname (`games.url`), with each game's key from a Secret:
 kubectl create secret generic innby-games-keys \
   --from-literal=INNBY_GAME_KEY_SNAKE="$(innby game-key snake)" \
   --from-literal=INNBY_GAME_KEY_TETRIS="$(innby game-key tetris)" \
-  --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)"
+  --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)" \
+  --from-literal=INNBY_GAME_KEY_SPOT="$(innby game-key spot)"
 ```
 
 ```yaml
