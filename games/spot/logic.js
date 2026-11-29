@@ -1,16 +1,16 @@
 // Spot the guest's rules: one guest is wanted, and stands once in a crowd of the others;
-// click them, and the sooner the better. A game is three rounds, each crowd bigger than
-// the last, and its score is what the three were worth. Pure and seeded, so the browser
+// click them, and the sooner the better. A game is five rounds, each crowd bigger than
+// the last, and its score is what the five were worth. Pure and seeded, so the browser
 // plays with it and the server replays the same game to score it; see ../lib/replay.js,
 // whose "round" is one whole game here.
 import { random } from "../lib/random.js";
 
 /** A tick is short, since the score is the time taken: a slower one would round it off. */
 export const TICK_MS = 50;
-/** Three rounds a game: enough for the crowd to grow, and over within a couple of minutes. */
-export const ROUNDS = 3;
+/** Five rounds a game: enough for the crowd to grow from a handful to a hundred, and over within a few minutes. */
+export const ROUNDS = 5;
 /** Each round's crowd is a square this many guests a side, so there's more to search each time. */
-export const SIZES = [4, 6, 8];
+export const SIZES = [4, 6, 8, 9, 10];
 /** How many guests there are to tell apart; the page draws each. Few, so the crowd is all near misses. */
 export const FACES = 4;
 /** The pause before each crowd, 1.5 s: time to see who's wanted before the clock starts. */

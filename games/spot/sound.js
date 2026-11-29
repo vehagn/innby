@@ -14,7 +14,7 @@ const TUNE = [0, null, 7, 4, 9, 7, 4, null, 2, null, 9, 5, 7, 4, 2, -3];
 /** Its bass, one to every four of the tune's notes. */
 const BASS = [-24, -17, -22, -20];
 /** An eighth in each round, in seconds: the tune hurries as the crowds grow. */
-const EIGHTHS = [0.19, 0.16, 0.135];
+const EIGHTHS = [0.19, 0.175, 0.16, 0.147, 0.135];
 
 function muted() {
   try {

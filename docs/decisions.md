@@ -123,6 +123,6 @@ main steps, oldest first:
     characters that turn text around; and the board in the benchmark, its worst page
     among them.
 29. Spot the guest, an example game played with a pointer: one guest to find in a crowd,
-    three rounds a game, the faster the better, scored by its own server as the others are.
+    five rounds a game, the faster the better, scored by its own server as the others are.
 
 `git log` has the details.
