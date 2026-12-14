@@ -32,6 +32,10 @@ static TLS: LazyLock<TlsConnector> = LazyLock::new(|| {
     let roots = rustls::RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
     };
+    // rustls 0.23.48 deprecated ring's provider for lacking post-quantum key exchange.
+    // sqlx and lettre are built on ring too, so aws-lc-rs here alone would add a C
+    // build to the musl cross-compilation and leave their connections as they are.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
