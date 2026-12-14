@@ -1,7 +1,7 @@
 # Development container for Innby: the Rust toolchain, cross-compilation to static
 # amd64 and arm64 musl binaries, clients for Postgres and Kubernetes, oha for `just
 # bench`, Node.js for the example games in games/, and a zsh with oh-my-zsh. Bump the pinned versions below and rebuild to upgrade.
-FROM docker.io/library/rust:1.99.1-trixie
+FROM docker.io/library/rust:1.100.1-trixie
 
 ARG USERNAME=dev
 ARG USER_UID=1000
