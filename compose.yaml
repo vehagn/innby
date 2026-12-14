@@ -19,7 +19,7 @@ x-innby: &innby
 
 services:
   db:
-    image: docker.io/library/postgres:18.6-trixie
+    image: docker.io/library/postgres:18.7-trixie
     environment:
       POSTGRES_USER: innby
       POSTGRES_PASSWORD: innby
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
 
   mail:
-    image: docker.io/axllent/mailpit:v1.33.0
+    image: docker.io/axllent/mailpit:v1.35.1
     ports:
       - 127.0.0.1:8025:8025
     restart: unless-stopped

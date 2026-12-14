@@ -342,7 +342,7 @@ build:
 # the base for each architecture, and jq adds the layer to its manifests.
 games_image := env("INNBY_GAMES_IMAGE", image + "-games")
 # nodejs26-debian13:nonroot, by digest.
-games_base := "gcr.io/distroless/nodejs26-debian13@sha256:9b945e92c1b5463a4b75f11e8417515e4bea7355f6adfd79ec220fbbe905dda8"
+games_base := "gcr.io/distroless/nodejs26-debian13@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9"
 games_oci_dir := justfile_directory() / "target/oci-games"
 
 # Writes the example games' amd64 and arm64 images as one OCI image index to
