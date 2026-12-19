@@ -175,16 +175,20 @@ insert into event_game (event_id, game) values
     ('00000000-5eed-7000-8000-000000000001', 'snake'),
     ('00000000-5eed-7000-8000-000000000001', 'tetris'),
     ('00000000-5eed-7000-8000-000000000001', 'balloon');
-insert into game_score (rsvp_id, game, score, scored_at) values
-    ('00000000-5eed-7000-8000-000000001001', 'reaction', 287, now() - interval '3 days'),
-    ('00000000-5eed-7000-8000-000000001006', 'reaction', 241, now() - interval '2 days'),
-    ('00000000-5eed-7000-8000-000000001101', 'reaction', 312, now() - interval '1 day'),
-    ('00000000-5eed-7000-8000-000000001009', 'reaction', 265, now() - interval '5 hours');
+insert into game_score (rsvp_id, event_id, game, score, scored_at)
+select rsvp_id::uuid, '00000000-5eed-7000-8000-000000000001', 'reaction', score, scored_at
+from (values
+    ('00000000-5eed-7000-8000-000000001001', 287, now() - interval '3 days'),
+    ('00000000-5eed-7000-8000-000000001006', 241, now() - interval '2 days'),
+    ('00000000-5eed-7000-8000-000000001101', 312, now() - interval '1 day'),
+    ('00000000-5eed-7000-8000-000000001009', 265, now() - interval '5 hours')
+) as played (rsvp_id, score, scored_at);
 -- The admin plays too, from the admin UI's Games tab.
 insert into game_host (id, event_id, host_name) values
     ('00000000-5eed-7000-8000-000000004001', '00000000-5eed-7000-8000-000000000001', 'admin');
-insert into game_host_score (host_id, game, host_role, score, scored_at) values
-    ('00000000-5eed-7000-8000-000000004001', 'reaction', 'admin', 258, now() - interval '1 day');
+insert into game_host_score (host_id, event_id, game, host_role, score, scored_at) values
+    ('00000000-5eed-7000-8000-000000004001', '00000000-5eed-7000-8000-000000000001', 'reaction',
+     'admin', 258, now() - interval '1 day');
 
 -- Julebord's board is open: a host's welcome with replies, a question, and a post voted
 -- below zero, which guests see folded away.

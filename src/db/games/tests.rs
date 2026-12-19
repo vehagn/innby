@@ -172,3 +172,22 @@ async fn a_host_plays_beside_the_guests_until_they_stop(db: PgPool) {
     event::delete(&db, other.id).await.unwrap();
     assert_eq!(playing(&db, other.id, "hagen").await.unwrap(), None);
 }
+
+#[sqlx::test]
+async fn the_database_keeps_scores_to_games_their_guests_event_offers(db: PgPool) {
+    let party = event::tests::event(&db).await;
+    let other = event::create(&db, &event::tests::details()).await.unwrap();
+    let kari = rsvp::create_invite(&db, party.id, "Kari", 1).await.unwrap();
+    offer(&db, other.id, &["quiz".into()]).await.unwrap();
+    // Kari's event doesn't offer the game, and a score can't claim she's at the other.
+    for event_id in [party.id, other.id] {
+        let stored = sqlx::query!(
+            "insert into game_score (rsvp_id, event_id, game, score) values ($1, $2, 'quiz', 1)",
+            kari.id,
+            event_id,
+        )
+        .execute(&db)
+        .await;
+        assert!(stored.is_err(), "{stored:?}");
+    }
+}

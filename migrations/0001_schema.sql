@@ -47,12 +47,49 @@ language sql immutable as $$
     ), true)
     from unnest(answers) answer
 $$;
+-- Whether a name a person gives, or a host gives a guest or a group, is one line of
+-- 1 to `longest` characters.
+create function name_ok(name text, longest int) returns boolean
+language sql immutable as $$
+    select length(name) between 1 and longest and name !~ '[[:cntrl:]]'
+$$;
+-- Whether an e-mail address is as the app keeps one (db::rsvp::normalize_email):
+-- trimmed and lower-case, with a local part and a domain with a dot in it. Looser than
+-- the app, never stricter, so whatever the app takes is stored.
+create function email_ok(email text) returns boolean
+language sql immutable as $$
+    select email = lower(email) and length(email) <= 254
+        and email ~ '^[^@[:space:][:cntrl:]]{1,64}@[^@[:space:][:cntrl:]]+$'
+        and split_part(email, '@', 2) ~ '^[^.-].*\..*[^.-]$'
+$$;
+-- The name a host logs in with, in the config, at the identity provider or made in the
+-- admin UI: the database ties it to no row, since a name from the config or the
+-- provider has none.
+create function login_name_ok(name text) returns boolean
+language sql immutable as $$
+    select name_ok(name, 254)
+$$;
+-- A host's role, for every event or for one: what admin::role::Role names.
+create function role_ok(role text) returns boolean
+language sql immutable as $$
+    select role in ('admin', 'creator', 'editor', 'organiser', 'viewer')
+$$;
+-- A minigame, by its id in INNBY_GAMES.
+create function game_ok(game text) returns boolean
+language sql immutable as $$
+    select game ~ '^[a-z0-9-]{1,40}$'
+$$;
+-- The random token a form carries, so that the same form sent twice makes one thing.
+create function form_token_ok(token text) returns boolean
+language sql immutable as $$
+    select token ~ '^[A-Za-z0-9_-]{16,64}$'
+$$;
 
 create type qr_shape as enum ('square', 'rounded', 'dots');
+create type qr_icon as enum ('none', 'heart', 'star', 'emoji');
 -- An event's message board: off, none at all, its posts kept; hidden, for hosts alone;
 -- hosts, where hosts post and guests read and vote; open, where guests post too.
 create type board_state as enum ('off', 'hidden', 'hosts', 'open');
-create type qr_icon as enum ('none', 'heart', 'star', 'emoji');
 
 -- One party, as the host describes it, with the style its QR codes are drawn in.
 create table event (
@@ -62,8 +99,7 @@ create table event (
     lang                text not null check (lang_ok(lang)),
     -- The name the host who made it logs in with, so a creator may delete it and give
     -- roles for it; null for one made from the command line, or by a user since deleted.
-    created_by          text check (length(created_by) between 1 and 254
-                                    and created_by !~ '[[:cntrl:]]'),
+    created_by          text check (login_name_ok(created_by)),
     -- The languages its pages are offered in, of those the site offers: empty for all
     -- of them. Its own language always is.
     langs               text[] not null default '{}' check (langs_ok(langs)),
@@ -88,8 +124,10 @@ create table event (
     -- like the title; none when it's empty in the event's language.
     open_questions      jsonb not null default '{}'
         check (texts_ok(open_questions, 1004, true)),
-    -- Dates show in the event's time zone, wherever the guest is.
-    time_zone           text not null default 'Europe/Oslo',
+    -- Dates show in the event's time zone, wherever the guest is. An IANA name, which
+    -- the app checks it knows; the database checks its shape.
+    time_zone           text not null default 'Europe/Oslo'
+        check (time_zone ~ '^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$' and length(time_zone) <= 64),
     -- Guests can answer until then; null means until the event starts.
     rsvp_deadline       timestamptz,
     qr_shape            qr_shape not null default 'rounded',
@@ -97,21 +135,24 @@ create table event (
     qr_color            text not null default '#00695c' check (qr_color ~ '^#[0-9a-f]{6}$'),
     qr_icon             qr_icon not null default 'none',
     -- The emoji in the middle, when qr_icon is 'emoji'.
-    qr_emoji            text not null default '' check (length(qr_emoji) <= 8),
+    qr_emoji            text not null default ''
+        check (length(qr_emoji) <= 8 and qr_emoji !~ '[[:cntrl:]]'),
     board               board_state not null default 'off'
 );
+
+-- No index on `starts_at`, by which events are listed and the janitor deletes them: a
+-- site has a handful of events, which a scan reads faster than an index.
 
 -- Sign-up links the host makes, one per group of people, e.g. "Climbing club". Anyone
 -- with a group's link can sign up with a name and gets their own RSVP link back.
 create table invite_group (
     id             uuid primary key default uuidv7(),
     event_id       uuid not null references event on delete cascade,
-    name           text not null
-        check (length(name) between 1 and 100 and name !~ '[[:cntrl:]]'),
+    name           text not null check (name_ok(name, 100)),
     -- How many people each sign-up may cover.
     max_party_size int not null default 2 check (max_party_size between 1 and 20),
     -- Bumped to revoke the group's link; part of the HMAC input.
-    link_nonce     int not null default 0,
+    link_nonce     int not null default 0 check (link_nonce >= 0),
     created_at     timestamptz not null default now(),
     -- For sign-ups to name their group and its event together.
     unique (id, event_id)
@@ -135,22 +176,23 @@ create table rsvp (
     -- invitation. A group with sign-ups can't be deleted.
     group_id         uuid,
     -- Label for invitations, self-given name for sign-ups.
-    name             text not null
-        check (length(name) between 1 and 100 and name !~ '[[:cntrl:]]'),
+    name             text not null check (name_ok(name, 100)),
     response         rsvp_response not null default 'pending',
     party_size       int not null default 1,
     max_party_size   int not null default 1 check (max_party_size between 1 and 20),
     name_display     name_display,
     -- Bumped to revoke the guest's link; part of the HMAC input.
-    link_nonce       int not null default 0,
+    link_nonce       int not null default 0 check (link_nonce >= 0),
     -- The guest's language, for their mail.
     lang             text not null check (lang_ok(lang)),
     -- Optional, normalised (trimmed, lower-case), only kept with consent.
-    email            text check (email = lower(email) and length(email) <= 254),
+    email            text check (email_ok(email)),
     email_status     email_status not null default 'none',
     email_consent_at timestamptz,
-    -- Version of the privacy notice the guest saw when they last acted.
-    privacy_version  text,
+    -- Version of the privacy notice the guest saw when they last acted: the date it was
+    -- written, as web::PRIVACY_VERSION.
+    privacy_version  text check (privacy_version ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'),
+    -- When they last said whether they're coming; none while they haven't.
     responded_at     timestamptz,
     created_at       timestamptz not null default now(),
     -- Their pick among the event's choices, by its place in the list; cleared when the
@@ -162,17 +204,21 @@ create table rsvp (
     -- For a sign-up: the random token of the form it was sent from, so that the same
     -- form sent again, as when the answer to the first was lost on the way, leads to
     -- this sign-up rather than making another.
-    sign_up_token    text check (sign_up_token ~ '^[A-Za-z0-9_-]{16,64}$'),
+    sign_up_token    text check (form_token_ok(sign_up_token)),
     foreign key (group_id, event_id) references invite_group (id, event_id),
-    -- For posts on the board to name their guest and its event together.
+    -- For posts on the board and scores in games to name their guest and its event
+    -- together.
     unique (id, event_id),
     check (party_size between 1 and max_party_size),
+    check (response = 'pending' or responded_at is not null),
+    check (sign_up_token is null or group_id is not null),
     check ((email is null) = (email_status = 'none')),
     check ((email_consent_at is null) = (email is null))
 );
 
 -- An event's guests, in the order they came (the ids are UUIDv7).
 create index rsvp_event on rsvp (event_id, id);
+-- A group's sign-ups, so a group with some isn't deleted, and one sent twice is found.
 create index rsvp_group on rsvp (group_id) where group_id is not null;
 create unique index rsvp_sign_up_token on rsvp (group_id, sign_up_token)
     where sign_up_token is not null;
@@ -182,6 +228,35 @@ create unique index rsvp_sign_up_token on rsvp (group_id, sign_up_token)
 -- index also finds every event an address is confirmed for, as /lost asks.
 create unique index rsvp_confirmed_email_uq on rsvp (email, event_id)
     where email_status = 'confirmed';
+-- Addresses never confirmed, which the janitor forgets once their time is up: few at
+-- any time, so it needn't read every guest of every event to find them.
+create index rsvp_unconfirmed on rsvp (email_consent_at) where email_status = 'unconfirmed';
+
+-- Hosts who log in with a password, made by an admin on the admin UI's Users tab, beside
+-- those in the config (INNBY_ADMIN_USER, INNBY_ADMIN_USERS), whose names they can't take.
+-- Unlike the other login tables, this holds personal data, a host's user name and, if
+-- they have one, their e-mail address, kept until an admin deletes them.
+create table admin_user (
+    -- Distinguishes this account from any later one with the same login name.
+    id            uuid not null unique default uuidv7(),
+    -- With a letter or digit, so its page's address is never `/users/..`. A name never
+    -- changes, so mail to the user names them by it.
+    name          text primary key
+        check (name ~ '^[A-Za-z0-9._@-]{1,100}$' and name ~ '[A-Za-z0-9]'),
+    -- Their role for every event; null for none, so they see only the events that give
+    -- them one.
+    role          text check (role_ok(role)),
+    -- argon2, as `innby hash-password` makes it; none until they set one from the link an
+    -- admin had mailed them.
+    password_hash text check (password_hash like '$argon2%'),
+    -- Optional, normalised (trimmed, lower-case): for a link to set a new password, which
+    -- they or an admin may ask for.
+    email         text unique check (email_ok(email)),
+    -- Bumped by a new password. Sessions carry it, so a new password logs the user out
+    -- everywhere.
+    version       int not null default 0 check (version >= 0),
+    created_at    timestamptz not null default now()
+);
 
 create type outbox_kind as enum (
     'confirm_email', 'email_in_use', 'rsvp_link', 'reminder', 'event_changed',
@@ -190,26 +265,30 @@ create type outbox_kind as enum (
 
 -- Mail jobs for `innby mailer`, written in the same transaction as the change that
 -- causes them: to a guest, in their language, or to a host made in the admin UI, about
--- their password, in the language of the page that asked for it.
+-- their password, in the language of the page that asked for it. Mail goes with whoever
+-- it's to.
 create table outbox (
     id          bigint generated always as identity primary key,
     rsvp_id     uuid references rsvp on delete cascade,
-    admin_user  text,
+    admin_user  text references admin_user (name) on delete cascade,
     lang        text check (lang_ok(lang)),
     kind        outbox_kind not null,
     created_at  timestamptz not null default now(),
-    attempts    int not null default 0,
+    attempts    int not null default 0 check (attempts >= 0),
     next_try_at timestamptz not null default now(),
     sent_at     timestamptz,
+    -- Why the last try failed, in the code's words (cause::Cause), never the server's.
     last_error  text,
     check (num_nonnulls(rsvp_id, admin_user) = 1),
     check ((admin_user is null) = (lang is null)),
     check ((admin_user is null) = (kind not in ('password_reset', 'password_set')))
 );
 
+-- Mail still to send, for the mailer.
 create index outbox_due on outbox (next_try_at) where sent_at is null;
-create index outbox_rsvp on outbox (rsvp_id);
-create index outbox_admin_user on outbox (admin_user) where admin_user is not null;
+-- A guest's or a host's mail by kind, so the same mail isn't queued twice.
+create index outbox_rsvp on outbox (rsvp_id, kind) where rsvp_id is not null;
+create index outbox_admin_user on outbox (admin_user, kind) where admin_user is not null;
 
 -- A role for one event: an admin's role is for every event, so it's not among them.
 create type event_role as enum ('viewer', 'organiser', 'editor');
@@ -220,8 +299,7 @@ create type event_role as enum ('viewer', 'organiser', 'editor');
 -- than their own role allows for it. Deleted with the event.
 create table event_access (
     event_id  uuid not null references event on delete cascade,
-    user_name text not null
-        check (length(user_name) between 1 and 254 and user_name !~ '[[:cntrl:]]'),
+    user_name text not null check (login_name_ok(user_name)),
     role      event_role not null,
     primary key (event_id, user_name)
 );
@@ -243,7 +321,7 @@ create table site_languages (
 -- the same form sent again, as when the answer to the first was lost on the way, goes
 -- where the first went rather than making it all again. No personal data.
 create table admin_form_sent (
-    token   text primary key check (token ~ '^[A-Za-z0-9_-]{16,64}$'),
+    token   text primary key check (form_token_ok(token)),
     -- The admin page the form led to.
     page    text not null check (length(page) <= 200),
     sent_at timestamptz not null default now()
@@ -252,9 +330,9 @@ create table admin_form_sent (
 -- The host's logins, kept as LLDAP keeps them. A login gets a JWT that lasts a day and a
 -- refresh token that gets new JWTs for a month.
 
--- Refresh tokens, by their keyed hash.
+-- Refresh tokens, by their keyed hash (HMAC-SHA-512).
 create table admin_refresh_token (
-    digest     bytea primary key,
+    digest     bytea primary key check (octet_length(digest) = 64),
     expires_at timestamptz not null
 );
 
@@ -264,52 +342,30 @@ create table admin_revoked_jwt (
     expires_at timestamptz not null
 );
 
--- Hosts who log in with a password, made by an admin on the admin UI's Users tab, beside
--- those in the config (INNBY_ADMIN_USER, INNBY_ADMIN_USERS), whose names they can't take.
--- Unlike the other login tables, this holds personal data, a host's user name and, if
--- they have one, their e-mail address, kept until an admin deletes them.
-create table admin_user (
-    -- Distinguishes this account from any later one with the same login name.
-    id            uuid not null unique default uuidv7(),
-    -- With a letter or digit, so its page's address is never `/users/..`.
-    name          text primary key
-        check (name ~ '^[A-Za-z0-9._@-]{1,100}$' and name ~ '[A-Za-z0-9]'),
-    -- Their role for every event; null for none, so they see only the events that give
-    -- them one.
-    role          text check (role in ('admin', 'creator', 'editor', 'organiser', 'viewer')),
-    -- argon2, as `innby hash-password` makes it; none until they set one from the link an
-    -- admin had mailed them.
-    password_hash text check (password_hash like '$argon2%'),
-    -- Optional, normalised (trimmed, lower-case): for a link to set a new password, which
-    -- they or an admin may ask for.
-    email         text unique check (email = lower(email) and length(email) <= 254),
-    -- Bumped by a new password. Sessions carry it, so a new password logs the user out
-    -- everywhere.
-    version       int not null default 0,
-    created_at    timestamptz not null default now()
-);
-
--- Mail to a host goes with them.
-alter table outbox add foreign key (admin_user) references admin_user (name)
-    on delete cascade;
-
 -- The minigames an event offers, by their id in INNBY_GAMES. The games themselves are
 -- served elsewhere; see docs/games.md.
 create table event_game (
     event_id uuid not null references event on delete cascade,
-    game     text not null check (game ~ '^[a-z0-9-]{1,40}$'),
+    game     text not null check (game_ok(game)),
     primary key (event_id, game)
 );
 
 -- Each guest's best score in each game, and only that: points, or milliseconds taken.
--- Deleted with the guest, and when the event stops offering the game.
+-- Deleted with the guest, and when the event stops offering the game: the score names
+-- the guest's event and the game together, so the database holds to both.
 create table game_score (
-    rsvp_id   uuid not null references rsvp on delete cascade,
-    game      text not null check (game ~ '^[a-z0-9-]{1,40}$'),
+    rsvp_id   uuid not null,
+    event_id  uuid not null,
+    game      text not null,
     score     bigint not null check (score between 0 and 1000000000000),
     scored_at timestamptz not null default now(),
-    primary key (rsvp_id, game)
+    primary key (rsvp_id, game),
+    foreign key (rsvp_id, event_id) references rsvp (id, event_id) on delete cascade,
+    foreign key (event_id, game) references event_game on delete cascade
 );
+
+-- A game's high score table, and its scores to delete when the event stops offering it.
+create index game_score_table on game_score (event_id, game, score);
 
 -- Hosts who play an event's games from the admin UI, by the name they log in with. A
 -- host's score token names this row, so deleting it, when they stop playing, stops
@@ -317,23 +373,28 @@ create table game_score (
 create table game_host (
     id        uuid primary key default uuidv7(),
     event_id  uuid not null references event on delete cascade,
-    host_name text not null
-        check (length(host_name) between 1 and 254 and host_name !~ '[[:cntrl:]]'),
-    unique (event_id, host_name)
+    host_name text not null check (login_name_ok(host_name)),
+    unique (event_id, host_name),
+    -- For scores to name their host and its event together.
+    unique (id, event_id)
 );
 
 -- Each playing host's best score in each game, as `game_score` is a guest's, with their
 -- role for the event when they set it, which the score is signed with. Deleted with
 -- the host's row, and when the event stops offering the game.
 create table game_host_score (
-    host_id   uuid not null references game_host on delete cascade,
-    game      text not null check (game ~ '^[a-z0-9-]{1,40}$'),
-    host_role text not null
-        check (host_role in ('admin', 'creator', 'editor', 'organiser', 'viewer')),
+    host_id   uuid not null,
+    event_id  uuid not null,
+    game      text not null,
+    host_role text not null check (role_ok(host_role)),
     score     bigint not null check (score between 0 and 1000000000000),
     scored_at timestamptz not null default now(),
-    primary key (host_id, game)
+    primary key (host_id, game),
+    foreign key (host_id, event_id) references game_host (id, event_id) on delete cascade,
+    foreign key (event_id, game) references event_game on delete cascade
 );
+
+create index game_host_score_table on game_host_score (event_id, game, score);
 
 -- Posts on an event's message board (`event.board`), each a thread's first or a reply to
 -- another of the same event's. A guest's or a host's: a guest by their RSVP, shown as on
@@ -346,8 +407,8 @@ create table board_post (
     parent_id  uuid,
     thread_id  uuid,
     rsvp_id    uuid,
-    host_name  text check (length(host_name) between 1 and 254 and host_name !~ '[[:cntrl:]]'),
-    host_role  text check (host_role in ('admin', 'creator', 'editor', 'organiser', 'viewer')),
+    host_name  text check (login_name_ok(host_name)),
+    host_role  text check (role_ok(host_role)),
     -- Lines and tabs allowed. None for a post deleted, or whose guest was, which stays,
     -- empty, while there are replies to it.
     body       text check (length(body) between 1 and 2000
@@ -363,6 +424,7 @@ create table board_post (
     check ((body is null) = (rsvp_id is null and host_name is null))
 );
 
+-- An event's posts, in the order they were written (the ids are UUIDv7).
 create index board_post_event on board_post (event_id, id);
 create index board_post_parent on board_post (parent_id) where parent_id is not null;
 create index board_post_thread on board_post (thread_id) where thread_id is not null;
@@ -397,8 +459,7 @@ create index board_vote_rsvp on board_vote (rsvp_id);
 -- Deleted with the post, and so with the event.
 create table board_host_vote (
     post_id   uuid not null references board_post on delete cascade,
-    host_name text not null
-        check (length(host_name) between 1 and 254 and host_name !~ '[[:cntrl:]]'),
+    host_name text not null check (login_name_ok(host_name)),
     vote      smallint not null check (vote in (-1, 1)),
     primary key (post_id, host_name)
 );

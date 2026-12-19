@@ -486,9 +486,9 @@ Everything on the board, posts, replies and votes, is deleted with its event.
 
 ## Data and retention
 
-The schema is one commented file,
-[`migrations/0001_schema.sql`](../migrations/0001_schema.sql), which changes in place
-until Innby is live. Every table, with how they hang together: a solid line is a foreign
+The schema is the commented
+[`migrations/0001_schema.sql`](../migrations/0001_schema.sql), as first released, and
+the migrations after it, each a change of its own. Every table, with how they hang together: a solid line is a foreign
 key, a dashed one a login name the database doesn't tie to a row, since a name in the
 config or at the provider has no row. The tables on their own are the admin's logins and
 settings.
@@ -501,6 +501,8 @@ erDiagram
     event ||--o{ event_access : "gives a role for"
     event ||--o{ event_game : offers
     rsvp ||--o{ game_score : "has a best"
+    event_game ||--o{ game_score : "kept while offered"
+    event_game ||--o{ game_host_score : "kept while offered"
     event ||--o{ game_host : "has playing hosts"
     game_host ||--o{ game_host_score : "has a best"
     event ||--o{ board_post : "has on its board"
@@ -588,7 +590,8 @@ erDiagram
     }
     game_score {
         uuid rsvp_id PK, FK
-        text game PK
+        uuid event_id FK "the guest's"
+        text game PK, FK
         bigint score "points or ms"
         timestamptz scored_at
     }
@@ -599,7 +602,8 @@ erDiagram
     }
     game_host_score {
         uuid host_id PK, FK
-        text game PK
+        uuid event_id FK "the host's row's"
+        text game PK, FK
         text host_role "theirs when they set it"
         bigint score "points or ms"
         timestamptz scored_at
