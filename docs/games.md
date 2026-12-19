@@ -259,9 +259,9 @@ in `games.internal.podLabels`.
 ## How Innby keeps scores
 
 Only each guest's best score in each game is kept, in `game_score`, beside the games an
-event offers in `event_game` (`migrations/0001_schema.sql`). A score goes with its guest,
-when the event stops offering the game, and with the event, 30 days after it starts. A
-guest's export includes their scores, and the privacy notice says all this. The code is
+event offers in `event_game` (`migrations/`). A score names its guest's event and the
+game together, so the database deletes it with its guest, when the event stops offering
+the game, and with the event, 30 days after it starts. A guest's export includes their scores, and the privacy notice says all this. The code is
 in `src/web/games.rs` (the guest's page and the API), `src/admin/games.rs` (the Games
 tab), `src/db/games.rs` and `src/config/games.rs`.
 

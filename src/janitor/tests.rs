@@ -158,11 +158,12 @@ async fn sweeps_expired_logins_and_form_tokens(db: PgPool) {
         SignedDuration::from_hours(1),
         SignedDuration::from_hours(24),
     );
-    // Saving one sweeps those expired before it, so the expired one goes in last.
-    admin_login::save_refresh_token(&db, b"current", now + hour)
+    // Saving one sweeps those expired before it, so the expired one goes in last. A
+    // digest is an HMAC-SHA-512's 64 bytes.
+    admin_login::save_refresh_token(&db, &[1; 64], now + hour)
         .await
         .unwrap();
-    admin_login::save_refresh_token(&db, b"expired", now - hour)
+    admin_login::save_refresh_token(&db, &[2; 64], now - hour)
         .await
         .unwrap();
     let (gone, kept) = (uuid::Uuid::from_u128(1), uuid::Uuid::from_u128(2));

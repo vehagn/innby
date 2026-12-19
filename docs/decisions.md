@@ -126,6 +126,8 @@ main steps, oldest first:
 29. Spot the guest, an example game played with a pointer: one guest to find in a crowd,
     five rounds a game, the faster the better, scored by its own server as the others are.
 30. Live, with v0.12.1: its schema is the baseline, and every change after it a
-    migration of its own.
+    migration of its own. The first is the schema gone over once more: an index for each
+    query that grows with the guests, scores tied to the games their event offers, and a
+    few more of what the app checks.
 
 `git log` has the details.

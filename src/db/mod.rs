@@ -74,16 +74,24 @@ pub async fn ping(pool: &PgPool) -> sqlx::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use sqlx::PgPool;
+
     use super::MIGRATOR;
 
     /// Every migration, by version, with the SHA-384 sqlx checks it by. A migration on
     /// main may have run on a database already, which would then refuse to migrate if
     /// it changed, and a database made new would differ from one that ran it before.
     /// So a checksum here is added with its migration, and never changed after.
-    const CHECKSUMS: &[(i64, &str)] = &[(
-        1,
-        "9f0d5893d599e37e5870cd0e95acae61230070a535bab8d4790f3519fefbde9e8f7492344894f8d14e432b7552491be0",
-    )];
+    const CHECKSUMS: &[(i64, &str)] = &[
+        (
+            1,
+            "9f0d5893d599e37e5870cd0e95acae61230070a535bab8d4790f3519fefbde9e8f7492344894f8d14e432b7552491be0",
+        ),
+        (
+            2,
+            "a9e7a51fe9d01612292f65007969b35055125cb460583cbe47ff100ac0c3263d8efc4d539fa0968d5f09d5d83d2273a6",
+        ),
+    ];
 
     #[test]
     fn migrations_are_numbered_in_order_and_never_change() {
@@ -113,5 +121,92 @@ mod tests {
             CHECKSUMS.len(),
             "a migration in CHECKSUMS is gone"
         );
+    }
+
+    /// The first install went live on v0.12.1, whose schema is migration 1, so a database
+    /// with what that wrote has to run every later migration and keep it all. Plain SQL,
+    /// as the queries here are for the newest schema.
+    #[sqlx::test(migrations = false)]
+    async fn a_database_live_on_v0_12_1_migrates_with_its_data(db: PgPool) {
+        MIGRATOR.run_to(1, &db).await.unwrap();
+        sqlx::raw_sql(
+            r#"
+            insert into event (id, lang, title, starts_at) values
+                ('00000000-0000-7000-8000-000000000001', 'nb', '{"nb": "Fest"}', now());
+            insert into invite_group (id, event_id, name) values
+                ('00000000-0000-7000-8000-000000000002',
+                 '00000000-0000-7000-8000-000000000001', 'Klatreklubben');
+            insert into rsvp (id, event_id, name, lang, max_party_size) values
+                ('00000000-0000-7000-8000-000000000003',
+                 '00000000-0000-7000-8000-000000000001', 'Kari', 'nb', 2);
+            update rsvp set response = 'attending', responded_at = now(), party_size = 2,
+                choice = 1, answers = '{"Vi kjører"}', privacy_version = '2026-11-24',
+                email = 'kari@example.com', email_status = 'unconfirmed',
+                email_consent_at = now();
+            insert into rsvp (event_id, group_id, name, response, lang, privacy_version,
+                responded_at, sign_up_token) values
+                ('00000000-0000-7000-8000-000000000001',
+                 '00000000-0000-7000-8000-000000000002', 'Per', 'attending', 'nb',
+                 '2026-11-24', now(), 'abcdefghijklmnop');
+            insert into admin_user (name, role, email) values
+                ('liv', 'editor', 'liv@example.com');
+            insert into admin_refresh_token (digest, expires_at) values
+                (decode(repeat('ab', 64), 'hex'), now() + interval '1 day');
+            insert into outbox (rsvp_id, kind) values
+                ('00000000-0000-7000-8000-000000000003', 'confirm_email');
+            insert into outbox (admin_user, lang, kind) values ('liv', 'nb', 'password_set');
+            insert into event_game (event_id, game) values
+                ('00000000-0000-7000-8000-000000000001', 'snake');
+            insert into game_score (rsvp_id, game, score) values
+                ('00000000-0000-7000-8000-000000000003', 'snake', 40);
+            insert into game_host (id, event_id, host_name) values
+                ('00000000-0000-7000-8000-000000000004',
+                 '00000000-0000-7000-8000-000000000001', 'liv');
+            insert into game_host_score (host_id, game, host_role, score) values
+                ('00000000-0000-7000-8000-000000000004', 'snake', 'editor', 50);
+            insert into board_post (event_id, rsvp_id, body) values
+                ('00000000-0000-7000-8000-000000000001',
+                 '00000000-0000-7000-8000-000000000003', 'Hei!');
+            "#,
+        )
+        .execute(&db)
+        .await
+        .unwrap();
+        // Every table's rows, but for columns added since.
+        let kept = "select jsonb_object_agg(name, rows) from (
+            select 'rsvp' as name, jsonb_agg(to_jsonb(r) order by id) as rows from rsvp r
+            union all select 'outbox', jsonb_agg(to_jsonb(o) order by id) from outbox o
+            union all select 'admin_user', jsonb_agg(to_jsonb(u)) from admin_user u
+            union all select 'post', jsonb_agg(to_jsonb(p)) from board_post p
+            union all select 'score', jsonb_agg(to_jsonb(s)) from game_score s
+            union all select 'host_score', jsonb_agg(to_jsonb(s)) from game_host_score s
+            ) as tables";
+        let rows = || sqlx::query_scalar::<_, serde_json::Value>(kept).fetch_one(&db);
+        let before = rows().await.unwrap();
+        MIGRATOR.run(&db).await.unwrap();
+        let after = rows().await.unwrap();
+        for (table, rows) in before.as_object().unwrap() {
+            let (rows, after) = (rows.as_array().unwrap(), after[table].as_array().unwrap());
+            assert_eq!(rows.len(), after.len(), "{table}");
+            for (row, after) in rows.iter().zip(after) {
+                for (column, value) in row.as_object().unwrap() {
+                    assert_eq!(value, &after[column], "{table}.{column}");
+                }
+            }
+        }
+
+        // v0.12.1's pods serve on while the new ones start, and keep scores without
+        // naming the event.
+        for score in [
+            "insert into game_score (rsvp_id, game, score)
+             select id, 'snake', 60 from rsvp where name = 'Per' returning event_id",
+            "insert into game_host_score (host_id, game, host_role, score)
+             select id, 'snake', 'editor', 70 from game_host
+             on conflict (host_id, game) do update set score = excluded.score
+             returning event_id",
+        ] {
+            let event: uuid::Uuid = sqlx::query_scalar(score).fetch_one(&db).await.unwrap();
+            assert_eq!(event.as_u128() & 0xff, 1, "{score}");
+        }
     }
 }

@@ -507,6 +507,8 @@ erDiagram
     event ||--o{ event_access : "gives a role for"
     event ||--o{ event_game : offers
     rsvp ||--o{ game_score : "has a best"
+    event_game ||--o{ game_score : "kept while offered"
+    event_game ||--o{ game_host_score : "kept while offered"
     event ||--o{ game_host : "has playing hosts"
     game_host ||--o{ game_host_score : "has a best"
     event ||--o{ board_post : "has on its board"
@@ -594,7 +596,8 @@ erDiagram
     }
     game_score {
         uuid rsvp_id PK, FK
-        text game PK
+        uuid event_id FK "the guest's"
+        text game PK, FK
         bigint score "points or ms"
         timestamptz scored_at
     }
@@ -605,7 +608,8 @@ erDiagram
     }
     game_host_score {
         uuid host_id PK, FK
-        text game PK
+        uuid event_id FK "the host's row's"
+        text game PK, FK
         text host_role "theirs when they set it"
         bigint score "points or ms"
         timestamptz scored_at

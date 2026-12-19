@@ -70,25 +70,9 @@ pub async fn offered(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Ve
 }
 
 /// Offers these games at the event, and no others. A game it stops offering takes its
-/// scores with it.
+/// scores with it: they name the game the event offers, so the database deletes them.
 pub async fn offer(db: &PgPool, event_id: Uuid, games: &[String]) -> sqlx::Result<()> {
     let mut tx = db.begin().await?;
-    sqlx::query!(
-        "delete from game_score where game <> all($2)
-         and rsvp_id in (select id from rsvp where event_id = $1)",
-        event_id,
-        games,
-    )
-    .execute(&mut *tx)
-    .await?;
-    sqlx::query!(
-        "delete from game_host_score where game <> all($2)
-         and host_id in (select id from game_host where event_id = $1)",
-        event_id,
-        games,
-    )
-    .execute(&mut *tx)
-    .await?;
     sqlx::query!(
         "delete from event_game where event_id = $1 and game <> all($2)",
         event_id,
@@ -120,11 +104,12 @@ pub async fn record(
     sqlx::query_scalar!(
         r#"
         with offered as (
-            select r.id from rsvp r
+            select r.id, r.event_id from rsvp r
             join event_game g on g.event_id = r.event_id and g.game = $2
             where r.id = $1
         ), kept as (
-            insert into game_score (rsvp_id, game, score) select id, $2, $3 from offered
+            insert into game_score (rsvp_id, event_id, game, score)
+            select id, event_id, $2, $3 from offered
             on conflict (rsvp_id, game) do update set score = excluded.score, scored_at = now()
             where case when $4 then excluded.score > game_score.score
                        else excluded.score < game_score.score end
@@ -154,12 +139,12 @@ pub async fn record_host(
     sqlx::query_scalar!(
         r#"
         with offered as (
-            select h.id from game_host h
+            select h.id, h.event_id from game_host h
             join event_game g on g.event_id = h.event_id and g.game = $2
             where h.id = $1
         ), kept as (
-            insert into game_host_score (host_id, game, host_role, score)
-            select id, $2, $3, $4 from offered
+            insert into game_host_score (host_id, event_id, game, host_role, score)
+            select id, event_id, $2, $3, $4 from offered
             on conflict (host_id, game) do update
             set score = excluded.score, host_role = excluded.host_role, scored_at = now()
             where case when $5 then excluded.score > game_host_score.score
@@ -235,11 +220,11 @@ pub async fn table(
             select r.id, false as host, r.name, r.response, r.name_display,
                 null::text as role, s.score, s.scored_at
             from game_score s join rsvp r on r.id = s.rsvp_id
-            where r.event_id = $1 and s.game = $2
+            where s.event_id = $1 and s.game = $2
             union all
             select h.id, true, h.host_name, null, null, s.host_role, s.score, s.scored_at
             from game_host_score s join game_host h on h.id = s.host_id
-            where h.event_id = $1 and s.game = $2
+            where s.event_id = $1 and s.game = $2
         ) as line
         order by case when $3 then -score else score end, scored_at
         limit $4

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "insert into game_score (rsvp_id, event_id, game, score) values ($1, $2, 'quiz', 1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2b43f2200c0ea0ce5fef597d8b75f351ed2e4747d6bcb3ab3ce066fb16e082f"
+}
