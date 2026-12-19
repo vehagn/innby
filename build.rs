@@ -36,7 +36,8 @@ fn main() {
 
     let dest = Path::new(&env::var("OUT_DIR").expect("cargo sets it")).join("languages.rs");
     fs::write(dest, out).expect("writing languages.rs");
-    for dir in ["locales", "templates/privacy"] {
+    // And migrations/, which `sqlx::migrate!` compiles in but can't watch for a new file.
+    for dir in ["locales", "templates/privacy", "migrations"] {
         println!("cargo::rerun-if-changed={dir}");
     }
 }

@@ -211,6 +211,7 @@ the database's section above.
 
 The chart is released with the app, under the same version, so `--version` picks both.
 `image.tag` or `image.digest` pins another image. The site's pods run the database
-migrations before they start, taking a lock so that replicas don't run them twice.
-Until Innby is live its one schema file changes in place, so a database made by an
-earlier version won't migrate: drop it and let the pods make it again.
+migrations before they start, taking a lock so that replicas don't run them twice. A
+migration suits the release before it too, so the old pods serve on while the new ones
+start. A database made by a version before 1.0 won't migrate, since the schema changed
+in place until then: drop it and let the pods make it again.

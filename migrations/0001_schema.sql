@@ -1,12 +1,13 @@
--- Innby's schema. Events hold everything else: their guests' answers, the group links
--- guests sign up through, the mail queued for those guests, who besides the hosts may
--- see the event, the games it offers with their scores, and its message board; deleting
--- an event deletes all of it. The admin's login tables stand apart; of them, only the password users an
--- admin makes hold personal data.
+-- Innby's schema as it was first released, the baseline every later migration builds on.
+-- Events hold everything else: their guests' answers, the group links guests sign up
+-- through, the mail queued for those guests, who besides the hosts may see the event,
+-- the games it offers with their scores, and its message board; deleting an event
+-- deletes all of it. The admin's login tables stand apart; of them, only the password
+-- users an admin makes hold personal data.
 --
--- Until Innby is live, this file is the whole schema and changes in place, and a
--- database made from an earlier one is dropped and made again. Once it's live, changes
--- go in migrations of their own, beside this file.
+-- Released, so never edited: a database that has run it keeps it as it was, and
+-- `innby migrate` refuses to go on if the file no longer matches. Change the schema
+-- with a new migration beside it (`just db new NAME`); see docs/development.md.
 
 -- A language, by the code its file in locales/ has, as `en-us`. The languages are
 -- whatever files there are, so the database checks the shape of a code rather than a

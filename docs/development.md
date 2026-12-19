@@ -66,6 +66,7 @@ settings read-only if you have them.
 | `just db prepare` | Regenerates `.sqlx/` after you change a query (commit it) |
 | `just db reset` | Drops the dev database and rebuilds it from `migrations/` |
 | `just db seed` | Loads the sample data in `seed/sample.sql`; `just db fresh` resets first |
+| `just db new NAME` | Starts the next migration, `migrations/NNNN_NAME.sql` |
 | `just innby …` | Runs an `innby` command, e.g. `just innby invite "Kari & Ola" 2` or `just innby hash-password` |
 | `just bench` | Benchmarks a release build; see below |
 
@@ -125,10 +126,21 @@ agents, but it's the quickest tour for people too. In short:
   thing gets one class and one rule there, with variants that set its custom
   properties. No inline styles: a test checks that every class a page uses has a rule,
   and that every rule is used.
-- **Change the schema:** until Innby is live, edit `migrations/0001_schema.sql` and
-  `just db reset`; once it's live, add a migration beside it instead. Run
-  `just db prepare`, and commit `.sqlx/`. Update `seed/sample.sql` to match;
-  `src/e2e/sample.rs` loads it, so the tests say when it's out of date.
+- **Change the schema:** `just db new NAME` starts the next migration in `migrations/`;
+  write the change there, with a comment saying why, and `just db reset`. Never edit a
+  migration that's on main, `0001_schema.sql` included: a database that has run it
+  keeps it as it was, and `innby migrate` refuses to go on once a file it ran differs.
+  `just test` holds each to its checksum in `CHECKSUMS` in `src/db/mod.rs`, and says
+  what to add for a new one. Run `just db prepare`, and commit `.sqlx/`. Update
+  `seed/sample.sql` and `bench/data.sql` to match; `src/e2e/sample.rs` loads the
+  sample, so the tests say when it's out of date.
+
+  The site's pods run the migrations as they start, while the last release's pods
+  still serve, so a migration has to suit both: add a column with a default or as
+  nullable, and drop or rename one only in a later release, once nothing reads it.
+  Each migration runs in a transaction, and fails whole; one that can't, such as
+  `create index concurrently`, starts with the line `-- no-transaction`. New personal
+  data needs what the rules in AGENTS.md say, as ever.
 - **Read or write a time:** times are jiff's, a `Timestamp` or, for an event's, a
   `ZonedDateTime` in its zone. The query macros read and write `timestamptz` as
   `jiff_sqlx::Timestamp` (`sqlx.toml` says so): a column that can't be null turns into a

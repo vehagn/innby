@@ -1,5 +1,6 @@
 //! Postgres: the pool, the migrations in `migrations/`, and the queries, one module per
-//! table. Queries are `sqlx::query!` macros, checked against the schema at compile time
+//! table. A migration is never changed once it's on main, where a database may have run
+//! it; the test below holds each to the checksum it had then. Queries are `sqlx::query!` macros, checked against the schema at compile time
 //! with the offline data in `.sqlx/` (`just db prepare` after changing one).
 //!
 //! - `event`: events, and deleting each one with everything in it.
@@ -34,7 +35,8 @@ use sqlx::{PgPool, postgres::PgPoolOptions};
 
 use crate::config::database_url;
 
-/// The migrations in `migrations/`, compiled into the binary.
+/// The migrations in `migrations/`, compiled into the binary. sqlx records each one a
+/// database runs with its checksum, and refuses to go on if a file no longer matches.
 static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 
 fn pool_options() -> PgPoolOptions {
@@ -67,4 +69,48 @@ pub async fn migrate(pool: &PgPool) -> Result<()> {
 
 pub async fn ping(pool: &PgPool) -> sqlx::Result<()> {
     sqlx::query("select 1").execute(pool).await.map(drop)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MIGRATOR;
+
+    /// Every migration, by version, with the SHA-384 sqlx checks it by. A migration on
+    /// main may have run on a database already, which would then refuse to migrate if
+    /// it changed, and a database made new would differ from one that ran it before.
+    /// So a checksum here is added with its migration, and never changed after.
+    const CHECKSUMS: &[(i64, &str)] = &[(
+        1,
+        "4e4f9455b924cc44a14c7039fd7d5c360049771770c092230973af199d02be22a09eb28d700e60f8bbb6a7d6e27ee6d6",
+    )];
+
+    #[test]
+    fn migrations_are_numbered_in_order_and_never_change() {
+        let migrations: Vec<_> = MIGRATOR.iter().collect();
+        for (place, migration) in migrations.iter().enumerate() {
+            let version = i64::try_from(place).unwrap() + 1;
+            // Numbered 0001, 0002 and on, so none can be made to run before another
+            // that's already run (`just db new`).
+            assert_eq!(migration.version, version, "{}", migration.description);
+            let checksum: String = migration
+                .checksum
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect();
+            match CHECKSUMS.get(place) {
+                Some(&(_, kept)) => assert_eq!(
+                    checksum, kept,
+                    "migration {version} changed; add a new one instead"
+                ),
+                None => panic!(
+                    "add migration {version} to CHECKSUMS in src/db/mod.rs: ({version}, \"{checksum}\")"
+                ),
+            }
+        }
+        assert_eq!(
+            migrations.len(),
+            CHECKSUMS.len(),
+            "a migration in CHECKSUMS is gone"
+        );
+    }
 }
