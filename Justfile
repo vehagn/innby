@@ -164,10 +164,11 @@ chart:
 # `just db prepare` regenerates the offline query data in .sqlx/, which is committed.
 # `just db reset` drops the dev database and builds it again from the migrations.
 # `just db seed` loads the sample in seed/sample.sql, replacing an earlier copy of it and
-# leaving everything else be; `just db fresh` is a reset and a seed.
-[doc("Open psql on the dev database; `just db prepare` updates .sqlx/, `reset` rebuilds it, `seed` loads sample data, `fresh` does both")]
+# leaving everything else be; `just db fresh` is a reset and a seed. `just db new NAME`
+# starts the next migration, numbered after the last, as migrations/NNNN_NAME.sql.
+[doc("Open psql on the dev database; `just db prepare` updates .sqlx/, `reset` rebuilds it, `seed` loads sample data, `fresh` does both, `new NAME` starts a migration")]
 [group("dev")]
-db command="psql":
+db command="psql" name="":
     #!/usr/bin/env bash
     set -euo pipefail
     case "{{ command }}" in
@@ -176,7 +177,15 @@ db command="psql":
       reset) exec sqlx database reset -y ;;
       seed) sqlx migrate run; exec psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -q -f seed/sample.sql ;;
       fresh) sqlx database reset -y; exec psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -q -f seed/sample.sql ;;
-      *) echo "just db [psql|prepare|reset|seed|fresh]" >&2; exit 1 ;;
+      new)
+        if [[ ! "{{ name }}" =~ ^[a-z][a-z0-9_]*$ ]]; then
+          echo "just db new NAME, with NAME in snake_case, as add_guest_notes" >&2; exit 1
+        fi
+        last=$(ls migrations | sed -n 's/^\([0-9]\{4\}\)_.*\.sql$/\1/p' | sort | tail -n 1)
+        file=$(printf 'migrations/%04d_%s.sql' $((10#$last + 1)) "{{ name }}")
+        printf -- '-- What this changes, and why.\n\n' > "$file"
+        echo "$file: add its checksum to src/db/mod.rs once it's done (just test says what)" ;;
+      *) echo "just db [psql|prepare|reset|seed|fresh|new NAME]" >&2; exit 1 ;;
     esac
 
 # Draws the icon's other forms from static/favicon.svg, which is the one to change: the

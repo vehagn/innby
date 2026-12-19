@@ -492,12 +492,12 @@ Everything on the board, posts, replies and votes, is deleted with its event.
 
 ## Data and retention
 
-The schema is one commented file,
-[`migrations/0001_schema.sql`](../migrations/0001_schema.sql), which changes in place
-until Innby is live. Every table, with how they hang together: a solid line is a foreign
-key, a dashed one a login name the database doesn't tie to a row, since a name in the
-config or at the provider has no row. The tables on their own are the admin's logins and
-settings.
+The schema is the commented
+[`migrations/0001_schema.sql`](../migrations/0001_schema.sql), as v0.12.1 shipped it, and
+the migrations after it, each a change of its own. Every table, with how they hang
+together: a solid line is a foreign key, a dashed one a login name the database doesn't
+tie to a row, since a name in the config or at the provider has no row. The tables on
+their own are the admin's logins and settings.
 
 ```mermaid
 erDiagram

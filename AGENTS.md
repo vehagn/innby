@@ -20,6 +20,7 @@ Run these in the dev container (`just dev` on the host opens a shell in it).
 | `just lint` | rustfmt, clippy with `-D warnings`, the `.sqlx/` query data, cargo-deny |
 | `just chart` | Lints and renders the Helm chart, checks it with kubeconform |
 | `just db prepare` | Regenerates `.sqlx/` after a query changes (commit it) |
+| `just db new NAME` | Starts the next migration, `migrations/NNNN_NAME.sql` |
 | `just db reset` | Rebuilds the dev database from `migrations/` |
 | `just db seed` | Loads the sample data in `seed/sample.sql` (`just db fresh`: reset, then seed) |
 | `just up` | Serves this checkout: site on :8080, admin on :8081 (`admin`/`innby`), example games on :8082, Mailpit on :8025 |
@@ -121,9 +122,9 @@ locales/*.toml       one file per language, found by build.rs: what it is, its f
 templates/           askama pages: base.html and admin/base.html, partials named _*.html
 static/style.css     the one stylesheet: tokens first, then base, layout, components, pages
 static/favicon.*     the icon, drawn in favicon.svg; `just icons` makes the rest
-migrations/          the schema, applied by `innby migrate`: 0001_schema.sql, the whole of
-                     it until Innby is live;
-                     seed/sample.sql is sample data for dev
+migrations/          the schema, applied in order by `innby migrate`: 0001_schema.sql as
+                     v0.12.1 shipped it, then a migration per change, each never
+                     edited once on main; seed/sample.sql is sample data for dev
 bench/               `just bench`: run.sh, and data.sql, an event of 1500 guests
 games/               example minigames on an origin of their own (docs/games.md): reaction/
                      in the browser; snake/, tetris/ and spot/ (played with a pointer,
@@ -141,9 +142,10 @@ parts too, so the top of a file is the way into it.
 
 - `just test`, `just lint` and `just chart` must pass; CI runs them.
 - After changing a query, run `just db prepare` and commit `.sqlx/`.
-- Until Innby is live, change the schema in `0001_schema.sql` itself, and break
-  compatibility freely: databases are made again. Once it's live, add a migration
-  instead. Keep `seed/sample.sql` in step with the schema (`src/e2e/sample.rs` loads it).
+- Change the schema with a new migration (`just db new NAME`), never by editing one
+  that's on main: a database may have run it. Add its checksum to `CHECKSUMS` in
+  `src/db/mod.rs` (`just test` prints it). Keep `seed/sample.sql` and `bench/data.sql`
+  in step with the schema (`src/e2e/sample.rs` loads the sample).
 - A new text goes in `src/i18n/messages.rs` and the base language's file,
   `locales/en.toml`, at least; placeholders must match English's. Fill them with
   `i18n::fill` or `filled`, never `format!`.
