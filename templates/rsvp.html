@@ -16,12 +16,9 @@
 {% endif %}
 
 {% if celebrate %}{% include "_confetti.html" %}{% endif %}
+{#- The event for their calendar, for a guest who's coming, beside when it is. #}
+{% let calendar = attending.then_some(links.calendar.as_str()) %}
 {% include "_event.html" %}
-{#- The event for their calendar, for a guest who's coming, as the event's own facts. #}
-{% if attending %}
-<p><a class="button secondary" href="{{ links.calendar }}" rel="nofollow">{{ t.add_to_calendar }}</a></p>
-<p class="hint">{{ t.calendar_hint }}</p>
-{% endif %}
 
 <section class="card" aria-labelledby="answer-heading">
   <h2 id="answer-heading">{{ crate::i18n::filled(t.greeting, "name", rsvp.name) }}</h2>

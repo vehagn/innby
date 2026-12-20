@@ -3,7 +3,20 @@
   <dl class="facts">
     <div>
       <dt>{{ t.when }}</dt>
+      {#- For a guest who's coming, a small link to the event for their calendar, its
+          name and what it gives them in a tooltip. Both are said by a screen reader;
+          `calendar` is set by the page that includes this one. #}
+      {% if let Some(calendar) = calendar %}
+      <dd class="with-action">
+        <time datetime="{{ event.starts_at_iso }}">{{ event.when }}</time>
+        <a class="icon-link" href="{{ calendar }}" rel="nofollow" aria-label="{{ t.add_to_calendar }}" aria-describedby="calendar-hint">
+          {{ crate::icons::CALENDAR_PLUS|safe }}
+          <span class="tooltip" id="calendar-hint"><strong>{{ t.add_to_calendar }}</strong> {{ t.calendar_hint }}</span>
+        </a>
+      </dd>
+      {% else %}
       <dd><time datetime="{{ event.starts_at_iso }}">{{ event.when }}</time></dd>
+      {% endif %}
     </div>
     {% if !event.location.is_empty() %}
     <div>

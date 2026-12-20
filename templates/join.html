@@ -4,6 +4,8 @@
 
 {% block content %}
 {% if error.is_none() %}{% include "_confetti.html" %}{% endif %}
+{#- Someone signing up has no guest link yet, so nothing for their calendar. #}
+{% let calendar = None::<&str> %}
 {% include "_event.html" %}
 
 <section class="card" aria-labelledby="join-heading">
