@@ -8,20 +8,19 @@
 {% if let Some(error) = error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
 <h1>{{ title }}</h1>
 
-<section class="card" aria-labelledby="details-heading">
+{#- Where the Event tab leads to change an answer, once given. #}
+<section class="card" id="answer" aria-labelledby="details-heading">
   <h2 id="details-heading">{{ t.details_heading }}</h2>
+  <p>{{ crate::i18n::bold(t.your_answer, "answer", status)|safe }}</p>
   {% if accepts_answers %}
-  <form method="post" action="{{ links.details }}">
-    {% if party_sizes.len() > 1 %}
-    {% include "_party_size.html" %}
-    {% else %}
-    <input type="hidden" name="party_size" value="1">
-    {% endif %}
-    {% include "_name_display.html" %}
-    {% include "_question.html" %}
-    {% include "_open_questions.html" %}
-    <button class="secondary">{{ t.details_save }}</button>
+  {% include "_answer_form.html" %}
+  {#- Back to not answered, for a guest who isn't sure after all. #}
+  {% if attending || declined %}
+  <form method="post" action="{{ links.withdraw }}">
+    <button class="link small">{{ t.withdraw_answer }}</button>
+    <p class="hint">{{ t.withdraw_hint }}</p>
   </form>
+  {% endif %}
   {% else %}
   <p class="muted">{{ t.answers_closed }}</p>
   {% endif %}

@@ -64,15 +64,12 @@ You're invited! To plan the event, we keep your name, your answer and how many o
 are coming. Nothing more, and all of it is deleted 30 days after the event. On the guest \
 list, other guests see your first name and initial, and you can choose what they see."""
 keep_link = "This page is yours. Keep the link to change your answer later, and don't share it."
-# Under the answer's buttons: where the rest is, with {tab} a link to the tab.
-reply_details = "Say how many are coming, how your name shows on the guest list and anything the host asks under {tab}."
-# The form on the Your details tab for all but the answer, and its button.
+# The answer's form on the Update answer tab, once the guest has answered.
 details_heading = "About your answer"
-details_save = "Save"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
 tab_event = "Event"
 tab_guests = "Guest list"
-tab_you = "Your details"
+tab_you = "Update answer"
 tabs_label = "Your invitation"
 device_heading = "This device"
 changed_notice = """
@@ -80,7 +77,7 @@ The time or place has changed since you answered. Check it above, and change you
 if you need to."""
 # The empty pick for the host's question.
 choice_none = "No answer"
-# Under the open questions on a guest's Your details tab.
+# Under the open questions on a guest's answer form.
 open_answers_hint = "Only the hosts see these answers, not other guests. Please don't write about anyone's health or beliefs."
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = """
@@ -96,9 +93,15 @@ how_many = "How many are coming?"
 people_one = "{n} person"
 people_other = "{n} people"
 attend = "I'm coming"
+# For an invitation for two, coming with the one more, beside I'm coming.
+attend_plus_one = "I'm coming, plus one"
 decline = "I can't come"
-# Once they've answered, the form folds away under this line, which opens it.
+# Once they've answered, the Event tab's link to change it on the Update answer tab.
 change_answer = "Change your answer"
+# On the Update answer tab, once answered: back to not answered, a hint, and the notice after.
+withdraw_answer = "Take back my answer"
+withdraw_hint = "You're then as one who hasn't answered, and what you told the host with it is deleted."
+withdrawn_notice = "Your answer is taken back."
 reply_by = "Answer by {deadline}"
 answers_closed = "Answers have closed. Contact the host if something has changed."
 name_heading = "Name"

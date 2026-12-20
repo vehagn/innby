@@ -428,8 +428,23 @@ pub async fn respond(
     .await
 }
 
-/// What a guest tells the host besides whether they're coming, as their Your details tab
-/// sends it. A party size outside `1..=max_party_size` violates a check constraint, so
+/// Takes the guest's answer back: they're as one who hasn't answered, and what they told
+/// the host with it goes too, as it was said with an answer that no longer stands. How
+/// their name shows stays, as that's about the guest list rather than the answer.
+pub async fn withdraw(db: impl PgExecutor<'_>, id: Uuid) -> sqlx::Result<Option<Rsvp>> {
+    query_rsvp!(
+        "update rsvp \
+         set response = 'pending', responded_at = null, party_size = 1, choice = null, \
+            answers = '{}' \
+         where id = $1" returning,
+        id,
+    )
+    .fetch_optional(db)
+    .await
+}
+
+/// What a guest tells the host besides whether they're coming, as their answer's form
+/// sends it with the answer. A party size outside `1..=max_party_size` violates a check constraint, so
 /// callers validate it first.
 pub struct Details {
     pub party_size: i32,

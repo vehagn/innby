@@ -37,10 +37,13 @@ async fn someone_signs_up_through_a_group_link_and_keeps_their_own(db: PgPool) {
         .expect(&t.answer(Response::Attending, 1));
     let own_link = per.page().url.split('?').next().unwrap().to_owned();
     assert!(own_link.starts_with(&world.site("/r/")), "{own_link}");
-    // Then says on his own page that he brings one more.
-    per.click(&t.tab_you).await;
-    per.select(&t.how_many, &t.people_count(2));
-    per.press(&t.details_save).await.expect(&t.saved);
+    // Then says on his own page, where the answer's form is left open, that he brings
+    // one more: for two, a button of its own rather than a list.
+    per.page().expect_not(&t.how_many);
+    per.press(&t.attend_plus_one)
+        .await
+        .expect(&t.saved)
+        .expect(&t.answer(Response::Attending, 2));
 
     // His own link works on another device; the group's link only signs people up.
     let mut laptop = world.browser();

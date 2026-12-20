@@ -1,0 +1,22 @@
+{#- The answer: how many, how the name shows and the host's questions first, so the
+    buttons give them all at once. On the Event tab until the guest has answered, and on
+    Update answer from then on; `on` says which, to show it again there to fix. #}
+<form method="post" action="{{ links.page }}">
+  {% if let Some(on) = answer_on %}<input type="hidden" name="on" value="{{ on }}">{% endif %}
+  {#- For two, a button each for one and two rather than a list (`Answer`). #}
+  {% if party_sizes.len() > 2 %}{% include "_party_size.html" %}{% endif %}
+  {% include "_name_display.html" %}
+  {% include "_question.html" %}
+  {% include "_open_questions.html" %}
+  <label class="checkbox"><input type="checkbox" name="remember" value="yes"{% if remembered %} checked{% endif %}> {{ t.remember_device }}</label>
+  <p class="hint">{{ t.remember_hint }} <a href="{{ lang.privacy() }}">{{ t.privacy_link }}</a></p>
+  <div class="buttons answers">
+    {% if party_sizes.len() == 2 %}
+    <button name="response" value="attending"{% if attending && rsvp.party_size == 1 %} aria-pressed="true"{% endif %}>{{ t.attend }}</button>
+    <button name="response" value="attending_plus_one"{% if attending && rsvp.party_size == 2 %} aria-pressed="true"{% endif %}>{{ t.attend_plus_one }}</button>
+    {% else %}
+    <button name="response" value="attending"{% if attending %} aria-pressed="true"{% endif %}>{{ t.attend }}</button>
+    {% endif %}
+    <button name="response" value="declined" class="secondary"{% if declined %} aria-pressed="true"{% endif %}>{{ t.decline }}</button>
+  </div>
+</form>

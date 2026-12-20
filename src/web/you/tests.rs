@@ -98,9 +98,9 @@ async fn guest_can_delete_everything(db: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_guest_gives_the_rest_of_their_answer_here(db: PgPool) {
+async fn a_guest_changes_their_whole_answer_here(db: PgPool) {
     let site = Site::new(db);
-    let (invite, link) = site.invite("Kari & Ola", 2).await;
+    let (invite, link) = site.invite("Kari & Ola", 3).await;
     let event = site.event().await;
     let mut details = event.details;
     details.question.set(Lang::NB, "Hva tar du med?");
@@ -111,6 +111,7 @@ async fn a_guest_gives_the_rest_of_their_answer_here(db: PgPool) {
         .unwrap();
     let page = format!("/r/{link}/you?lang=en");
     let html = body(site.get(&page).await).await;
+    assert!(html.contains(r#"id="answer""#), "{html}");
     assert!(html.contains(&escape(&en().details_heading)), "{html}");
     assert!(
         html.contains(r#"<option value="2">2 people</option>"#),
@@ -118,52 +119,89 @@ async fn a_guest_gives_the_rest_of_their_answer_here(db: PgPool) {
     );
     assert!(html.contains("Hva tar du med?"), "{html}");
     assert!(html.contains(r#"name="answer_0""#), "{html}");
-    assert!(html.contains(&format!(r#"action="/r/{link}/details?lang=en""#)));
+    // The same form as the Event tab's, saying where it is.
+    assert!(html.contains(&format!(r#"action="/r/{link}?lang=en""#)));
+    assert!(html.contains(r#"<input type="hidden" name="on" value="you">"#));
+    // Nothing to take back yet.
+    assert!(!html.contains("/withdraw?"), "{html}");
 
-    let form = "party_size=2&name_display=partial&choice=1&answer_0=Vi+kj%C3%B8rer";
-    let response = site.post(&format!("/r/{link}/details?lang=en"), form).await;
+    let form = "on=you&response=attending&party_size=2&name_display=partial&choice=1\
+        &answer_0=Vi+kj%C3%B8rer";
+    let response = site.post(&format!("/r/{link}?lang=en"), form).await;
     assert_eq!(
         location(&response),
-        format!("/r/{link}/you?lang=en&notice=saved")
+        format!("/r/{link}?lang=en&notice=saved")
     );
     let saved = site.find(&invite).await.unwrap();
-    // Whether they're coming is the Event tab's; this leaves it be.
-    assert_eq!(saved.response, rsvp::Response::Pending);
-    assert!(saved.responded_at.is_none());
+    assert_eq!(saved.response, rsvp::Response::Attending);
     assert_eq!(saved.party_size, 2);
     assert_eq!(saved.name_display, Some(rsvp::NameDisplay::Partial));
     assert_eq!(saved.choice, Some(1));
     assert_eq!(saved.answers, ["Vi kjører"]);
-    let html = body(site.get(&format!("{page}&notice=saved")).await).await;
-    assert!(html.contains(&escape(&en().saved)), "{html}");
+    let html = body(site.get(&page).await).await;
     assert!(html.contains("Vi kjører</textarea>"), "{html}");
-
-    // Saying they're coming keeps it all.
-    site.post(&format!("/r/{link}"), "response=attending").await;
-    let coming = site.find(&invite).await.unwrap();
-    assert_eq!((coming.party_size, coming.choice), (2, Some(1)));
+    assert!(html.contains(&en().answer(rsvp::Response::Attending, 2)));
 }
 
 #[sqlx::test]
-async fn the_full_name_left_as_preselected_is_no_choice(db: PgPool) {
+async fn a_guest_takes_their_answer_back(db: PgPool) {
+    let site = Site::new(db);
+    let (invite, link) = site.invite("Kari", 2).await;
+    let event = site.event().await;
+    let mut details = event.details;
+    details.open_questions.set(Lang::NB, "Hvem kjører?");
+    crate::db::event::update(&site.db, event.id, &details)
+        .await
+        .unwrap();
+    let form = "response=attending&party_size=2&name_display=hidden&answer_0=Vi";
+    site.post(&format!("/r/{link}"), form).await;
+    let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
+    assert!(html.contains(&format!(r#"action="/r/{link}/withdraw?lang=en""#)));
+
+    let response = site.post(&format!("/r/{link}/withdraw?lang=en"), "").await;
+    let back = location(&response).to_owned();
+    assert_eq!(back, format!("/r/{link}?lang=en&notice=withdrawn"));
+    let taken = site.find(&invite).await.unwrap();
+    assert_eq!(taken.response, rsvp::Response::Pending);
+    assert!(taken.responded_at.is_none());
+    // What was said with it goes too; how the name shows stays.
+    assert_eq!((taken.party_size, taken.choice), (1, None));
+    assert!(taken.answers.is_empty());
+    assert_eq!(taken.name_display, Some(rsvp::NameDisplay::Hidden));
+    // The Event tab says so, and asks again.
+    let html = body(site.get(&back).await).await;
+    assert!(html.contains(&escape(&en().withdrawn_notice)), "{html}");
+    assert!(html.contains(&escape(&en().answer_pending)), "{html}");
+    assert!(html.contains(r#"name="response""#), "{html}");
+
+    // Not once answers have closed.
+    site.post(&format!("/r/{link}"), "response=declined").await;
+    site.close_answers().await;
+    let response = site.post(&format!("/r/{link}/withdraw?lang=en"), "").await;
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    let kept = site.find(&invite).await.unwrap();
+    assert_eq!(kept.response, rsvp::Response::Declined);
+}
+
+#[sqlx::test]
+async fn the_full_name_left_as_preselected_is_no_choice_for_one_who_cannot_come(db: PgPool) {
     let site = Site::new(db);
     let (invite, link) = site.invite("Kari Nordmann", 1).await;
-    let details = format!("/r/{link}/details?lang=en");
-    // Saved before answering, the name stays first name and initial until she's coming.
-    site.post(&details, "party_size=1&name_display=full").await;
+    let page = format!("/r/{link}?lang=en");
+    // Can't come, with the full name left as the form preselects it: no choice made.
+    site.post(&page, "response=declined&name_display=full")
+        .await;
     let saved = site.find(&invite).await.unwrap();
     assert_eq!(saved.name_display, None);
-    assert_eq!(saved.listed(), rsvp::NameDisplay::Partial);
-    // Chosen otherwise, it's hers; and the full name again once she has chosen.
-    site.post(&details, "party_size=1&name_display=hidden")
+    // Coming, it's hers, as coming shows it anyway.
+    site.post(&page, "response=attending&name_display=full")
         .await;
-    site.post(&details, "party_size=1&name_display=full").await;
     let saved = site.find(&invite).await.unwrap();
     assert_eq!(saved.name_display, Some(rsvp::NameDisplay::Full));
 }
 
 #[sqlx::test]
-async fn refused_details_are_shown_again_to_fix(db: PgPool) {
+async fn refused_answers_are_shown_again_to_fix(db: PgPool) {
     let site = Site::new(db);
     let (invite, link) = site.invite("Kari", 2).await;
     let event = site.event().await;
@@ -174,7 +212,7 @@ async fn refused_details_are_shown_again_to_fix(db: PgPool) {
     crate::db::event::update(&site.db, event.id, &details)
         .await
         .unwrap();
-    let post = format!("/r/{link}/details?lang=en");
+    let post = format!("/r/{link}?lang=en");
     let long = "x".repeat(crate::web::views::MAX_ANSWER + 1);
     for (form, message) in [
         (
@@ -198,19 +236,26 @@ async fn refused_details_are_shown_again_to_fix(db: PgPool) {
             &en().invalid_answer,
         ),
     ] {
-        let response = site.post(&post, &form).await;
-        assert_eq!(
-            response.status(),
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "{form}"
-        );
-        let html = body(response).await;
-        assert!(html.contains(&escape(message)), "{form}: {html}");
-        // On its own tab still, with what was typed.
-        assert!(html.contains(r#"aria-current="page""#), "{html}");
-        assert!(html.contains("Kept"), "{form}: {html}");
+        // On either tab, shown again there, with what was typed.
+        for (on, current) in [("", "Event"), ("&on=you", "Update answer")] {
+            let sent = format!("response=attending&{form}{on}");
+            let response = site.post(&post, &sent).await;
+            assert_eq!(
+                response.status(),
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "{sent}"
+            );
+            let html = body(response).await;
+            assert!(html.contains(&escape(message)), "{sent}: {html}");
+            let tab = r#"aria-current="page">"#;
+            let at = html.find(tab).expect("a current tab") + tab.len();
+            assert!(html[at..].contains(current), "{sent}: {html}");
+            assert!(html.contains("Kept"), "{sent}: {html}");
+            assert!(html.contains(r#"name="response""#), "{sent}: {html}");
+        }
     }
     let unchanged = site.find(&invite).await.unwrap();
+    assert_eq!(unchanged.response, rsvp::Response::Pending);
     assert_eq!((unchanged.party_size, unchanged.choice), (1, None));
     assert!(unchanged.answers.is_empty());
 
@@ -219,7 +264,9 @@ async fn refused_details_are_shown_again_to_fix(db: PgPool) {
     let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
     assert!(html.contains(&escape(&en().answers_closed)), "{html}");
     assert!(!html.contains(r#"name="party_size""#), "{html}");
-    let response = site.post(&post, "party_size=2").await;
+    let response = site
+        .post(&post, "response=attending&party_size=2&on=you")
+        .await;
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
     assert_eq!(site.find(&invite).await.unwrap().party_size, 1);
 }

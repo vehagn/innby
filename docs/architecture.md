@@ -22,17 +22,19 @@ explains why it's built this way, and [development.md](development.md) how to wo
 no password, no e-mail address. Their pages are tabs, each a page of its own under the
 link: **Event** (the event, its calendar file once they're coming, the answer, and
 below it the message board when it's on for guests), **Guest list**, **Games** when the
-event offers any, and **Your details** (how many are coming and the rest of their answer,
-name, e-mail, this device, their data). The Event tab asks only whether they're
-coming, with the box to have the device remember them, so answering is one tap; once
-they have, it leads with their answer and folds the form away under
-*Change your answer*. The rest waits on Your details, and nothing there is needed for a
-"coming" to count: until they say otherwise they're one person, with nothing picked or
-answered. There they:
+event offers any, and **Update answer** (the answer's form again, name, e-mail, this
+device, their data). Until they've answered, the Event tab is the answer's form: how
+many are coming, how their name shows, the host's questions, and the box to have the
+device remember them, given all at once with **Attending** or **Can't come**. Once they
+have, the card there is their answer and a link, *Change your answer*, to the same form
+on Update answer. None of the rest is needed for a "coming" to count: left as it is,
+they're one person, with nothing picked or answered. There they:
 
-- answer **Attending** or **Can't come** on the Event tab, and on Your details say how
-  many are coming, and answer the host's own question if the event asks one, by picking
-  one of its choices, and any open questions it asks, in their own words;
+- answer **Attending** or **Can't come**, with how many are coming, and the host's own
+  question if the event asks one, by picking one of its choices, and any open questions
+  it asks, in their own words;
+- take their answer back, to not answered yet, which deletes what they told the host
+  with it;
 - choose how their name shows on the guest list: in full, as first name and initial, or
   not at all;
 - see the guest list, on a page of its own (`/r/{link}/guests`);
@@ -55,7 +57,7 @@ answered. There they:
 Someone with a **group link** (`/join/{link}`) types their name, may have the device
 remember them, and is then sent to a personal link of their own, coming, with a reminder
 to keep it; there, as any guest, they say how many are coming and answer the host's
-questions on Your details. The form carries a random
+questions, in the answer's form, left open for them on the Event tab. The form carries a random
 token of its own: sent again, as when the answer to the first was lost on the way, it
 leads to that first sign-up rather than making a second.
 

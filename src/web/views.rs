@@ -246,7 +246,7 @@ impl YourListing {
     }
 }
 
-/// The host's question, as the Your details tab and the sign-up form ask it
+/// The host's question, as the answer's form asks it
 /// (`_question.html`).
 pub struct Question {
     pub text: String,
@@ -293,8 +293,8 @@ impl Question {
     }
 }
 
-/// One of the event's open questions with the guest's answer, as the Your details tab
-/// and the sign-up form ask it (`_open_questions.html`).
+/// One of the event's open questions with the guest's answer, as the answer's form
+/// asks it (`_open_questions.html`).
 pub struct OpenQuestion {
     /// The form field the answer comes back in: `answer_0` for the first, and so on.
     pub field: String,

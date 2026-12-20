@@ -1,8 +1,8 @@
 //! Group sign-up at `/join/{link}`: the host makes a link per group of people, and anyone
 //! with it can say they're coming with just a name, and gets their own RSVP link back,
 //! which their device can remember, as on their page. How many are coming, how their
-//! name shows and the host's questions they answer there, on the Your details tab, as
-//! every guest does: the sign-up asks no more than a reply. Each form carries a token of its
+//! name shows and the host's questions they answer there, in the answer's form, which
+//! the Event tab leaves open for them right after: the sign-up asks for a name alone. Each form carries a token of its
 //! own, so the same form sent twice, as when the answer to the first was lost on the
 //! way, leads to the first sign-up rather than making a second.
 
