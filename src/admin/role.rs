@@ -16,7 +16,7 @@
 //!   picks the languages the site offers.
 //!
 //! A host's own role is for every event. An admin can give anyone a role for one event,
-//! viewer, organiser or editor, by the name they log in with (`db::access`): on that event's pages,
+//! viewer, organiser or editor, by who they are (`Host::user`, `db::access`): on that event's pages,
 //! and its guests' and groups', they have the higher of the two. A host without a role of
 //! their own sees only the events they have one for.
 //!
@@ -68,8 +68,13 @@ impl From<EventRole> for Role {
 /// Who a request is from.
 #[derive(Debug, Clone)]
 pub struct Host {
-    /// The name they logged in with, by which an event gives them a role.
+    /// Who they are, by which an event gives them a role: the user name they log in
+    /// with a password by, or the provider's `sub` for a single sign-on login, which
+    /// only the provider gives out.
     pub user: Arc<str>,
+    /// The name they sign what others see with, such as a board post: their user name,
+    /// or the one the provider gives them, which needn't be theirs alone.
+    pub label: Arc<str>,
     /// Their role for every event, or on an event's pages, the higher of that and the
     /// event's for them.
     pub role: Option<Role>,
@@ -88,10 +93,24 @@ impl Host {
     pub fn new(user: &str, role: Option<Role>) -> Self {
         Self {
             user: Arc::from(user),
+            label: Arc::from(user),
             role,
             made_it: false,
             credential: None,
         }
+    }
+
+    /// The host as they sign in with single sign-on: known by `sub`, signing as `label`.
+    pub fn signed_on(sub: &str, label: &str, role: Option<Role>) -> Self {
+        Self {
+            label: Arc::from(label),
+            ..Self::new(sub, role)
+        }
+    }
+
+    /// Their label, for a row that keeps it beside their name: none when it's the same.
+    pub fn stored_label(&self) -> Option<&str> {
+        (self.label != self.user).then_some(&*self.label)
     }
 
     pub fn has_account(&self) -> bool {

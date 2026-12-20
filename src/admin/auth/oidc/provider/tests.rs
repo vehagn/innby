@@ -62,7 +62,8 @@ async fn logs_in_with_the_role_from_userinfo() {
     assert_eq!(
         login,
         Login {
-            user: "kari".into(),
+            user: "sub-kari".into(),
+            label: "kari".into(),
             role: Some(Role::Editor)
         }
     );
@@ -74,6 +75,36 @@ async fn logs_in_with_the_role_from_userinfo() {
     let login = log_in(&fake, &provider).await.unwrap();
     assert_eq!(login.role, Some(Role::Admin));
     assert_eq!((fake.calls("discovery"), fake.calls("jwks")), (1, 1));
+}
+
+#[tokio::test]
+async fn knows_a_host_by_sub_whatever_name_they_pick() {
+    let (fake, provider) = provider().await;
+    // A name, or an address the provider hasn't checked, is anyone's to pick.
+    fake.with(|fake| {
+        fake.id_claims
+            .insert("preferred_username".into(), json!("ola"));
+        fake.id_claims
+            .insert("email".into(), json!("ola@example.com"));
+        fake.id_claims.insert("innby".into(), json!(["viewer"]));
+    });
+    let login = log_in(&fake, &provider).await.unwrap();
+    assert_eq!(
+        (login.user.as_str(), login.label.as_str()),
+        ("sub-kari", "ola")
+    );
+    // Without a name, they sign with their address, else their sub.
+    fake.with(|fake| {
+        fake.id_claims
+            .insert("preferred_username".into(), json!(null));
+    });
+    let login = log_in(&fake, &provider).await.unwrap();
+    assert_eq!(login.label, "ola@example.com");
+    fake.with(|fake| {
+        fake.id_claims.insert("email".into(), json!(null));
+    });
+    let login = log_in(&fake, &provider).await.unwrap();
+    assert_eq!(login.label, "sub-kari");
 }
 
 #[tokio::test]
@@ -100,7 +131,7 @@ async fn vouches_for_hosts_without_a_role_and_hears_a_no() {
     // Whether an event gives them a role is for the callback to ask.
     fake.log_in("per", json!(["grafana_admin"]));
     let login = log_in(&fake, &provider).await.unwrap();
-    assert_eq!((login.user.as_str(), login.role), ("per", None));
+    assert_eq!((login.user.as_str(), login.role), ("sub-per", None));
     fake.with(|fake| fake.user = None);
     assert!(matches!(
         log_in(&fake, &provider).await,

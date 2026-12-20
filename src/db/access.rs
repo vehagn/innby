@@ -1,4 +1,5 @@
-//! Who may see or run one event, by the name they log in with: a role for that event
+//! Who may see or run one event, by the name they log in with, or the provider's `sub` for
+//! a single sign-on host (`admin::role::Host::user`): a role for that event
 //! alone, which an admin gives on its Access tab. A host's own role, from the config or
 //! their identity provider, is for every event; this gives others one event, or more
 //! than their own role for it. It goes with the event. So does the name of the host who

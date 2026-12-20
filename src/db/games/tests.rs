@@ -74,12 +74,12 @@ async fn a_host_plays_beside_the_guests_until_they_stop(db: PgPool) {
     let other = event::create(&db, &event::tests::details()).await.unwrap();
     let kari = rsvp::create_invite(&db, party.id, "Kari", 1).await.unwrap();
     offer(&db, party.id, &["quiz".into()]).await.unwrap();
-    let hagen = join(&db, party.id, "hagen").await.unwrap();
+    let hagen = join(&db, party.id, "hagen", None).await.unwrap();
     // Joining again is the same row; at another event, another.
-    assert_eq!(join(&db, party.id, "hagen").await.unwrap(), hagen);
+    assert_eq!(join(&db, party.id, "hagen", None).await.unwrap(), hagen);
     assert_eq!(playing(&db, party.id, "hagen").await.unwrap(), Some(hagen));
     assert_eq!(playing(&db, party.id, "kari").await.unwrap(), None);
-    assert_ne!(join(&db, other.id, "hagen").await.unwrap(), hagen);
+    assert_ne!(join(&db, other.id, "hagen", None).await.unwrap(), hagen);
     assert_eq!(
         host(&db, hagen).await.unwrap(),
         Some(Host {
@@ -190,4 +190,31 @@ async fn the_database_keeps_scores_to_games_their_guests_event_offers(db: PgPool
         .await;
         assert!(stored.is_err(), "{stored:?}");
     }
+}
+
+#[sqlx::test]
+async fn a_single_sign_on_host_signs_their_scores_with_the_name_they_have_now(db: PgPool) {
+    let party = event::tests::event(&db).await;
+    offer(&db, party.id, &["quiz".into()]).await.unwrap();
+    let sub = "2b1c7e4a-sub";
+    let host = join(&db, party.id, sub, Some("kari")).await.unwrap();
+    record_host(&db, host, "editor", "quiz", 700, false)
+        .await
+        .unwrap();
+    let names = |db: PgPool| async move {
+        let table = table(&db, party.id, "quiz", false, 10).await.unwrap();
+        table
+            .iter()
+            .map(|entry| name(entry).to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(db.clone()).await, ["kari"]);
+    // Known by sub, the same row, with the name the provider gives now.
+    assert_eq!(
+        join(&db, party.id, sub, Some("kari.n")).await.unwrap(),
+        host
+    );
+    assert_eq!(playing(&db, party.id, sub).await.unwrap(), Some(host));
+    assert_eq!(names(db.clone()).await, ["kari.n"]);
+    assert_eq!(playing(&db, party.id, "kari.n").await.unwrap(), None);
 }

@@ -89,9 +89,14 @@ pub enum Author {
         response: Response,
         name_display: Option<NameDisplay>,
     },
-    /// A host, by the name they log in with, and the role they had for the event when
-    /// they wrote it, as its name in the database (`admin::role::Role::name`).
-    Host { name: String, role: String },
+    /// A host, by who they are (`admin::role::Host::user`) and the name they signed
+    /// with, and the role they had for the event when they wrote it, as its name in the
+    /// database (`admin::role::Role::name`).
+    Host {
+        name: String,
+        label: String,
+        role: String,
+    },
     /// Nobody now: the post was deleted, or its guest was.
     Gone,
 }
@@ -100,9 +105,11 @@ pub enum Author {
 #[derive(Debug, Clone, Copy)]
 pub enum Writer<'a> {
     Guest(Uuid),
-    /// A host, by the name they log in with, and their role for the event by its name.
+    /// A host, by who they are, the name they sign with if it's not that, and their
+    /// role for the event by its name.
     Host {
         name: &'a str,
+        label: Option<&'a str>,
         role: &'a str,
     },
 }
@@ -207,7 +214,7 @@ pub async fn posts(
     let (guest, host) = Voter::parts(voter);
     let rows = sqlx::query!(
         r#"
-        select p.id, p.parent_id, p.thread_id, p.rsvp_id, p.host_name, p.host_role,
+        select p.id, p.parent_id, p.thread_id, p.rsvp_id, p.host_name, p.host_label, p.host_role,
             p.body is null as "deleted!", p.created_at,
             r.name as "name?", r.response as "response?: Response",
             r.name_display as "name_display: NameDisplay",
@@ -245,6 +252,7 @@ pub async fn posts(
                     name_display: row.name_display,
                 },
                 (_, _, _, Some(name)) => Author::Host {
+                    label: row.host_label.unwrap_or_else(|| name.clone()),
                     name,
                     role: row.host_role.unwrap_or_default(),
                 },
@@ -388,9 +396,9 @@ pub async fn create(
     writer: Writer<'_>,
     body: &str,
 ) -> sqlx::Result<Result<Uuid, Refused>> {
-    let (rsvp_id, host_name, host_role) = match writer {
-        Writer::Guest(id) => (Some(id), None, None),
-        Writer::Host { name, role } => (None, Some(name), Some(role)),
+    let (rsvp_id, host_name, host_label, host_role) = match writer {
+        Writer::Guest(id) => (Some(id), None, None, None),
+        Writer::Host { name, label, role } => (None, Some(name), label, Some(role)),
     };
     let mut tx = db.begin().await?;
     sqlx::query!("select from event where id = $1 for update", event_id)
@@ -433,9 +441,9 @@ pub async fn create(
     };
     let id = sqlx::query_scalar!(
         r#"
-        insert into board_post (event_id, parent_id, thread_id, rsvp_id, host_name, host_role,
-            body)
-        values ($1, $2, $3, $4, $5, $6, $7)
+        insert into board_post (event_id, parent_id, thread_id, rsvp_id, host_name,
+            host_label, host_role, body)
+        values ($1, $2, $3, $4, $5, $6, $7, $8)
         returning id
         "#,
         event_id,
@@ -443,6 +451,7 @@ pub async fn create(
         thread,
         rsvp_id,
         host_name,
+        host_label,
         host_role,
         body,
     )
@@ -554,7 +563,7 @@ pub async fn delete(
     if found.replied {
         sqlx::query!(
             "update board_post set body = null, rsvp_id = null, host_name = null, \
-                host_role = null where id = $1",
+                host_label = null, host_role = null where id = $1",
             post_id
         )
         .execute(&mut *tx)

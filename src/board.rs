@@ -216,7 +216,7 @@ fn signature(post: &Post, t: &Messages, full_names: bool) -> String {
             let unlisted = || NameDisplay::Partial.apply(name).unwrap_or_default();
             shown.unwrap_or_else(unlisted)
         }
-        Author::Host { name, role } => host_signature(t, name, role, full_names),
+        Author::Host { label, role, .. } => host_signature(t, label, role, full_names),
         Author::Gone => t.board_deleted.clone(),
     }
 }

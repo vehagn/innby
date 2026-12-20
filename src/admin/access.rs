@@ -1,5 +1,5 @@
 //! An event's Access tab: who may see or run this event alone, by the name they log in
-//! with. Admins give and take this for any event, and creators for the events they made;
+//! with, or a single sign-on host's `sub` (`role::Host::user`). Admins give and take this for any event, and creators for the events they made;
 //! anyone with a role of their own already has it for every event (see `role`).
 
 use askama::Template;
@@ -32,6 +32,8 @@ struct AccessPage {
     event: Event,
     links: EventLinks,
     hosts: Vec<Access>,
+    /// What hosts who log in through single sign-on are known by, if they can.
+    sso_hint: Option<String>,
     /// The form's, kept when the name needs fixing.
     user: String,
     role: EventRole,
@@ -48,10 +50,15 @@ async fn access_page(
 ) -> Result<Response, PageError> {
     let hosts = access::list(&state.db, event.id).await?;
     let needs_fixing = error.is_some();
+    let sso_hint = state
+        .auth
+        .oidc()
+        .map(|provider| fill(&lang::text().access_hint_sso, &[("name", &provider.name())]));
     let page = AccessPage {
         links: EventLinks::new(event.id),
         event,
         hosts,
+        sso_hint,
         user: form.user,
         role: form.role,
         notice,

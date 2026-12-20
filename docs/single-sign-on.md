@@ -23,12 +23,15 @@ one an admin gives them on the admin UI's Users tab, and the built-in user is an
 
 These roles are for every event. An admin can also give a host a role for one event,
 viewer, organiser or editor, on that event's Access tab, by the name Innby knows them by: the ID
-token's or userinfo's `preferred_username`, or else its `email`, or else its `sub` (the
-display name isn't used, since it needn't be anyone's alone). In Authelia that's the
-LLDAP user name. A host whose provider lists no Innby role can log in only if an event
-gives them one, and then sees only those events. Password users and the provider's users
-share one set of names, so give a password user a name that no one else at the provider
-has.
+token's `sub`: the ID the provider alone gives out, which no one can pick for
+themselves, unlike a user name or an address at many providers, so nobody gets another
+host's roles by taking their name. In Authelia it's an opaque UUID, which `authelia storage
+user identifiers export` lists, and a host with no role at all is shown theirs on the page
+that turns them away. What others see of a host, on board posts and high scores, is
+their `preferred_username` (else `email`, else `sub`). A host whose provider lists no
+Innby role can log in only if an event gives them one, and then sees only those events. A
+`sub` that's a password user's name is turned away, so it can't be given that user's
+roles.
 
 ## Turning it on
 

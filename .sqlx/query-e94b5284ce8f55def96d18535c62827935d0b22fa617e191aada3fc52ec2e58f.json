@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update board_post set body = null, rsvp_id = null, host_name = null, host_label = null, host_role = null where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e94b5284ce8f55def96d18535c62827935d0b22fa617e191aada3fc52ec2e58f"
+}

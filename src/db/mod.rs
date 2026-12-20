@@ -91,6 +91,10 @@ mod tests {
             2,
             "a9e7a51fe9d01612292f65007969b35055125cb460583cbe47ff100ac0c3263d8efc4d539fa0968d5f09d5d83d2273a6",
         ),
+        (
+            3,
+            "9a91d2b25ecacb0835b719cb901d0f01b2df8763e19c7d4cf4a35b59c6b0e43a7d3925b6763a1b8c739fcc542d4e8662",
+        ),
     ];
 
     #[test]

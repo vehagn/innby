@@ -37,7 +37,13 @@ pub fn admin_config() -> AdminConfig {
 /// them, for tests that don't log in through a form.
 pub fn token(config: &AdminConfig, db: PgPool, user: &str, role: Option<Role>) -> String {
     let login = Login::Provider { role };
-    Auth::new(config, link_key(), true, db).token(Timestamp::now(), user, login, TOKEN_LIFETIME)
+    Auth::new(config, link_key(), true, db).token(
+        Timestamp::now(),
+        user,
+        login,
+        None,
+        TOKEN_LIFETIME,
+    )
 }
 
 /// The tests' link key, as `config::tests::config` has it.
@@ -78,6 +84,7 @@ fn configured_password_claims_have_a_distinct_identity() {
         login: Login::Password {
             identity: PasswordIdentity::Configured,
         },
+        label: None,
         jti: Uuid::nil(),
     };
     let key = jwt::Key::new(

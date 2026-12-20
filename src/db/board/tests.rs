@@ -6,6 +6,7 @@ use crate::db::{event, rsvp};
 /// A host who posts as the admin they are.
 const HOST: Writer = Writer::Host {
     name: "admin",
+    label: None,
     role: "admin",
 };
 
@@ -336,6 +337,7 @@ async fn hosts_vote_as_guests_do_once_each_and_sign_with_their_role(db: PgPool) 
         find(&posts, welcome).author,
         Author::Host {
             name: "admin".into(),
+            label: "admin".into(),
             role: "admin".into()
         }
     );
@@ -398,4 +400,34 @@ async fn hosts_vote_as_guests_do_once_each_and_sign_with_their_role(db: PgPool) 
     let posts = super::posts(&db, event, None).await.unwrap();
     assert_eq!(find(&posts, welcome).author, Author::Gone);
     assert_eq!(find(&posts, welcome).score, 0);
+}
+
+#[sqlx::test]
+async fn a_single_sign_on_host_signs_with_their_name_and_is_known_by_sub(db: PgPool) {
+    let (event, _, _) = setup(&db).await;
+    let signed_on = Writer::Host {
+        name: "2b1c7e4a-sub",
+        label: Some("kari"),
+        role: "editor",
+    };
+    let welcome = create(&db, event, None, signed_on, "Welcome")
+        .await
+        .unwrap()
+        .unwrap();
+    let posts = super::posts(&db, event, None).await.unwrap();
+    assert_eq!(
+        find(&posts, welcome).author,
+        Author::Host {
+            name: "2b1c7e4a-sub".into(),
+            label: "kari".into(),
+            role: "editor".into()
+        }
+    );
+    // Deleted, the post keeps neither.
+    super::delete(&db, event, welcome, None).await.unwrap();
+    let label = sqlx::query_scalar!("select host_label from board_post where id = $1", welcome)
+        .fetch_optional(&db)
+        .await
+        .unwrap();
+    assert_eq!(label.flatten(), None);
 }

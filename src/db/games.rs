@@ -222,7 +222,8 @@ pub async fn table(
             from game_score s join rsvp r on r.id = s.rsvp_id
             where s.event_id = $1 and s.game = $2
             union all
-            select h.id, true, h.host_name, null, null, s.host_role, s.score, s.scored_at
+            select h.id, true, coalesce(h.host_label, h.host_name), null, null, s.host_role,
+                s.score, s.scored_at
             from game_host_score s join game_host h on h.id = s.host_id
             where s.event_id = $1 and s.game = $2
         ) as line
@@ -268,14 +269,21 @@ pub async fn best(
 }
 
 /// Makes the host a player of the event's games, if they aren't already, and returns
-/// their row.
-pub async fn join(db: impl PgExecutor<'_>, event_id: Uuid, host_name: &str) -> sqlx::Result<Uuid> {
+/// their row. `label` is the name they sign their scores with, if it isn't `host_name`:
+/// a single sign-on host's, which is kept as the provider gives it now.
+pub async fn join(
+    db: impl PgExecutor<'_>,
+    event_id: Uuid,
+    host_name: &str,
+    label: Option<&str>,
+) -> sqlx::Result<Uuid> {
     sqlx::query_scalar!(
-        "insert into game_host (event_id, host_name) values ($1, $2)
-         on conflict (event_id, host_name) do update set host_name = excluded.host_name
+        "insert into game_host (event_id, host_name, host_label) values ($1, $2, $3)
+         on conflict (event_id, host_name) do update set host_label = excluded.host_label
          returning id",
         event_id,
         host_name,
+        label,
     )
     .fetch_one(db)
     .await

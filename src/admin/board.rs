@@ -221,6 +221,7 @@ pub(super) async fn create(
     };
     let writer = Writer::Host {
         name: &host.user,
+        label: host.stored_label(),
         role: role.name(),
     };
     let post = match board::create(&state.db, event.id, parent, writer, &body).await? {
@@ -374,6 +375,7 @@ mod tests {
             mine.author,
             board::Author::Host {
                 name: "hagen".into(),
+                label: "hagen".into(),
                 role: "editor".into()
             }
         );
