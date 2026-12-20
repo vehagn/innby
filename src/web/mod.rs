@@ -145,7 +145,7 @@ pub(crate) fn routers(config: Config, db: PgPool) -> (Router, Option<Router>) {
         .route(paths::RSVP_GUESTS, get(rsvp::guests))
         .route(paths::RSVP_GAMES, get(games::list))
         .route(paths::RSVP_YOU, get(you::show))
-        .route(paths::RSVP_DETAILS, post(you::details))
+        .route(paths::RSVP_WITHDRAW, post(rsvp::withdraw))
         .route(paths::RSVP_BOARD, post(board::create))
         .route(paths::RSVP_BOARD_VOTE, post(board::vote))
         .route(paths::RSVP_BOARD_DELETE, post(board::delete))

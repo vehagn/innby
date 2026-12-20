@@ -45,9 +45,10 @@ src/
     icon.rs          the site's icon: favicon.svg, and the .ico and iPhone PNG `just icons` draws from it
   web/               the public site; mod.rs has the router and every route
     rsvp.rs          a guest's pages /r/{link}: the link's guest, the Event tab (the
-                     event, calendar, coming or not, the board below) and the Guest list tab
-    you.rs           the Your details tab: how many, the guest list, the host's questions,
-                     name, e-mail, this device, export, delete
+                     event, calendar, the answer, the board below), answering and taking
+                     it back, and the Guest list tab
+    you.rs           the Update answer tab: the answer's form again, name, e-mail,
+                     this device, export, delete
     calendar.rs      /r/{link}/event.ics, for a guest who's coming
     join.rs          group sign-up /join/{link}
     email.rs         the optional e-mail address: consent, double opt-in, "I lost my link"

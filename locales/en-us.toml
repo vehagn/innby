@@ -38,10 +38,9 @@ You're invited! We save your name, your answer, and how many are coming. That's 
 all deleted 30 days after the party. Other guests see your first name and initial on the \
 guest list. You can change that."""
 keep_link = "This is your page. Keep the link to change your answer. Don't share it."
-reply_details = "Say how many are coming, and more, under {tab}."
 details_heading = "About your RSVP"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
-tab_you = "Your info"
+tab_you = "Update RSVP"
 tabs_label = "Your invite"
 changed_notice = "The time or place changed after you RSVPed. Check it above, and change your answer if you need to."
 # The event for the guest's own calendar, once they're coming: a button and a hint.

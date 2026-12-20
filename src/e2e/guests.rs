@@ -33,17 +33,18 @@ async fn an_invited_household_answers_and_shows_on_the_guest_list(db: PgPool) {
         .expect(&filled(&t.greeting, "name", "Kari Nordmann"))
         .expect(&t.answer_pending);
     kari.page().expect(t.first_visit_notice.trim());
+    // How many comes first, and the button gives it with the answer.
+    kari.select(&t.how_many, &t.people_count(3));
     kari.press(&t.attend)
         .await
         .expect(&t.saved)
-        .expect(&t.answer(Response::Attending, 1));
-    // How many is on her details tab, which the Event tab leads to.
-    kari.click(&t.tab_you).await.expect(&t.details_heading);
-    kari.select(&t.how_many, &t.people_count(3));
-    kari.press(&t.details_save).await.expect(&t.saved);
-    kari.click(&t.tab_event)
+        .expect(&t.answer(Response::Attending, 3))
+        .expect_not(&t.how_many);
+    // Once answered, the Event tab leads to the form on Update answer.
+    kari.click(&t.change_answer)
         .await
-        .expect(&t.answer(Response::Attending, 3));
+        .expect(&t.details_heading)
+        .expect(&t.how_many);
 
     // The guest list shows the household with the two Kari brings, and the
     // invitation still waiting for an answer by first name and initial.
@@ -95,11 +96,13 @@ async fn a_guest_hides_their_name_then_declines(db: PgPool) {
         .expect_not("Kari")
         .expect(&t.more_guests(1));
 
-    // Then Kari can't come after all, and drops off the list. By now her answer's form is
-    // folded away under a line that opens it, though the test browser presses through.
+    // Then Kari can't come after all, and drops off the list. By now the Event tab shows
+    // her answer, with a link to change it on Update answer.
     kari.click(&t.tab_event)
         .await
-        .expect_folded(&t.change_answer);
+        .expect(&t.answer(Response::Attending, 1))
+        .expect_not(&t.decline);
+    kari.click(&t.change_answer).await;
     kari.press(&t.decline)
         .await
         .expect(&t.answer(Response::Declined, 1));
@@ -203,11 +206,9 @@ async fn the_host_asks_a_question_and_sees_what_guests_pick(db: PgPool) {
     // Kari brings dessert.
     let link = world.invite("Kari", 1).await;
     let mut kari = world.browser();
-    kari.open(&link).await.expect_not("What will you bring?");
-    kari.press(&t.attend).await.expect(&t.saved);
-    kari.click(&t.tab_you).await.expect("What will you bring?");
+    kari.open(&link).await.expect("What will you bring?");
     kari.select("What will you bring?", "Dessert");
-    kari.press(&t.details_save).await.expect(&t.saved);
+    kari.press(&t.attend).await.expect(&t.saved);
 
     // Per signs up through a group link, with a salad.
     host.click(&a.section_invitations).await;
@@ -219,9 +220,8 @@ async fn the_host_asks_a_question_and_sees_what_guests_pick(db: PgPool) {
     per.open(&group_link).await;
     per.fill(&t.your_name, "Per Hansen");
     per.press(&t.join_button).await.expect(&t.save_link_title);
-    per.click(&t.tab_you).await;
     per.select("What will you bring?", "Salad");
-    per.press(&t.details_save).await.expect(&t.saved);
+    per.press(&t.attend).await.expect(&t.saved);
 
     // The host sees who brings what, and gets it in the CSV.
     host.click(&a.guests)
@@ -272,11 +272,13 @@ async fn the_host_asks_open_questions_and_reads_the_answers(db: PgPool) {
     // Kari answers the first and leaves the second blank; her page keeps what she wrote.
     let link = world.invite("Kari", 1).await;
     let mut kari = world.browser();
-    kari.open(&link).await;
-    kari.press(&t.attend).await.expect(&t.saved);
-    kari.click(&t.tab_you).await.expect(&t.open_answers_hint);
+    kari.open(&link).await.expect(&t.open_answers_hint);
     kari.fill("Who drives?", "  We do, with room for two.  ");
-    kari.press(&t.details_save).await.expect(&t.saved);
+    kari.press(&t.attend).await.expect(&t.saved);
+    kari.click(&t.change_answer)
+        .await
+        .expect(&t.details_heading)
+        .expect(&t.open_answers_hint);
     assert_eq!(kari.value("Who drives?"), "We do, with room for two.");
     assert_eq!(kari.value("A word for the hosts?"), "");
 
@@ -290,19 +292,17 @@ async fn the_host_asks_open_questions_and_reads_the_answers(db: PgPool) {
     per.open(&group_link).await;
     per.fill(&t.your_name, "Per Hansen");
     per.press(&t.join_button).await.expect(&t.save_link_title);
-    per.click(&t.tab_you).await;
     per.fill("A word for the hosts?", "Thanks!");
-    per.press(&t.details_save).await.expect(&t.saved);
+    per.press(&t.attend).await.expect(&t.saved);
 
     // An answer too long is refused, and what was typed is shown again to shorten.
     let mut eve = world.browser();
     eve.open(&group_link).await;
     eve.fill(&t.your_name, "Eve");
     eve.press(&t.join_button).await;
-    eve.click(&t.tab_you).await;
     let long = "x".repeat(501);
     eve.fill("Who drives?", &long);
-    eve.press(&t.details_save).await.expect(&t.invalid_answer);
+    eve.press(&t.attend).await.expect(&t.invalid_answer);
     assert_eq!(eve.value("Who drives?"), long);
 
     // The host reads them on the Guests tab and in the CSV.

@@ -8,7 +8,7 @@ use crate::web::testing::{Site, body, en, escape, form_post, location};
 #[sqlx::test]
 async fn guest_answers_through_their_link(db: PgPool) {
     let site = Site::new(db);
-    let (invite, link) = site.invite("Kari & Ola", 2).await;
+    let (invite, link) = site.invite("Kari & Ola", 3).await;
 
     let response = site.get(&format!("/r/{link}")).await;
     assert_eq!(response.status(), StatusCode::OK);
@@ -18,18 +18,19 @@ async fn guest_answers_through_their_link(db: PgPool) {
     assert!(html.contains("Hei, Kari &#38; Ola!"), "{html}");
     assert!(html.contains("Du er invitert!"));
     assert!(html.contains("Ikke svart ennå"));
-    // The answer is all it asks: how many and the rest are on the Your details tab,
-    // which it leads to.
-    assert!(!html.contains(r#"name="party_size""#), "{html}");
-    assert!(!html.contains(r#"name="name_display""#), "{html}");
-    let tab = escape(&Lang::NB.messages().tab_you);
-    let you = format!(r#"<a href="/r/{link}/you?lang=nb">{tab}</a>"#);
-    assert!(html.contains(&you), "{html}");
+    // How many and how the name shows come before the buttons, which give them too.
+    let party = html.find(r#"name="party_size""#).expect("how many");
+    let name = html.find(r#"name="name_display""#).expect("the name");
+    let buttons = html.find(r#"name="response""#).expect("the answer");
+    assert!(party < buttons && name < buttons, "{html}");
     // Neither button is their answer yet.
     assert!(!html.contains("aria-pressed"), "{html}");
 
     let response = site
-        .post(&format!("/r/{link}?lang=en"), "response=attending")
+        .post(
+            &format!("/r/{link}?lang=en"),
+            "response=attending&party_size=2",
+        )
         .await;
     assert_eq!(response.status(), StatusCode::SEE_OTHER);
     assert_eq!(
@@ -39,15 +40,15 @@ async fn guest_answers_through_their_link(db: PgPool) {
 
     let answered = site.find(&invite).await.unwrap();
     assert_eq!(answered.response, rsvp::Response::Attending);
-    // One person until they say how many.
-    assert_eq!((answered.party_size, answered.lang), (1, Lang::EN));
+    assert_eq!((answered.party_size, answered.lang), (2, Lang::EN));
     assert_eq!(answered.privacy_version.as_deref(), Some(PRIVACY_VERSION));
 
     let html = body(site.get(&format!("/r/{link}?lang=en&notice=saved")).await).await;
     assert!(html.contains(&escape(&en().saved)));
-    assert!(html.contains(&en().answer(rsvp::Response::Attending, 1)));
+    assert!(html.contains(&en().answer(rsvp::Response::Attending, 2)));
     assert!(!html.contains("You're invited!"));
-    // The button that's their answer says so.
+    // The button that's their answer says so, on Update answer, where it's changed now.
+    let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
     assert!(
         html.contains(r#"value="attending" aria-pressed="true""#),
         "{html}"
@@ -59,18 +60,20 @@ async fn guest_answers_through_their_link(db: PgPool) {
     assert_eq!(declined.response, rsvp::Response::Declined);
 }
 
-/// The answer's form as the Event tab shows it once given: folded under its line, or
-/// open below it.
-fn answer_form(open: bool) -> String {
-    let summary = format!("<summary>{}</summary>", escape(&en().change_answer));
-    match open {
-        true => format!(r#"<details class="quiet" open>{summary}"#),
-        false => format!(r#"<details class="quiet">{summary}"#),
-    }
+/// Whether the Event tab shows the answer's form, or the line leading to it on Update
+/// answer instead.
+fn shows_the_form(html: &str, link: &str) -> bool {
+    let line = format!(
+        r#"<a href="/r/{link}/you?lang=en#answer">{}</a>"#,
+        escape(&en().change_answer)
+    );
+    let form = html.contains(r#"name="response""#);
+    assert_ne!(form, html.contains(&line), "one or the other: {html}");
+    form
 }
 
 #[sqlx::test]
-async fn the_answer_folds_away_once_given(db: PgPool) {
+async fn the_answer_gives_way_to_a_line_once_given(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 1).await;
     let page = format!("/r/{link}?lang=en");
@@ -78,11 +81,10 @@ async fn the_answer_folds_away_once_given(db: PgPool) {
 
     // Until they answer, the form is all there is.
     let html = body(site.get(&page).await).await;
-    assert!(html.contains(r#"value="attending""#), "{html}");
-    assert!(!html.contains(r#"<details class="quiet""#), "{html}");
+    assert!(shows_the_form(&html, &link), "{html}");
 
-    // Once they have, straight after as well, the page leads with their answer, and the
-    // form folds away under a line that opens it, their button still ticked inside.
+    // Once they have, straight after as well, the card is their answer and a line to
+    // change it on Update answer.
     site.post(&page, "response=declined").await;
     for shown in [format!("{page}&notice=saved"), page.clone()] {
         let html = body(site.get(&shown).await).await;
@@ -90,14 +92,11 @@ async fn the_answer_folds_away_once_given(db: PgPool) {
             html.contains(&t.answer(rsvp::Response::Declined, 1)),
             "{html}"
         );
-        assert!(html.contains(&answer_form(false)), "{html}");
-        assert!(
-            html.contains(r#"value="declined" class="secondary" aria-pressed="true""#),
-            "{html}"
-        );
+        assert!(!shows_the_form(&html, &link), "{html}");
+        assert!(!html.contains(&escape(&t.keep_link)), "{html}");
     }
 
-    // Once answers close, there's nothing to open: the answer, and that they've closed.
+    // Once answers close, there's nothing to change: the answer, and that they've closed.
     site.close_answers().await;
     let html = body(site.get(&page).await).await;
     assert!(
@@ -106,20 +105,20 @@ async fn the_answer_folds_away_once_given(db: PgPool) {
     );
     assert!(html.contains(&escape(&t.answers_closed)), "{html}");
     assert!(
-        !html.contains(r#"<details class="quiet""#) && !html.contains(r#"name="response""#),
+        !html.contains(r#"name="response""#) && !html.contains(&escape(&t.change_answer)),
         "{html}"
     );
 }
 
 #[sqlx::test]
-async fn a_new_time_or_place_opens_the_answer_until_answered_again(db: PgPool) {
+async fn a_new_time_or_place_shows_the_form_until_answered_again(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 1).await;
     let page = format!("/r/{link}?lang=en");
     let changed = escape(&en().changed_notice);
     site.post(&page, "response=attending").await;
 
-    // The host moves the party: her page asks her to check, with the form open below.
+    // The host moves the party: her page asks her to check, with the form below.
     let event = site.event().await;
     let mut details = event.details;
     details.location = "Bygdøy".to_owned();
@@ -128,13 +127,13 @@ async fn a_new_time_or_place_opens_the_answer_until_answered_again(db: PgPool) {
         .unwrap();
     let html = body(site.get(&page).await).await;
     assert!(html.contains(&changed), "{html}");
-    assert!(html.contains(&answer_form(true)), "{html}");
+    assert!(shows_the_form(&html, &link), "{html}");
 
-    // Answering again says she has: the notice goes, and the form folds again.
+    // Answering again says she has: the notice goes, and the line comes back.
     site.post(&page, "response=attending").await;
     let html = body(site.get(&page).await).await;
     assert!(!html.contains(&changed), "{html}");
-    assert!(html.contains(&answer_form(false)), "{html}");
+    assert!(!shows_the_form(&html, &link), "{html}");
 }
 
 #[sqlx::test]
@@ -261,10 +260,8 @@ async fn guest_list_shows_names_as_each_guest_chose(db: PgPool) {
         (&ola, "attending", "hidden"),
         (&per, "declined", "full"),
     ] {
-        site.post(&format!("/r/{link}"), &format!("response={answer}"))
-            .await;
-        let form = format!("party_size=1&name_display={display}");
-        site.post(&format!("/r/{link}/details"), &form).await;
+        let form = format!("response={answer}&name_display={display}");
+        site.post(&format!("/r/{link}"), &form).await;
     }
 
     let response = site.get(&guests(&kari)).await;
@@ -319,9 +316,8 @@ async fn guest_list_shows_who_brings_others(db: PgPool) {
     let (_, ola) = site.invite("Ola Hansen", 2).await;
     let (_, per) = site.invite("Per Berg", 3).await;
     for (link, party_size) in [(&kari, 3), (&ola, 2), (&per, 1)] {
-        site.post(&format!("/r/{link}"), "response=attending").await;
-        let form = format!("party_size={party_size}&name_display=full");
-        site.post(&format!("/r/{link}/details"), &form).await;
+        let form = format!("response=attending&party_size={party_size}&name_display=full");
+        site.post(&format!("/r/{link}"), &form).await;
     }
     site.invite("Anne Lie", 3).await;
 
@@ -367,4 +363,43 @@ async fn chinese_pages_and_names(db: PgPool) {
     assert!(html.contains(r#"<option value="partial">部分姓名（王**）</option>"#));
     let html = body(site.get(&format!("/r/{link}/guests?lang=zh-hant")).await).await;
     assert!(html.contains("其他賓客看到的你：<strong>王**</strong>"));
+}
+
+#[sqlx::test]
+async fn an_invitation_for_two_has_a_button_for_each(db: PgPool) {
+    let site = Site::new(db);
+    let (invite, link) = site.invite("Kari", 2).await;
+    let page = format!("/r/{link}?lang=en");
+    let t = en();
+
+    // Coming alone, coming with one more, or not: three buttons and no list.
+    let html = body(site.get(&page).await).await;
+    assert!(!html.contains(r#"name="party_size""#), "{html}");
+    assert!(html.contains(&escape(&t.attend_plus_one)), "{html}");
+    site.post(&page, "response=attending_plus_one").await;
+    let coming = site.find(&invite).await.unwrap();
+    assert_eq!(
+        (coming.response, coming.party_size),
+        (rsvp::Response::Attending, 2)
+    );
+    // The button that's theirs says so.
+    let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
+    assert!(
+        html.contains(r#"value="attending_plus_one" aria-pressed="true""#),
+        "{html}"
+    );
+    assert_eq!(html.matches("aria-pressed").count(), 1, "{html}");
+    site.post(&page, "response=attending").await;
+    assert_eq!(site.find(&invite).await.unwrap().party_size, 1);
+
+    // One more where only one may come is refused.
+    let (alone, link) = site.invite("Ola", 1).await;
+    let html = body(site.get(&format!("/r/{link}?lang=en")).await).await;
+    assert!(!html.contains(&escape(&t.attend_plus_one)), "{html}");
+    let response = site
+        .post(&format!("/r/{link}?lang=en"), "response=attending_plus_one")
+        .await;
+    assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let alone = site.find(&alone).await.unwrap();
+    assert_eq!(alone.response, rsvp::Response::Pending);
 }

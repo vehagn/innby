@@ -163,7 +163,8 @@ async fn the_answer_remembers_the_device_only_when_its_box_is_ticked(db: PgPool)
     assert_eq!(location(&response), format!("{page}&notice=saved"));
     assert!(set_cookies(&response).is_empty());
 
-    // Ticked, the answer remembers the device, and the box shows it.
+    // Ticked, the answer remembers the device, and the box shows it, on Update answer
+    // now that it's given.
     let response = answer("response=attending&remember=yes", "").await;
     let [set] = set_cookies(&response)[..] else {
         panic!("one cookie")
@@ -172,7 +173,8 @@ async fn the_answer_remembers_the_device_only_when_its_box_is_ticked(db: PgPool)
         set.starts_with(&format!("{cookie}; Path=/; Max-Age=")),
         "{set}"
     );
-    let html = body(site.send(get(&page, &cookie)).await).await;
+    let you = format!("/r/{link}/you?lang=en");
+    let html = body(site.send(get(&you, &cookie)).await).await;
     assert!(html.contains(&format!("{checkbox} checked>")), "{html}");
 
     // Unticked again, it forgets it.

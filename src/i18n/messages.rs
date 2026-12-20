@@ -63,12 +63,9 @@ pub struct Messages {
     /// Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
     pub first_visit_notice: String,
     pub keep_link: String,
-    /// Under the answer's buttons: where the rest is, with `{tab}` a link to it.
-    pub reply_details: String,
-    /// The Your details tab's form for what isn't the answer: how many, the guest list,
-    /// the host's questions; its heading and button.
+    /// The heading of the answer's form on the Update answer tab, where the Event tab
+    /// leads once the guest has answered.
     pub details_heading: String,
-    pub details_save: String,
     /// The tabs of a guest's pages, and the bar's name for screen readers.
     pub tab_event: String,
     pub tab_guests: String,
@@ -79,7 +76,7 @@ pub struct Messages {
     pub changed_notice: String,
     /// The empty pick for the host's question.
     pub choice_none: String,
-    /// Under the open questions on the Your details tab.
+    /// Under the open questions on the answer's form.
     pub open_answers_hint: String,
     pub calendar_hint: String,
     pub add_to_calendar: String,
@@ -94,9 +91,16 @@ pub struct Messages {
     /// "{n} people".
     pub people_other: String,
     pub attend: String,
+    /// For an invitation for two: coming with the one more, a button beside `attend`.
+    pub attend_plus_one: String,
     pub decline: String,
-    /// The line the answer's form folds away under once the guest has answered.
+    /// Once the guest has answered, the Event tab's link to change it on Update answer.
     pub change_answer: String,
+    /// Taking the answer back, to not answered yet, on Update answer: the button, what
+    /// it does, and the notice after.
+    pub withdraw_answer: String,
+    pub withdraw_hint: String,
+    pub withdrawn_notice: String,
     pub reply_by: String,
     pub answers_closed: String,
     pub name_heading: String,

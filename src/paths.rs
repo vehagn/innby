@@ -30,12 +30,10 @@ pub const RSVP_GAMES: &str = "/r/{link}/games";
 pub const RSVP_BOARD: &str = "/r/{link}/board";
 pub const RSVP_BOARD_VOTE: &str = "/r/{link}/board/{post}/vote";
 pub const RSVP_BOARD_DELETE: &str = "/r/{link}/board/{post}/delete";
-/// The guest's details: what they tell the host besides their answer, their name,
-/// e-mail, this device, their data.
+/// The guest's details: their name, e-mail, this device, their data.
 pub const RSVP_YOU: &str = "/r/{link}/you";
-/// Changing how many are coming, how their name shows, and their answers to the host's
-/// questions.
-pub const RSVP_DETAILS: &str = "/r/{link}/details";
+/// Taking the answer back, to not answered yet.
+pub const RSVP_WITHDRAW: &str = "/r/{link}/withdraw";
 pub const RSVP_LISTING: &str = "/r/{link}/listing";
 pub const RSVP_EXPORT: &str = "/r/{link}/export";
 pub const RSVP_CALENDAR: &str = "/r/{link}/event.ics";
@@ -206,7 +204,7 @@ pub struct GuestLinks {
     /// Where a post on the board goes.
     pub board: String,
     pub you: String,
-    pub details: String,
+    pub withdraw: String,
     /// The event as a calendar file, in the guest's language.
     pub calendar: String,
     pub remember: String,
@@ -228,7 +226,7 @@ impl GuestLinks {
             games: at(RSVP_GAMES),
             board: at(RSVP_BOARD),
             you: at(RSVP_YOU),
-            details: at(RSVP_DETAILS),
+            withdraw: at(RSVP_WITHDRAW),
             calendar: at(RSVP_CALENDAR),
             remember: at(RSVP_REMEMBER),
             forget: at(RSVP_FORGET),

@@ -1,7 +1,6 @@
 //! A guest's personal pages under `/r/{link}`, their tabs: Event (the event, the
-//! calendar, coming or not, and the message board below, from `board`) and the guest
-//! list here, the games in `games`, and their details in `you`, with how many are coming
-//! and the host's questions. `Guest` finds the guest behind a link for all of them.
+//! calendar, their answer, and the message board below, from `board`) and the guest list here, the games in `games`, and
+//! their details in `you`. `Guest` finds the guest behind a link for all of them.
 
 use askama::Template;
 use axum::{
@@ -17,7 +16,11 @@ use super::{
     AppState, PRIVACY_VERSION, board, games,
     pages::{Page, PageError},
     remember,
-    views::{EventView, FormPage, GuestList, GuestTab, GuestsPage, YourListing, guest_tabs},
+    views::{
+        DisplayChoice, EventView, FormPage, GuestList, GuestTab, GuestsPage, OpenQuestion,
+        PartySize, Question, SentAnswers, YourListing, guest_tabs,
+    },
+    you,
 };
 use crate::{
     db::{
@@ -26,7 +29,7 @@ use crate::{
         rsvp::{self, NameDisplay, Rsvp},
     },
     http::{cookie, render},
-    i18n::{Asked, Lang, Messages, Offer, escape_html, fill},
+    i18n::{Asked, Lang, Messages, Offer},
     icons::TabLink,
     link::{IdLink, Purpose},
     paths::{self, GuestLinks},
@@ -143,9 +146,16 @@ pub(super) struct RsvpPage<'a> {
     attending: bool,
     /// Whether they've said they aren't: the answer's button shows which is theirs.
     declined: bool,
-    /// Where to say how many are coming and answer the host's questions: the Your
-    /// details tab, as a link in a sentence, in HTML.
-    details_hint: String,
+    /// The answer's form has no `on`: it's this tab's (`_answer_form.html`).
+    answer_on: Option<&'static str>,
+    party_sizes: Vec<PartySize>,
+    /// The guest's choice, or their full name if they haven't made one, since that's
+    /// the default once they're coming.
+    display_choices: Vec<DisplayChoice>,
+    /// The host's question, with the guest's pick, if the event asks one.
+    question: Option<Question>,
+    /// The open questions, with the guest's answers.
+    open_questions: Vec<OpenQuestion>,
     first_visit: bool,
     /// Whether the event's time or place changed after they answered.
     changed: bool,
@@ -171,28 +181,28 @@ impl<'a> RsvpPage<'a> {
         let rsvp = &guest.rsvp;
         let links = GuestLinks::new(&guest.link, lang);
         let tabs = guest.tabs(state, &links, GuestTab::Event);
-        let tab = format!(
-            r#"<a href="{}">{}</a>"#,
-            escape_html(&links.you),
-            escape_html(&t.tab_you)
-        );
-        let details_hint = fill(&escape_html(&t.reply_details), &[("tab", &tab)]);
+        let event = &guest.event.details;
+        let chosen = rsvp.name_display.unwrap_or(NameDisplay::Full);
         Self {
             lang,
             t,
-            event: EventView::new(&guest.event.details, lang),
+            event: EventView::new(event, lang),
             links,
             rsvp,
             status: t.answer(rsvp.response, rsvp.party_size),
             attending: rsvp.response == rsvp::Response::Attending,
             declined: rsvp.response == rsvp::Response::Declined,
-            details_hint,
+            answer_on: None,
+            party_sizes: PartySize::choices(t, rsvp.max_party_size, rsvp.party_size),
+            display_choices: DisplayChoice::choices(t, Some(&rsvp.name), chosen),
+            question: Question::new(event, lang, rsvp.choice),
+            open_questions: OpenQuestion::all(event, lang, &rsvp.answers),
             first_visit: rsvp.privacy_version.is_none(),
             changed: matches!(
                 (guest.event.changed_at, rsvp.responded_at),
                 (Some(changed), Some(answered)) if changed > answered
             ),
-            accepts_answers: guest.event.details.accepts_answers(Timestamp::now()),
+            accepts_answers: event.accepts_answers(Timestamp::now()),
             flash: None,
             celebrate: false,
             new_link: None,
@@ -208,14 +218,16 @@ impl<'a> RsvpPage<'a> {
         self.attending || self.declined
     }
 
-    /// Whether the answer's form is folded away under a line that opens it. Once the
-    /// guest has answered, straight after as well, the page leads with their answer:
+    /// Whether the answer's form gives way to a link to it on Update answer. Once the
+    /// guest has answered, straight after as well, the card is their answer and no more:
     /// "Saved." and the answer itself say what was saved, and a slip is one tap away.
-    /// The form stays open while the time or place has changed since they answered, as
-    /// the page then asks them to check it. Before they answer, on a first visit or a
-    /// later one, the form is all there is, and nothing folds.
+    /// The form stays while the time or place has changed since they answered, as the
+    /// page then asks them to check it, and right after a group sign-up, which asks for a
+    /// name alone, so the new guest says how many are coming and answers the host. Before
+    /// they answer, on a first visit or a later one, the form is all there is, and so it
+    /// is when it's shown again to fix.
     fn folded(&self) -> bool {
-        self.answered() && !self.changed
+        self.answered() && !self.changed && self.new_link.is_none() && self.error.is_none()
     }
 }
 
@@ -229,6 +241,7 @@ impl FormPage for RsvpPage<'_> {
 #[derive(Clone, Copy)]
 pub(super) enum Notice {
     Saved,
+    Withdrawn,
     EmailSent,
     EmailRemoved,
     EmailConfirmed,
@@ -239,8 +252,9 @@ pub(super) enum Notice {
 }
 
 impl Notice {
-    const ALL: [Self; 8] = [
+    const ALL: [Self; 9] = [
         Self::Saved,
+        Self::Withdrawn,
         Self::EmailSent,
         Self::EmailRemoved,
         Self::EmailConfirmed,
@@ -253,6 +267,7 @@ impl Notice {
     pub(super) fn code(self) -> &'static str {
         match self {
             Self::Saved => "saved",
+            Self::Withdrawn => "withdrawn",
             Self::EmailSent => "email_sent",
             Self::EmailRemoved => "email_removed",
             Self::EmailConfirmed => "email_confirmed",
@@ -270,6 +285,7 @@ impl Notice {
     fn text(self, t: &'static Messages) -> &'static str {
         match self {
             Self::Saved => &t.saved,
+            Self::Withdrawn => &t.withdrawn_notice,
             Self::EmailSent => &t.email_sent_notice,
             Self::EmailRemoved => &t.email_removed_notice,
             Self::EmailConfirmed => &t.email_confirmed_notice,
@@ -351,21 +367,62 @@ pub async fn guests(
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "snake_case")]
 pub enum Answer {
     Attending,
+    /// Coming with one more, a button of its own where an invitation is for two.
+    AttendingPlusOne,
     Declined,
 }
 
-/// Coming or not, as the Event tab sends it; how many and the rest are on the Your
-/// details tab (`you::details`).
+/// The answer, as the Event tab sends it: coming or not, with how many, how the name
+/// shows and the host's questions filled in first, so it's all given at once.
 #[derive(Deserialize)]
 pub struct AnswerForm {
     response: Answer,
+    /// One unless the form says more: its list is left out when one is all there can be.
+    #[serde(default = "one")]
+    party_size: i32,
+    name_display: Option<NameDisplay>,
     /// Ticked to have this device remember the guest; see `remember`.
     remember: Option<String>,
+    /// Their pick for the host's question: empty for none.
+    choice: Option<String>,
+    /// Their answers to the open questions, a field each; see `OpenQuestion::parse`.
+    #[serde(default)]
+    answer_0: String,
+    #[serde(default)]
+    answer_1: String,
+    #[serde(default)]
+    answer_2: String,
+    #[serde(default)]
+    answer_3: String,
+    #[serde(default)]
+    answer_4: String,
+    /// The tab the form was on, if not the Event tab: `you` for Update answer.
+    on: Option<String>,
 }
 
+fn one() -> i32 {
+    1
+}
+
+impl AnswerForm {
+    fn answers(&self) -> SentAnswers<'_> {
+        [
+            &self.answer_0,
+            &self.answer_1,
+            &self.answer_2,
+            &self.answer_3,
+            &self.answer_4,
+        ]
+    }
+}
+
+/// Records the answer with the rest of the form, the same for "can't come": a word to
+/// the host may come with it, and a guest who changes their mind finds the rest as they
+/// left it. None of the rest is needed: a guest who picks and answers nothing is one
+/// person, with nothing picked or answered.
 pub async fn answer(
     State(state): State<AppState>,
     guest: Guest,
@@ -374,20 +431,64 @@ pub async fn answer(
 ) -> Page {
     let lang = guest.lang;
     let https = state.config.is_https();
-    if !guest.event.details.accepts_answers(Timestamp::now()) {
+    let event = &guest.event.details;
+    // Shown again to fix on the tab it came from, as sent, so nothing typed is lost.
+    let refuse = async |status, pick: fn(&'static Messages) -> &'static str| -> Page {
+        let sent: Vec<String> = form.answers().iter().map(|&a| a.to_owned()).collect();
+        let open_questions = OpenQuestion::all(event, lang, &sent);
+        if form.on.as_deref() == Some(you::ON) {
+            let mut page = you::YouPage::new(&state, lang, &guest, &headers);
+            page.open_questions = open_questions;
+            return Ok(page.render_error(status, pick));
+        }
         let mut page = RsvpPage::new(&state, &guest, &headers);
+        page.open_questions = open_questions;
         page.board = board::section(&state, &guest, 0, None).await?;
-        return Ok(page.render_error(StatusCode::FORBIDDEN, |t| &t.answers_closed));
+        Ok(page.render_error(status, pick))
+    };
+    if !event.accepts_answers(Timestamp::now()) {
+        return refuse(StatusCode::FORBIDDEN, |t| &t.answers_closed).await;
     }
+    let party_size = match form.response {
+        Answer::AttendingPlusOne => 2,
+        _ => form.party_size,
+    };
+    if !(1..=guest.rsvp.max_party_size).contains(&party_size) {
+        return refuse(StatusCode::UNPROCESSABLE_ENTITY, |t| &t.invalid_party_size).await;
+    }
+    let Ok(choice) = Question::parse(event, form.choice.as_deref()) else {
+        return refuse(StatusCode::UNPROCESSABLE_ENTITY, |t| &t.invalid_choice).await;
+    };
+    let Ok(answers) = OpenQuestion::parse(event, form.answers()) else {
+        return refuse(StatusCode::UNPROCESSABLE_ENTITY, |t| &t.invalid_answer).await;
+    };
     let response = match form.response {
-        Answer::Attending => rsvp::Response::Attending,
+        Answer::Attending | Answer::AttendingPlusOne => rsvp::Response::Attending,
         Answer::Declined => rsvp::Response::Declined,
     };
     let id = guest.rsvp.id;
-    // None if they were deleted in the meantime.
-    rsvp::respond(&state.db, id, response, lang, PRIVACY_VERSION)
+    // The form preselects the full name for a guest who hasn't chosen, as that's what
+    // coming shows. Left so by a guest who can't come, the choice stays unmade, and
+    // they're no one on the guest list either way.
+    let name_display = match (guest.rsvp.name_display, form.name_display, response) {
+        (None, Some(NameDisplay::Full), rsvp::Response::Declined) => None,
+        (_, sent, _) => sent,
+    };
+    let details = rsvp::Details {
+        party_size,
+        name_display,
+        choice,
+        answers,
+    };
+    // Both or neither. None if they were deleted in the meantime.
+    let mut tx = state.db.begin().await?;
+    rsvp::respond(&mut *tx, id, response, lang, PRIVACY_VERSION)
         .await?
         .ok_or(PageError::Gone(lang))?;
+    rsvp::set_details(&mut *tx, id, &details, lang, PRIVACY_VERSION)
+        .await?
+        .ok_or(PageError::Gone(lang))?;
+    tx.commit().await?;
     tracing::info!(rsvp = %id, ?response, "rsvp answered");
     let saved = Notice::Saved.redirect(paths::RSVP, &guest.link, lang);
     Ok(
@@ -396,6 +497,21 @@ pub async fn answer(
             None => saved,
         },
     )
+}
+
+/// Takes the guest's answer back, to not answered yet (`rsvp::withdraw`), and shows
+/// them the Event tab, where they're asked again.
+pub async fn withdraw(State(state): State<AppState>, guest: Guest, headers: HeaderMap) -> Page {
+    let lang = guest.lang;
+    if !guest.event.details.accepts_answers(Timestamp::now()) {
+        return Ok(you::YouPage::new(&state, lang, &guest, &headers)
+            .render_error(StatusCode::FORBIDDEN, |t| &t.answers_closed));
+    }
+    rsvp::withdraw(&state.db, guest.rsvp.id)
+        .await?
+        .ok_or(PageError::Gone(lang))?;
+    tracing::info!(rsvp = %guest.rsvp.id, "rsvp withdrawn");
+    Ok(Notice::Withdrawn.redirect(paths::RSVP, &guest.link, lang))
 }
 
 #[derive(Deserialize)]
