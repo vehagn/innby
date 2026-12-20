@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select host_label from board_post where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "host_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "board_post",
+            "name": "host_label"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "cebb8878ff047541eba117e7e79631ace37538c89fcb5f179db5fe83ac309612"
+}

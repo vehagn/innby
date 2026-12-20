@@ -79,10 +79,16 @@ mod tests {
     /// main may have run on a database already, which would then refuse to migrate if
     /// it changed, and a database made new would differ from one that ran it before.
     /// So a checksum here is added with its migration, and never changed after.
-    const CHECKSUMS: &[(i64, &str)] = &[(
-        1,
-        "4e4f9455b924cc44a14c7039fd7d5c360049771770c092230973af199d02be22a09eb28d700e60f8bbb6a7d6e27ee6d6",
-    )];
+    const CHECKSUMS: &[(i64, &str)] = &[
+        (
+            1,
+            "4e4f9455b924cc44a14c7039fd7d5c360049771770c092230973af199d02be22a09eb28d700e60f8bbb6a7d6e27ee6d6",
+        ),
+        (
+            2,
+            "9a91d2b25ecacb0835b719cb901d0f01b2df8763e19c7d4cf4a35b59c6b0e43a7d3925b6763a1b8c739fcc542d4e8662",
+        ),
+    ];
 
     #[test]
     fn migrations_are_numbered_in_order_and_never_change() {

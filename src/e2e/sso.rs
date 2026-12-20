@@ -186,21 +186,28 @@ async fn a_host_given_one_event_sees_it_alone(db: PgPool) {
     let a = admin();
     let sign_on = filled(&a.log_in_with, "name", "Authelia");
 
-    // With no role at the provider, Nils is turned away.
+    // With no role at the provider, Nils is turned away, told the ID the provider
+    // knows them by, its sub, which they can pass on.
     let mut nils = world.browser();
     nils.open(ADMIN).await;
-    assert_eq!(nils.click(&sign_on).await.status, StatusCode::FORBIDDEN);
+    let page = nils.click(&sign_on).await;
+    assert_eq!(page.status, StatusCode::FORBIDDEN);
+    page.expect("sub-nils");
 
-    // Until an admin makes them an editor of the Christmas party, by their user name.
+    // Until an admin makes them an editor of the Christmas party, by that ID: the page
+    // says so.
     let mut host = world.admin().await;
     host.click("Christmas party").await;
     host.click(&a.section_settings).await;
-    host.click(&a.access).await.expect(&a.no_access);
-    host.fill(&a.user_name, "nils").check(&a.role_editor);
+    host.click(&a.access)
+        .await
+        .expect(&a.no_access)
+        .expect(&filled(&a.access_hint_sso, "name", "Authelia"));
+    host.fill(&a.user_name, "sub-nils").check(&a.role_editor);
     host.press(&a.give_access)
         .await
         .expect(&a.saved)
-        .expect("nils")
+        .expect("sub-nils")
         .expect(&a.role_editor);
 
     // Then they see that event alone, and run it, but don't give others access.
@@ -245,4 +252,37 @@ async fn the_built_in_user_and_the_provider_can_both_log_in(db: PgPool) {
     // The built-in user is an admin.
     let host = world.admin().await;
     host.page().expect(&a.new_event);
+}
+
+#[sqlx::test]
+async fn a_name_at_the_provider_takes_no_password_users_place(db: PgPool) {
+    let world = World::with_sso(db, true).await;
+    world.summer_party().await;
+    let a = admin();
+    let sign_on = filled(&a.log_in_with, "name", "Authelia");
+
+    // Someone at the provider who calls themselves the built-in admin is still only
+    // themselves, by their sub: with no role, turned away.
+    world.provider().log_in("nils", json!([]));
+    world.provider().with(|fake| {
+        fake.id_claims
+            .insert("preferred_username".into(), json!("admin"));
+    });
+    let mut nils = world.browser();
+    nils.open(ADMIN).await;
+    let page = nils.click(&sign_on).await;
+    assert_eq!(page.status, StatusCode::FORBIDDEN);
+    page.expect("sub-nils");
+
+    // And a sub that is a password user's name is turned away whatever role it has.
+    world.provider().log_in("mallory", json!(["viewer"]));
+    world.provider().with(|fake| {
+        fake.id_claims.insert("sub".into(), json!("admin"));
+        fake.userinfo_sub = Some("admin".into());
+    });
+    let mut mallory = world.browser();
+    mallory.open(ADMIN).await;
+    let page = mallory.click(&sign_on).await;
+    assert_eq!(page.status, StatusCode::BAD_GATEWAY);
+    page.expect_not(&a.new_event);
 }

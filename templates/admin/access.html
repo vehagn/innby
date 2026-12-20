@@ -8,7 +8,7 @@
 {% let a = crate::admin::lang::text() %}
 {% if let Some(notice) = notice %}<p class="notice success" role="status">{{ notice }}</p>{% endif %}
 <h1>{{ event.details.title(crate::admin::lang::current()) }}</h1>
-<p class="hint">{{ a.access_hint }}</p>
+<p class="hint">{{ a.access_hint }}{% if let Some(sso) = sso_hint %} {{ sso }}{% endif %}</p>
 
 <section class="card">
   {% if hosts.is_empty() %}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select p.id, p.parent_id, p.thread_id, p.rsvp_id, p.host_name, p.host_role,\n            p.body is null as \"deleted!\", p.created_at,\n            r.name as \"name?\", r.response as \"response?: Response\",\n            r.name_display as \"name_display: NameDisplay\",\n            coalesce((select sum(v.vote) from board_vote v where v.post_id = p.id), 0)\n                + coalesce((select sum(h.vote) from board_host_vote h where h.post_id = p.id), 0)\n                as \"score!\",\n            coalesce(\n                (select v.vote from board_vote v where v.post_id = p.id and v.rsvp_id = $2),\n                (select h.vote from board_host_vote h\n                 where h.post_id = p.id and h.host_name = $3),\n                0\n            )::smallint as \"vote!\"\n        from board_post p left join rsvp r on r.id = p.rsvp_id\n        where p.event_id = $1\n        order by p.id\n        ",
+  "query": "\n        select p.id, p.parent_id, p.thread_id, p.rsvp_id, p.host_name, p.host_label, p.host_role,\n            p.body is null as \"deleted!\", p.created_at,\n            r.name as \"name?\", r.response as \"response?: Response\",\n            r.name_display as \"name_display: NameDisplay\",\n            coalesce((select sum(v.vote) from board_vote v where v.post_id = p.id), 0)\n                + coalesce((select sum(h.vote) from board_host_vote h where h.post_id = p.id), 0)\n                as \"score!\",\n            coalesce(\n                (select v.vote from board_vote v where v.post_id = p.id and v.rsvp_id = $2),\n                (select h.vote from board_host_vote h\n                 where h.post_id = p.id and h.host_name = $3),\n                0\n            )::smallint as \"vote!\"\n        from board_post p left join rsvp r on r.id = p.rsvp_id\n        where p.event_id = $1\n        order by p.id\n        ",
   "describe": {
     "columns": [
       {
@@ -60,6 +60,17 @@
       },
       {
         "ordinal": 5,
+        "name": "host_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "board_post",
+            "name": "host_label"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
         "name": "host_role",
         "type_info": "Text",
         "origin": {
@@ -70,13 +81,13 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "deleted!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -87,7 +98,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "name?",
         "type_info": "Text",
         "origin": {
@@ -98,7 +109,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "response?: Response",
         "type_info": {
           "Custom": {
@@ -120,7 +131,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "name_display: NameDisplay",
         "type_info": {
           "Custom": {
@@ -142,13 +153,13 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "score!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "vote!",
         "type_info": "Int2",
         "origin": "Expression"
@@ -168,6 +179,7 @@
       true,
       true,
       true,
+      true,
       null,
       false,
       false,
@@ -177,5 +189,5 @@
       null
     ]
   },
-  "hash": "fce1fd657fea84d6033d0dae0d18965837d914dc3e73c65d61599512b32360fb"
+  "hash": "0379f75746814ff10edd5bfcfe9b8323240b1714bec4bb10a0db0c8cd2bb67ba"
 }

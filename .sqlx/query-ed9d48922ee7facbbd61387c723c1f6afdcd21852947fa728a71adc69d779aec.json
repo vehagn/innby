@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select id as \"id!\", host as \"host!\", name as \"name!\",\n            response as \"response?: Response\", name_display as \"name_display?: NameDisplay\",\n            role, score as \"score!\"\n        from (\n            select r.id, false as host, r.name, r.response, r.name_display,\n                null::text as role, s.score, s.scored_at\n            from game_score s join rsvp r on r.id = s.rsvp_id\n            where s.event_id = $1 and s.game = $2\n            union all\n            select h.id, true, h.host_name, null, null, s.host_role, s.score, s.scored_at\n            from game_host_score s join game_host h on h.id = s.host_id\n            where s.event_id = $1 and s.game = $2\n        ) as line\n        order by case when $3 then -score else score end, scored_at\n        limit $4\n        ",
+  "query": "\n        select id as \"id!\", host as \"host!\", name as \"name!\",\n            response as \"response?: Response\", name_display as \"name_display?: NameDisplay\",\n            role, score as \"score!\"\n        from (\n            select r.id, false as host, r.name, r.response, r.name_display,\n                null::text as role, s.score, s.scored_at\n            from game_score s join rsvp r on r.id = s.rsvp_id\n            where s.event_id = $1 and s.game = $2\n            union all\n            select h.id, true, coalesce(h.host_label, h.host_name), null, null, s.host_role,\n                s.score, s.scored_at\n            from game_host_score s join game_host h on h.id = s.host_id\n            where s.event_id = $1 and s.game = $2\n        ) as line\n        order by case when $3 then -score else score end, scored_at\n        limit $4\n        ",
   "describe": {
     "columns": [
       {
@@ -86,5 +86,5 @@
       null
     ]
   },
-  "hash": "20352a048573688f6b14f22ff954746f4ccc845e186ca9e9b9e821ddb4d79458"
+  "hash": "ed9d48922ee7facbbd61387c723c1f6afdcd21852947fa728a71adc69d779aec"
 }

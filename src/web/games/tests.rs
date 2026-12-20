@@ -104,7 +104,7 @@ async fn a_host_plays_with_a_token_of_their_own(db: PgPool) {
     games::offer(&site.db, party.id, &["quiz".into()])
         .await
         .unwrap();
-    let hagen = games::join(&site.db, party.id, "hagen@example.com")
+    let hagen = games::join(&site.db, party.id, "hagen@example.com", None)
         .await
         .unwrap();
     let key = &site.config.link_key;
@@ -363,7 +363,9 @@ async fn a_game_with_a_server_takes_scores_only_from_it(db: PgPool) {
     let table = json(internal("snake", &snake_key, None).await).await;
     assert_eq!(table["scores"][0]["name"], "Kari N.");
     // A host's token, which their game's server passes on the same way.
-    let hagen = games::join(&site.db, party.id, "hagen").await.unwrap();
+    let hagen = games::join(&site.db, party.id, "hagen", None)
+        .await
+        .unwrap();
     let expires = Timestamp::now() + SignedDuration::from_hours(1);
     let host_token = key.host_score_token(hagen, "viewer", "snake", expires);
     let response = site

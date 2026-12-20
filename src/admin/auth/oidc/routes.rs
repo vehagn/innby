@@ -73,11 +73,15 @@ pub async fn callback(
         None => Err(LoginError::Expired),
     };
     // The provider may know many people Innby doesn't: one with no role there gets in
-    // only if an event gives them one.
+    // only if an event gives them one. A `sub` that's a password user's name would be
+    // given that user's roles for events, so it's turned away until one is renamed.
     let result = match result {
-        Ok(login) => match auth.admits(&login.user, login.role).await {
-            Ok(true) => Ok(login),
-            Ok(false) => Err(LoginError::NoRole { user: login.user }),
+        Ok(login) => match admits(&auth, &login).await {
+            Ok(Admitted::Yes) => Ok(login),
+            Ok(Admitted::NoRole) => Err(LoginError::NoRole { user: login.user }),
+            Ok(Admitted::PasswordUser) => Err(LoginError::Failed(anyhow::anyhow!(
+                "the provider's sub for this host is a password user's name"
+            ))),
             // The database's failure, said as any is: by its kind.
             Err(err) => Err(LoginError::Failed(anyhow::Error::msg(Cause::from(&err)))),
         },
@@ -121,6 +125,22 @@ pub async fn callback(
     };
     response.headers_mut().append(header::SET_COOKIE, clear);
     response
+}
+
+enum Admitted {
+    Yes,
+    NoRole,
+    PasswordUser,
+}
+
+async fn admits(auth: &Auth, login: &super::Login) -> sqlx::Result<Admitted> {
+    if auth.is_password_user(&login.user).await? {
+        Ok(Admitted::PasswordUser)
+    } else if auth.admits(&login.user, login.role).await? {
+        Ok(Admitted::Yes)
+    } else {
+        Ok(Admitted::NoRole)
+    }
 }
 
 async fn failed(auth: &Auth, provider: &Provider) -> Response {

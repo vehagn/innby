@@ -17,7 +17,7 @@ use subtle::ConstantTimeEq;
 use tokio::sync::Mutex;
 use url::Url;
 
-use crate::admin::role::Role;
+use crate::{admin::role::Role, db::access::MAX_USER_LEN};
 
 use super::{FLOW_LIFETIME, KEYS_MIN_AGE, KEYS_TTL, METADATA_TTL, OidcConfig, http, jws};
 use crate::random;
@@ -124,8 +124,13 @@ pub struct Callback {
 /// A login the provider vouched for.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Login {
-    /// The name an event's Access tab gives them a role by.
+    /// Who they are: the provider's `sub`, which the provider alone gives out and never
+    /// gives anyone else, unlike a user name or address, which its users may be able to
+    /// pick. An event's Access tab gives them a role by it.
     pub user: String,
+    /// The name they sign with where others see it: the provider's `preferred_username`,
+    /// else `email`, else their `sub`. Not who they are: it needn't be theirs alone.
+    pub label: String,
     /// The highest role the provider lists for them, if it lists one.
     pub role: Option<Role>,
 }
@@ -331,17 +336,25 @@ impl Provider {
                 claims.entry(name).or_insert(value);
             }
         }
-        // Not the display name, which needn't be anyone's alone: an event gives a role
-        // by this name.
-        let user = ["preferred_username", "email", "sub"]
+        // By `sub` alone: a name or an address may be one its users can pick, as another
+        // host's, and with it the roles an event gives that host.
+        let user = claims
+            .get("sub")
+            .and_then(Value::as_str)
+            .filter(|sub| is_name(sub))
+            .ok_or_else(|| anyhow!("the ID token's sub is missing, or longer than Innby keeps"))?
+            .to_owned();
+        let label = ["preferred_username", "email"]
             .iter()
-            .find_map(|name| claims.get(*name).and_then(Value::as_str))
-            .unwrap_or_default()
+            .filter_map(|name| claims.get(*name).and_then(Value::as_str))
+            .map(str::trim)
+            .find(|name| is_name(name))
+            .unwrap_or(&user)
             .to_owned();
         let role = claims
             .get(&self.config.roles_claim)
             .and_then(Role::from_claim);
-        Ok(Login { user, role })
+        Ok(Login { user, label, role })
     }
 
     async fn check_id_token(
@@ -369,6 +382,11 @@ impl Provider {
         };
         Ok(verified.check(&expected)?)
     }
+}
+
+/// Whether the database keeps this as a host's name (`login_name_ok`).
+fn is_name(name: &str) -> bool {
+    (1..=MAX_USER_LEN).contains(&name.chars().count()) && !name.contains(char::is_control)
 }
 
 /// The userinfo claims, which must be about the same person as the ID token.

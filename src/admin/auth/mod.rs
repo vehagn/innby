@@ -137,8 +137,10 @@ impl Auth {
             ]);
         }
         if let Some(oidc) = &config.oidc {
+            // `sub`: a provider's logins are by its `sub` now, which ends those that
+            // were by the name the provider gave.
             bound.extend([
-                b"oidc".as_slice(),
+                b"oidc sub".as_slice(),
                 oidc.issuer.as_bytes(),
                 oidc.client_id.as_bytes(),
             ]);
@@ -287,12 +289,20 @@ impl Auth {
     }
 
     /// A new JWT for the host.
-    fn token(&self, now: Timestamp, user: &str, login: Login, lifetime: SignedDuration) -> String {
+    fn token(
+        &self,
+        now: Timestamp,
+        user: &str,
+        login: Login,
+        label: Option<&str>,
+        lifetime: SignedDuration,
+    ) -> String {
         self.key.sign(&jwt::Claims {
             iat: now.as_second(),
             exp: (now + lifetime).as_second(),
             user: user.to_owned(),
             login,
+            label: label.map(str::to_owned),
             jti: uuid::Builder::from_random_bytes(random::bytes()).into_uuid(),
         })
     }
@@ -304,7 +314,13 @@ impl Auth {
         user: &str,
         identity: PasswordIdentity,
     ) -> HeaderValue {
-        let token = self.token(now, user, Login::Password { identity }, TOKEN_LIFETIME);
+        let token = self.token(
+            now,
+            user,
+            Login::Password { identity },
+            None,
+            TOKEN_LIFETIME,
+        );
         self.cookie(TOKEN, &token, TOKEN_LIFETIME)
     }
 
@@ -353,10 +369,18 @@ impl Auth {
         Ok(role.is_some() || access::has_any(&self.db, user).await?)
     }
 
+    /// Whether a password user has this name, which a provider's `sub` then mustn't
+    /// take: it would be given their roles for events, and the events they made.
+    pub(super) async fn is_password_user(&self, name: &str) -> sqlx::Result<bool> {
+        Ok(self.credentials.find(name).is_some()
+            || admin_user::find(&self.db, name).await?.is_some())
+    }
+
     /// The cookie of a login the provider vouched for.
     pub(super) fn start_oidc_session(&self, login: &oidc::Login) -> HeaderValue {
         let signed = Login::Provider { role: login.role };
-        let token = self.token(Timestamp::now(), &login.user, signed, OIDC_SESSION);
+        let label = (login.label != login.user).then_some(login.label.as_str());
+        let token = self.token(Timestamp::now(), &login.user, signed, label, OIDC_SESSION);
         self.cookie(TOKEN, &token, OIDC_SESSION)
     }
 
@@ -368,7 +392,12 @@ impl Auth {
             // The provider's role stands for the login; a password user's is read now.
             match claims.login {
                 Login::Provider { role } => {
-                    return Ok(Session::LoggedIn(Host::new(&claims.user, role)));
+                    let label = claims.label.as_deref().unwrap_or(&claims.user);
+                    return Ok(Session::LoggedIn(Host::signed_on(
+                        &claims.user,
+                        label,
+                        role,
+                    )));
                 }
                 Login::Password { identity } => {
                     if let Some(host) = self.password_host(&claims.user, identity).await? {

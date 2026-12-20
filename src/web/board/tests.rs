@@ -33,6 +33,7 @@ async fn the_board_is_for_guests_only_when_its_hosts_say(db: PgPool) {
     // Signed by name and role, but with no more of an address than its name.
     let host = Writer::Host {
         name: "hagen@example.com",
+        label: None,
         role: "editor",
     };
     board::create(&site.db, event, None, host, "Welcome!")
@@ -422,6 +423,7 @@ async fn a_reply_lined_up_after_a_hosts_post_signs_them_as_the_board_does(db: Pg
     // Kari's thread, as deep as replies nest, then a host's reply past it, and hers.
     let host = Writer::Host {
         name: "hagen@example.com",
+        label: None,
         role: "editor",
     };
     let mut last = None;

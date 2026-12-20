@@ -5,7 +5,8 @@
 //! The claims use the registered names where there are any: `sub` for the user, `amr`
 //! (RFC 8176) `["pwd"]` for a password login, and `roles` (RFC 9068) for the role a
 //! provider gave. No standard says a provider vouched for the user, so `provider` is
-//! Innby's own. A password user's role is never in the token, as it's read afresh on
+//! Innby's own. A provider's login is by its `sub`, and `preferred_username` is the name
+//! the provider gave, which the host signs with. A password user's role is never in the token, as it's read afresh on
 //! each request; there's nothing there to mistake for it.
 
 use std::fmt;
@@ -62,6 +63,8 @@ pub struct Claims {
     pub exp: i64,
     pub user: String,
     pub login: Login,
+    /// The name a provider's login signs with, if it's not `user`.
+    pub label: Option<String>,
     /// Names the token when it's logged out.
     pub jti: Uuid,
 }
@@ -100,6 +103,8 @@ struct Wire {
     roles: Vec<Role>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     password_identity: Option<WireIdentity>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    preferred_username: Option<String>,
     jti: Uuid,
 }
 
@@ -153,6 +158,7 @@ impl From<Claims> for Wire {
             provider,
             roles,
             password_identity,
+            preferred_username: claims.label,
             jti: claims.jti,
         }
     }
@@ -169,6 +175,7 @@ impl TryFrom<Wire> for Claims {
                 ref amr,
                 ref roles,
                 password_identity: Some(identity),
+                preferred_username: None,
                 ..
             } if amr == &[PASSWORD] && roles.is_empty() => Login::Password {
                 identity: identity.into(),
@@ -189,6 +196,7 @@ impl TryFrom<Wire> for Claims {
             exp: wire.exp,
             user: wire.sub,
             login,
+            label: wire.preferred_username,
             jti: wire.jti,
         })
     }
@@ -297,6 +305,7 @@ pub mod tests {
             login: Login::Provider {
                 role: Some(Role::Editor),
             },
+            label: None,
             jti: Uuid::nil(),
         }
     }
@@ -345,6 +354,29 @@ pub mod tests {
         let token = key.sign(&none);
         assert!(payload(&token).get("roles").is_none());
         assert_eq!(key.verify(&token, now), Some(none));
+        // A provider's login is by its `sub`, signing with the name the provider gave.
+        let named = Claims {
+            user: "2b1c7e4a".into(),
+            label: Some("kari".into()),
+            ..claims(now)
+        };
+        let token = key.sign(&named);
+        assert_eq!(payload(&token)["preferred_username"], "kari");
+        assert_eq!(key.verify(&token, now), Some(named));
+    }
+
+    #[test]
+    fn a_password_login_has_no_provider_name() {
+        let now = Timestamp::now();
+        let key = key_for("hash");
+        let forged = Claims {
+            login: Login::Password {
+                identity: PasswordIdentity::Configured,
+            },
+            label: Some("kari".into()),
+            ..claims(now)
+        };
+        assert_eq!(key.verify(&key.sign(&forged), now), None);
     }
 
     #[test]

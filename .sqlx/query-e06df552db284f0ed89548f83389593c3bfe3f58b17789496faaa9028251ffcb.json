@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        insert into board_post (event_id, parent_id, thread_id, rsvp_id, host_name, host_role,\n            body)\n        values ($1, $2, $3, $4, $5, $6, $7)\n        returning id\n        ",
+  "query": "insert into game_host (event_id, host_name, host_label) values ($1, $2, $3)\n         on conflict (event_id, host_name) do update set host_label = excluded.host_label\n         returning id",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "board_post",
+            "table": "game_host",
             "name": "id"
           }
         }
@@ -18,10 +18,6 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid",
-        "Uuid",
-        "Uuid",
-        "Text",
         "Text",
         "Text"
       ]
@@ -30,5 +26,5 @@
       false
     ]
   },
-  "hash": "f796a79a9a29b4ffcb6e4abc469ebc42531c8fa99495c37ec85553c36ba6fb9c"
+  "hash": "e06df552db284f0ed89548f83389593c3bfe3f58b17789496faaa9028251ffcb"
 }

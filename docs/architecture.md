@@ -423,8 +423,11 @@ what it allows.
 
 A host's own role, from the config (`none` there for no role) or the provider, is for
 every event. On an event's Access tab, an admin can give anyone a role for that event
-alone, viewer, organiser or editor, by the name they log in with: a password user's name, or the
-provider's `preferred_username` (else `email`, else `sub`). On that event's pages, and its
+alone, viewer, organiser or editor, by who they are: a password user's name, or the
+provider's `sub`, which a provider's users can't pick as they may a user name, so a role
+never passes to someone who takes a name (a `sub` that's a password user's name is turned
+away). What others see a provider's host sign with is their `preferred_username` (else
+`email`, else `sub`), kept beside the `sub` on their posts and scores. On that event's pages, and its
 guests' and groups', a host has the higher of their own role and the event's. Without a
 role of their own, they see only the events that give them one; through the provider,
 they can't log in until one does. The role for an event is looked up on each request, so

@@ -485,6 +485,8 @@ pub struct AdminMessages {
     // Access: roles for one event
     pub access: String,
     pub access_hint: String,
+    /// With single sign-on: that its hosts are named by `sub`. `{name}` is the provider's.
+    pub access_hint_sso: String,
     pub no_access: String,
     pub col_role: String,
     pub role_viewer: String,

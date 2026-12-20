@@ -151,7 +151,7 @@ pub(super) async fn show(
         .collect();
     Ok(render(GamesPage {
         links: EventLinks::new(event.id),
-        signed: Role::signature(t, &host.user, role.name(), false),
+        signed: Role::signature(t, &host.label, role.name(), false),
         event,
         choices,
         tables,
@@ -191,7 +191,8 @@ pub(super) async fn create(
     Path(id): Path<Uuid>,
 ) -> Result<Response, PageError> {
     let event = load_event(&state, id).await?;
-    games::join(&state.db, event.id, &Host::current().user).await?;
+    let host = Host::current();
+    games::join(&state.db, event.id, &host.user, host.stored_label()).await?;
     tracing::info!(event = %event.id, "a host plays the games");
     Ok(redirect(&paths::path(paths::EVENT_GAMES, event.id)))
 }

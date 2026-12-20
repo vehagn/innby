@@ -496,6 +496,7 @@ access = "Tilgang"
 access_hint = """
 Alle med en egen rolle i Innby ser alle arrangementer. Her kan du gi noen en rolle bare \
 for dette arrangementet, med brukernavnet de logger inn med."""
+access_hint_sso = "Den som logger inn gjennom {name}, kjennes på ID-en sin der, sub, ikke brukernavnet. Har de ingen rolle i det hele tatt, viser siden som avviser dem, den til dem."
 no_access = "Ingen har en rolle bare for dette arrangementet."
 col_role = "Rolle"
 role_viewer = "Leser"
