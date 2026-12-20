@@ -1137,6 +1137,7 @@ button.vote[aria-pressed="true"] {
 .hero {
   margin: var(--space-6) 0 var(--space-7);
   text-align: center;
+  container-type: inline-size;
 }
 
 .hero .facts {
@@ -1144,17 +1145,40 @@ button.vote[aria-pressed="true"] {
   text-align: left;
 }
 
+/* The hero's width sizes the title (cqi), so its longest word fits on a line between
+   the emoji: a monospace letter is about 0.61em with the spacing, and the emoji and
+   gaps take about 2.5em. The code picks the class for the longest word; a word longer
+   still breaks, with a hyphen where the browser knows the language. */
 .title {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
   margin: 0 0 var(--space-7);
-  font-size: clamp(2rem, 7vw, 3.25rem);
+  font-size: clamp(1rem, 12cqi, 3.25rem);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: 0.01em;
-  overflow-wrap: anywhere;
+}
+
+.title > :not(.title-emoji) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: balance;
+}
+
+/* Longest words of 10 to 13 letters, 14 to 18, and longer (sized for 24). */
+.title-long {
+  font-size: clamp(1rem, 9.2cqi, 3.25rem);
+}
+
+.title-longer {
+  font-size: clamp(1rem, 7.1cqi, 3.25rem);
+}
+
+.title-longest {
+  font-size: clamp(1rem, 5.6cqi, 3.25rem);
 }
 
 .title-emoji {

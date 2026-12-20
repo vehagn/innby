@@ -38,6 +38,8 @@ pub trait FormPage: Template + Sized {
 /// The event details shown at the top of the public pages.
 pub struct EventView<'a> {
     pub title: &'a str,
+    /// The title's size class, from `title_size`.
+    pub title_size: &'static str,
     pub description: &'a str,
     pub location: &'a str,
     /// When it starts, and ends if it has a set end.
@@ -48,8 +50,10 @@ pub struct EventView<'a> {
 
 impl<'a> EventView<'a> {
     pub fn new(event: &'a Details, lang: Lang) -> Self {
+        let title = event.title(lang);
         Self {
-            title: event.title(lang),
+            title,
+            title_size: title_size(title),
             description: event.description(lang),
             location: &event.location,
             when: lang.format_when(&event.starts_at, event.ends_at.as_ref()),
@@ -60,6 +64,23 @@ impl<'a> EventView<'a> {
                 .as_ref()
                 .map(|deadline| lang.format_date(deadline)),
         }
+    }
+}
+
+/// The class that sizes a title by its longest word, so that word fits on a line
+/// between the emoji rather than breaking part way: a browser can only wrap a title
+/// between words, and it can't tell how long they are before choosing a size.
+fn title_size(title: &str) -> &'static str {
+    let longest = title
+        .split_whitespace()
+        .map(|word| word.chars().count())
+        .max()
+        .unwrap_or_default();
+    match longest {
+        0..=9 => "",
+        10..=13 => "title-long",
+        14..=18 => "title-longer",
+        _ => "title-longest",
     }
 }
 
@@ -386,6 +407,16 @@ pub fn guest_tabs(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sizes_a_title_by_its_longest_word() {
+        assert_eq!(title_size("Innby"), "");
+        assert_eq!(title_size("Fest hos Kari og Ola"), "");
+        assert_eq!(title_size("Sommerfesten"), "title-long");
+        // The one that broke before its last letter on a phone-wide page.
+        assert_eq!(title_size("Innflyttingsfest"), "title-longer");
+        assert_eq!(title_size("Bursdagsfeiringsfesten"), "title-longest");
+    }
 
     #[test]
     fn reads_the_answers_to_the_open_questions() {
