@@ -1506,15 +1506,14 @@ button.vote[aria-pressed="true"] {
   font-size: 0.6em;
 }
 
-/* The title as ASCII art (`style::ascii`), written out line by line as a terminal would.
-   Its glow is the title's; a look without one makes the filter invalid, and so none. */
+/* The title as ASCII art (`style::ascii`). Its glow is the title's; a look without one
+   makes the filter invalid, and so none. */
 .title-art {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2) var(--space-4);
   margin: 0 0 var(--space-7);
-  animation: print 0.8s steps(12);
 }
 
 .title-art .title-emoji {
@@ -1570,12 +1569,6 @@ button.vote[aria-pressed="true"] {
 
 .art-text g:nth-child(4) {
   color: var(--accent-text);
-}
-
-/* With room around it for the glow. */
-@keyframes print {
-  from { clip-path: inset(-2rem -2rem 100%); }
-  to { clip-path: inset(-2rem); }
 }
 
 /* What someone wrote keeps its line breaks: the host's description, and guests'
