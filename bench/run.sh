@@ -100,6 +100,7 @@ page 'Site: front page'                         200 $site/
 page 'Site: front page, 10 forged cookies'      200 -H "Cookie: $remember" $site/
 page 'Site: stylesheet'                         200 $site/static/style.css
 page 'Site: privacy notice'                     200 $site/privacy
+page 'Site: an event stylesheet of its own'     200 $site/styles/$wedding
 # The Event tab carries the board, so it's a full thread of long posts (bench/data.sql).
 page 'Site: guest page, a full board thread'    200 $site$link
 page 'Site: guest page, the board, page 2'     200 "$site$link?page=2"
@@ -128,6 +129,8 @@ page 'Admin: guests CSV (1500 guests)'          200 -H "Cookie: $host" $admin/ev
 page 'Admin: a guest QR code'                   200 -H "Cookie: $host" $admin/guests/$guest/qr.svg
 page 'Admin: QR code style'                     200 -H "Cookie: $host" $admin/events/$wedding/qr-style
 page 'Admin: Board tab, a full thread'          200 -H "Cookie: $host" $admin/events/$wedding/board
+page 'Admin: Style tab'                         200 -H "Cookie: $host" $admin/events/$wedding/style
+page 'Admin: the event in its style'            200 -H "Cookie: $host" $admin/events/$wedding/style/preview
 page 'Admin: not logged in'                     303 $admin/events/$wedding
 # Last, so the peak includes a login's argon2 check on top of all that.
 log_in admin >/dev/null

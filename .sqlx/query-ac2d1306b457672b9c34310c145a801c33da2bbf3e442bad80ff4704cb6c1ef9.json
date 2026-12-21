@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update event set look = $2, css = $3 where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ac2d1306b457672b9c34310c145a801c33da2bbf3e442bad80ff4704cb6c1ef9"
+}

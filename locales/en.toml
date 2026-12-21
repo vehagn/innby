@@ -370,7 +370,7 @@ copy_event = "Copy to a new event"
 error_event_groups = "Group links: {error}"
 error_event_file = "The file isn't an event file: {error}"
 error_file_language = "{field}: “{code}” isn't one of Innby's languages: {codes}."
-error_file_too_large = "That file is larger than an event file can be (64 KB)."
+error_file_too_large = "That file is larger than an event file can be (256 KB)."
 error_file_not_text = "That file isn't text. Choose an event file (.toml)."
 error_no_file = "Paste an event file or choose one."
 error_file_unversioned = "The file doesn't say what it is. An event file begins with apiVersion = \"{api}\" and kind = \"{kind}\"."
@@ -465,6 +465,31 @@ qr_carried = "The QR codes keep the style they had."
 # Under the example code on the QR codes page.
 qr_preview = "The saved style, as on the event page. Save to see a change."
 qr_download = "Download the QR code (SVG)"
+
+# How the event's pages look
+style = "Style"
+style_hint = "How the event looks to its guests, on their own pages and where they sign up. The pages you work on here stay as they are."
+# Over the ready-made looks.
+style_look = "Look"
+look_innby = "Innby"
+look_elegant = "Elegant"
+look_summer = "Summer"
+look_garden = "Garden party"
+look_christmas = "Christmas"
+look_halloween = "Halloween"
+look_neon = "Neon"
+style_css = "Your own CSS"
+style_css_hint = "It goes on top of the look, and can change anything about it. It can't load pictures or fonts, since loading them would tell another site who opens the invitation."
+style_css_guide = "What there is to style"
+style_css_limit = "Up to {max} characters."
+style_save = "Save style"
+style_saved = "Style saved."
+style_carried = "The pages keep the style they had."
+# The link to the event's page in its saved style.
+style_preview = "See the saved style"
+# On that page, whose guest is made up, and the way back.
+style_preview_note = "This is the event as a guest who hasn't answered yet sees it. The guest is made up, and nothing on the page works."
+style_preview_back = "Back to the style"
 
 # Minigames
 games = "Games"
@@ -673,6 +698,13 @@ error_confirm_delete = "Tick the box to confirm the deletion."
 error_group_in_use = "People have signed up through this group, so it can't be deleted."
 error_qr_color = "Pick a darker colour, so phones can read the code."
 error_qr_emoji = "Enter one emoji to put in the middle."
+error_css_long = "The CSS is too long. It can have up to {max} characters."
+error_css_character = "Line {line} of the CSS has a character that can't be used there. Try typing the line again."
+error_css_loads = "Line {line} of the CSS uses {function}, which loads something. An event's CSS can't load anything."
+error_css_rule = "Line {line} of the CSS uses {rule}, which an event can't have. It can have {allowed}."
+error_css_backslash = "Line {line} of the CSS has a backslash outside quotes, which an event can't have."
+error_css_unclosed = "Line {line} of the CSS opens with {mark}, and nothing closes it."
+error_css_unopened = "Line {line} of the CSS closes with {mark}, and nothing opened it."
 
 # Mails. Each is plain text; `{url}` is a link on the site and `{title}` the event.
 [mail]

@@ -1,24 +1,31 @@
 <!doctype html>
 {% let theme = crate::theme::Theme::current() %}
 {% let theme_choices = crate::paths::theme_choices(lang) %}
-<html lang="{{ lang.tag() }}" data-theme="{{ theme.code() }}">
+{#- An event's pages have its style; the rest have Innby's own. #}
+{% let style = crate::style::PageStyle::current() %}
+{#- Empty on the site itself: the admin UI shows a host one of these pages too. #}
+{% let prefix = crate::admin::prefix() %}
+<html lang="{{ lang.tag() }}" data-theme="{{ theme.code() }}" data-look="{{ style.look.code() }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %}</title>
-  <link rel="stylesheet" href="{{ crate::http::stylesheet_link() }}">
-  {% let prefix = "" %}
+  <link rel="stylesheet" href="{{ prefix }}{{ crate::http::stylesheet_link() }}">
+  {% if let Some(css) = style.css %}<link rel="stylesheet" href="{{ css }}">{% endif %}
   {% include "_icons.html" %}
 </head>
 <body>
   <header>
-    <a class="brand" href="{{ lang.home() }}">Innby</a>
+    <a class="brand" href="{{ prefix }}{{ lang.home() }}">Innby</a>
     {% include "_header_controls.html" %}
   </header>
-  <main>
+  {% if let Some(back) = style.preview %}
+  <p class="notice preview">{{ t.admin.style_preview_note }} <a href="{{ back }}">{{ t.admin.style_preview_back }}</a></p>
+  {% endif %}
+  <main{% if style.preview.is_some() %} inert{% endif %}>
     {% block content %}{% endblock %}
   </main>
-  <footer>
+  <footer{% if style.preview.is_some() %} inert{% endif %}>
     <a href="{{ lang.privacy() }}">{{ t.privacy_link }}</a>
     {% include "_build.html" %}
   </footer>

@@ -5,9 +5,10 @@
 //! - `mod.rs`: `router`, which lists every page and the role it needs. Handlers are
 //!   named for what they do: `list`, `show`, `create`, `edit`, `revoke`, `delete`.
 //! - `page`: what pages share: state, tabs, errors. `forms`: what their forms share.
-//! - `events`, `guests`, `responses`, `invitations`, `groups`, `qr`, `games`, `board`, `access`: the pages,
-//!   one module per tab; `users`, the password users, and `languages`, those the site
-//!   offers guests, for admins; `account`, a password user's own page.
+//! - `events`, `guests`, `responses`, `invitations`, `groups`, `qr`, `games`, `board`,
+//!   `style`, `access`: the pages, one module per tab; `users`, the password users, and
+//!   `languages`, those the site offers guests, for admins; `account`, a password user's
+//!   own page.
 //! - `cli`: the host's commands: `innby invite` and `innby event`.
 //! - `auth`: logging in, with a password or through an OIDC provider, and sessions.
 //! - `role`: what each role may do, for every event or for one. `lang`: the page's
@@ -30,6 +31,7 @@ mod page;
 mod qr;
 mod responses;
 pub mod role;
+mod style;
 #[cfg(test)]
 pub(crate) mod testing;
 mod users;
@@ -128,6 +130,9 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
         .route(paths::GUEST_QR, get(guests::qr))
         .route(paths::GROUP_QR, get(groups::qr))
         .route(paths::EVENT_QR, get(qr::show).post(qr::save))
+        .route(paths::EVENT_STYLE, get(style::show).post(style::edit))
+        .route(paths::EVENT_STYLE_PREVIEW, get(style::preview))
+        .route(paths::EVENT_STYLE_CSS, get(style::css))
         .route(paths::EVENT_GAMES_OFFER, post(games::edit))
         .route_layer(middleware::from_fn(role::editor));
     let creator = Router::new()

@@ -7,7 +7,8 @@ Postgres 18, with no JavaScript and server-rendered HTML.
 Read as needed: [docs/architecture.md](docs/architecture.md) (how it works),
 [docs/development.md](docs/development.md) (how to add a page, text, query, setting or
 test), [docs/translating.md](docs/translating.md), [docs/decisions.md](docs/decisions.md)
-(why), [docs/games.md](docs/games.md) (minigames and their API), and the chart's
+(why), [docs/games.md](docs/games.md) (minigames and their API),
+[docs/styling.md](docs/styling.md) (events' looks and their own CSS), and the chart's
 [README](charts/innby/README.md).
 
 ## Commands
@@ -60,6 +61,7 @@ src/
     games.rs         minigames: the Games tab and its high scores, the scores API /api/, and
                      the internal API for games' servers on its own port
     board.rs         the message board on the Event tab, posting, replies, votes
+    style.rs         an event's own CSS, as the stylesheet its pages link
     views.rs         what personal and group pages show alike (event, guest list, choices,
                      the host's question, a guest's tabs)
   admin/             the host's UI; mod.rs has the router, grouped by the role each page needs;
@@ -78,6 +80,8 @@ src/
     games.rs         an event's Games tab: the minigames it offers, their scores (which
                      admins may delete), and hosts playing them
     board.rs         an event's Board tab: what its board is, and hosts' posts and deletions
+    style.rs         an event's Style tab: its look, the host's own CSS, and a page to see
+                     them on
     access.rs        an event's Access tab: roles for that event alone, by login name
     users.rs         the Users tab, for admins: password users kept in the database
     languages.rs     the Languages tab, for admins: which languages the site offers
@@ -112,6 +116,8 @@ src/
   link.rs            HMAC-signed links: possession is the authorisation
   paths.rs           every route pattern, and links built from them
   theme.rs           the colour scheme from ?theme=
+  style/             how an event's pages look: the looks, and the style of the page being
+                     made (mod.rs); css.rs checks a host's own CSS
   version.rs         which build this is: release, commit and date, as build.rs stamps them
   metrics.rs         anonymous metrics for Prometheus, on a port of their own; a Label
                      can't be made from what a request carries
@@ -121,7 +127,8 @@ src/
 locales/*.toml       one file per language, found by build.rs: what it is, its fallbacks,
                      its texts; templates/privacy/{code}.html its privacy notice
 templates/           askama pages: base.html and admin/base.html, partials named _*.html
-static/style.css     the one stylesheet: tokens first, then base, layout, components, pages
+static/style.css     the one stylesheet: tokens first, then events' looks, base, layout,
+                     components, pages
 static/favicon.*     the icon, drawn in favicon.svg; `just icons` makes the rest
 migrations/          the schema, applied in order by `innby migrate`: 0001_schema.sql as
                      v0.12.1 shipped it, then a migration per change, each never

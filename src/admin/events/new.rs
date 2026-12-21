@@ -16,7 +16,7 @@ use uuid::Uuid;
 
 use super::{
     create_event,
-    file::{EventFile, MAX_BYTES},
+    file::{EventFile, Looks, MAX_BYTES},
     form::EventForm,
     group_lines, site_languages,
 };
@@ -25,16 +25,17 @@ use crate::{
         forms::{commit_once, form_token, sent_before},
         lang,
         page::{AdminState, PageError, load_event, redirect},
-        qr as admin_qr,
         role::Host,
     },
     db::{
         group,
-        qr::{self, Icon, Shape, Style},
+        qr::{self, Icon, Shape},
+        style,
     },
     http::render_form,
     i18n::{LangSet, filled},
     paths,
+    style::{Look, Style},
 };
 
 #[derive(Template)]
@@ -58,8 +59,8 @@ struct Draft {
     /// About reading an event file.
     file_notice: Option<String>,
     file_error: Option<String>,
-    /// The QR codes' style of the event it came from, carried in hidden fields.
-    qr: Option<Style>,
+    /// How the event it came from looks, carried in hidden fields.
+    looks: Looks,
 }
 
 impl Draft {
@@ -76,7 +77,7 @@ impl Draft {
             error: None,
             file_notice: None,
             file_error: None,
-            qr: None,
+            looks: Looks::default(),
         }
     }
 
@@ -110,15 +111,16 @@ pub(in crate::admin) async fn show(
     };
     let event = load_event(&state, id).await?;
     let groups = group::list(&state.db, id).await?;
-    let style = qr::style(&state.db, id).await?;
+    let qr = qr::style(&state.db, id).await?;
+    let style = style::find(&state.db, id).await?;
     let title = event.details.title(lang::current()).to_owned();
-    let (form, groups, style) = EventFile::new(&event.details, &groups, &style)
+    let (form, groups, looks) = EventFile::new(&event.details, &groups, &qr, &style)
         .into_form()
         .expect("an event's own file reads back");
     Ok(page(
         Draft {
             notice: Some(filled(&lang::text().copied_notice, "title", title)),
-            qr: style,
+            looks,
             ..Draft::new(form, groups)
         },
         site,
@@ -143,17 +145,17 @@ pub(in crate::admin) async fn create(
         return Ok(first);
     }
     let mut draft = Draft {
-        qr: carried_style(&fields),
+        looks: carried_looks(&fields),
         ..Draft::new(
             EventForm::from_fields(&fields),
             fields.get("groups").cloned().unwrap_or_default(),
         )
     };
     let checked = draft.form.details(Timestamp::now()).and_then(|details| {
-        let style = draft.qr.clone().map(admin_qr::check).transpose()?;
-        Ok((details, group_lines(&draft.groups)?, style))
+        let looks = draft.looks.clone().check()?;
+        Ok((details, group_lines(&draft.groups)?, looks))
     });
-    let (details, groups, style) = match checked {
+    let (details, groups, looks) = match checked {
         Ok(checked) => checked,
         Err(error) => {
             draft.error = Some(error);
@@ -163,14 +165,7 @@ pub(in crate::admin) async fn create(
     };
     let mut tx = state.db.begin().await?;
     let maker = Host::current();
-    let event = create_event(
-        &mut tx,
-        &details,
-        &groups,
-        style.as_ref(),
-        Some(&maker.user),
-    )
-    .await?;
+    let event = create_event(&mut tx, &details, &groups, &looks, Some(&maker.user)).await?;
     let page = format!("{}?created", paths::path(paths::EVENT, event.id));
     if let Some(first) = commit_once(&state.db, tx, token, &page, paths::HOME).await? {
         return Ok(first);
@@ -179,15 +174,27 @@ pub(in crate::admin) async fn create(
     Ok(redirect(&page))
 }
 
-/// The QR codes' style the form carries from the event it came from, if any.
-fn carried_style(fields: &HashMap<String, String>) -> Option<Style> {
+/// How the event the form came from looks, as the form carries it, if it came from one.
+fn carried_looks(fields: &HashMap<String, String>) -> Looks {
     let get = |name: &str| fields.get(name).map(String::as_str);
-    Some(Style {
-        shape: Shape::from_code(get("qr_shape")?)?,
-        color: get("qr_color")?.to_owned(),
-        icon: Icon::from_code(get("qr_icon").unwrap_or("none"))?,
-        emoji: get("qr_emoji").unwrap_or_default().to_owned(),
-    })
+    let qr = || {
+        Some(qr::Style {
+            shape: Shape::from_code(get("qr_shape")?)?,
+            color: get("qr_color")?.to_owned(),
+            icon: Icon::from_code(get("qr_icon").unwrap_or("none"))?,
+            emoji: get("qr_emoji").unwrap_or_default().to_owned(),
+        })
+    };
+    let pages = || {
+        Some(Style {
+            look: Look::from_code(get("look")?)?,
+            css: get("css").unwrap_or_default().to_owned(),
+        })
+    };
+    Looks {
+        qr: qr(),
+        pages: pages(),
+    }
 }
 
 /// Reads an event file, uploaded or pasted, into the form for a new event, for the host
@@ -232,21 +239,25 @@ pub(in crate::admin) async fn import(
         return Ok(file_error(file, text.error_no_file.clone()));
     }
     let read = EventFile::parse(&file).and_then(EventFile::into_form);
-    let (form, groups, style) = match read {
+    let (form, groups, looks) = match read {
         Ok(read) => read,
         Err(err) => return Ok(file_error(file, err.message())),
+    };
+    // The form only carries how it looks along, so that's to be mended in the file.
+    let looks = match looks.check() {
+        Ok(looks) => looks,
+        Err(error) => return Ok(file_error(file, error)),
     };
     // Filled in even when something needs fixing, which the form then says.
     let error = form
         .details(Timestamp::now())
         .and_then(|_| group_lines(&groups).map(drop))
-        .and_then(|()| style.clone().map(admin_qr::check).transpose().map(drop))
         .err();
     let file_notice = filled(&text.imported_notice, "title", form.title());
     let draft = Draft {
         error,
         file_notice: Some(file_notice),
-        qr: style,
+        looks,
         ..Draft::new(form, groups)
     };
     Ok(page(draft, site))

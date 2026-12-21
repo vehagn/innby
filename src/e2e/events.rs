@@ -336,10 +336,16 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         .check(&a.qr_emoji)
         .fill(&a.qr_emoji, "🥂");
     host.press(&a.qr_save).await.expect(&a.qr_saved);
-
-    // Its file has the details, the group and the QR style, versioned, and none of
-    // the guests.
+    // Its pages look like Christmas, with some CSS of the host's own.
     host.click(&a.section_settings).await;
+    host.click(&a.style).await;
+    let css = ".title {\n  color: red;\n}";
+    host.check(&a.look_christmas).fill(&a.style_css, css);
+    host.press(&a.style_save).await.expect(&a.style_saved);
+
+    // Its file has the details, the group and both styles, versioned, and none of the
+    // guests.
+    host.click(&a.details).await;
     let file = host.download(&a.export_event).await;
     assert_eq!(
         file.headers["content-disposition"],
@@ -354,6 +360,8 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         "name = \"Climbing club\"",
         "shape = \"dots\"",
         "emoji = \"🥂\"",
+        "look = \"christmas\"",
+        "color: red;",
     ] {
         assert!(file.contains(expected), "{expected} in {file}");
     }
@@ -368,6 +376,14 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         &[("found", &"innby/v9"), ("api", &"innby/v1")],
     );
     host.press(&a.read_file).await.expect(&version);
+
+    // So is one with CSS an event can't have, which the new event's form would only
+    // carry along: it's mended in the file.
+    let loads = file.replace("color: red;", "background: url(x);");
+    host.fill(&a.event_file, &loads);
+    let error = crate::i18n::fill(&a.error_css_loads, &[("line", &2), ("function", &"url()")]);
+    host.press(&a.read_file).await.expect(&error);
+    assert_eq!(host.value(&a.event_file).trim(), loads.trim());
 
     // A file kept from long ago reads in, but its date is refused until it's changed:
     // the janitor would delete the event at once, with everything made in it.
@@ -390,14 +406,20 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
     host.press(&a.read_file)
         .await
         .expect(&filled(&a.imported_notice, "title", "Julebord"))
-        .expect(&a.qr_carried);
+        .expect(&a.qr_carried)
+        .expect(&a.style_carried);
     assert_eq!(host.value(&a.event_starts), "2055-12-11");
     let time = filled(&a.time_of, "field", &a.event_starts);
     assert_eq!(host.value(&time), "19:00");
     assert_eq!(host.value(&a.event_groups), "Climbing club, 3");
     host.press(&a.create_event).await.expect(&a.event_created);
 
-    // It has the climbing club, with a link of its own, and last year's QR codes.
+    // It has the climbing club, with a link of its own, and last year's looks.
+    host.click(&a.section_settings).await;
+    let style = host.click(&a.style).await;
+    let look = r#"value="christmas" checked"#;
+    assert!(style.body.contains(look), "{}", style.body);
+    assert_eq!(host.value(&a.style_css), css);
     host.click(&a.section_invitations).await;
     host.click(&a.qr_heading).await;
     assert!(host.page().body.contains("🥂</text>"));
@@ -415,6 +437,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
     host.click(&a.copy_event)
         .await
         .expect(&filled(&a.copied_notice, "title", "Christmas party"))
-        .expect(&a.qr_carried);
+        .expect(&a.qr_carried)
+        .expect(&a.style_carried);
     assert_eq!(host.value(&a.event_groups), "Climbing club, 3");
 }

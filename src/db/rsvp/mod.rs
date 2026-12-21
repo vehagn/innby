@@ -27,6 +27,7 @@ use super::{
 use crate::{
     i18n::{Lang, Texts},
     link::{LinkKey, Purpose},
+    style::PageStyle,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, sqlx::Type)]
@@ -295,6 +296,8 @@ pub struct WithEvent {
     pub games: Vec<String>,
     /// What the event's message board is.
     pub board: BoardState,
+    /// How the event's pages look.
+    pub style: PageStyle,
 }
 
 pub async fn find_with_events(
@@ -316,7 +319,7 @@ pub async fn find_with_events(
             e.langs, r.choice, r.answers,
             array(select g.game from event_game g where g.event_id = e.id order by g.game)
                 as "games!",
-            e.board as "board: BoardState"
+            e.board as "board: BoardState", e.look, e.css_version
         from rsvp r join event e on e.id = r.event_id
         where r.id = any($1)
         "#,
@@ -327,6 +330,7 @@ pub async fn find_with_events(
     Ok(rows
         .into_iter()
         .map(|row| {
+            let style = PageStyle::of_event(row.event_id, &row.look, row.css_version.as_deref());
             let event = Event::from(event::Row {
                 id: row.event_id,
                 lang: row.event_lang,
@@ -368,6 +372,7 @@ pub async fn find_with_events(
                 event,
                 games: row.games,
                 board: row.board,
+                style,
             }
         })
         .collect())

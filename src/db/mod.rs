@@ -6,7 +6,7 @@
 //!
 //! - `event`: events, and deleting each one with everything in it.
 //! - `rsvp`: guests' answers. `group`: group sign-up links. `outbox`: mail jobs.
-//! - `qr`: the QR code style. `access`: who may see or run one event.
+//! - `qr`: the QR code style. `style`: how the event's pages look. `access`: who may see or run one event.
 //! - `games`: the minigames an event offers, and the guests' best scores.
 //! - `board`: an event's message board, its posts and the guests' votes.
 //! - `admin_login`: refresh tokens and revoked JWTs. `admin_user`: hosts who log in with
@@ -28,6 +28,7 @@ pub mod outbox;
 pub mod qr;
 pub mod retention;
 pub mod rsvp;
+pub mod style;
 
 use std::time::Duration;
 
@@ -94,6 +95,10 @@ mod tests {
         (
             3,
             "9a91d2b25ecacb0835b719cb901d0f01b2df8763e19c7d4cf4a35b59c6b0e43a7d3925b6763a1b8c739fcc542d4e8662",
+        ),
+        (
+            4,
+            "885d4546ed25c8aa8c496dc74ff906c800c95efa4e0dae7cccb560fd401b5a023c6c0382953b8001e046f3b829e4d203",
         ),
     ];
 

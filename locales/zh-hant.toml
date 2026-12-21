@@ -323,7 +323,7 @@ copy_event = "複製為新活動"
 error_event_groups = "群組連結：{error}"
 error_event_file = "該檔案不是活動檔案：{error}"
 error_file_language = "{field}：「{code}」不是 Innby 支援的語言：{codes}。"
-error_file_too_large = "該檔案超出了活動檔案的大小上限（64 KB）。"
+error_file_too_large = "該檔案超出了活動檔案的大小上限（256 KB）。"
 error_file_not_text = "該檔案不是文字。請選擇一個活動檔案（.toml）。"
 error_no_file = "請貼上或選擇一個活動檔案。"
 error_file_unversioned = "該檔案沒有說明其類型。活動檔案以 apiVersion = \"{api}\" 和 kind = \"{kind}\" 開頭。"
@@ -403,6 +403,31 @@ qr_carried = "QR 碼保留原來的樣式。"
 # Under the example code on the QR codes page.
 qr_preview = "已儲存的樣式，即活動頁面上的樣子。儲存後即可看到變更。"
 qr_download = "下載 QR 碼（SVG）"
+
+# How the event's pages look
+style = "樣式"
+style_hint = "活動在賓客眼中的樣子，包括他們自己的頁面和報名頁面。您在這裡使用的管理頁面保持不變。"
+# Over the ready-made looks.
+style_look = "外觀"
+look_innby = "Innby"
+look_elegant = "典雅"
+look_summer = "夏日"
+look_garden = "花園派對"
+look_christmas = "聖誕"
+look_halloween = "萬聖節"
+look_neon = "霓虹"
+style_css = "您自己的 CSS"
+style_css_hint = "它疊加在所選外觀之上，可以變更外觀的任何部分。它不能載入圖片或字型，因為那會讓其他網站知道誰打開了邀請。"
+style_css_guide = "可以設定的內容"
+style_css_limit = "最多 {max} 個字元。"
+style_save = "儲存樣式"
+style_saved = "樣式已儲存。"
+style_carried = "頁面保留原來的樣式。"
+# The link to the event's page in its saved style.
+style_preview = "查看已儲存的樣式"
+# On that page, whose guest is made up, and the way back.
+style_preview_note = "這是尚未回覆的賓客看到的活動頁面。賓客是虛構的，頁面上的內容都沒有作用。"
+style_preview_back = "返回樣式"
 
 # Minigames
 games = "小遊戲"
@@ -598,6 +623,13 @@ error_confirm_delete = "請勾選方框以確認刪除。"
 error_group_in_use = "已有人透過此群組報名，因此無法刪除。"
 error_qr_color = "請選一個更深的顏色，手機才能辨識 QR 碼。"
 error_qr_emoji = "請輸入一個放在中間的表情符號。"
+error_css_long = "CSS 太長，最多 {max} 個字元。"
+error_css_character = "CSS 第 {line} 行有一個不能使用的字元。請重新輸入這一行。"
+error_css_loads = "CSS 第 {line} 行使用了 {function}，它會載入內容。活動的 CSS 不能載入任何內容。"
+error_css_rule = "CSS 第 {line} 行使用了 {rule}，活動不能使用它。可以使用 {allowed}。"
+error_css_backslash = "CSS 第 {line} 行在引號外有反斜線，活動不能使用它。"
+error_css_unclosed = "CSS 第 {line} 行的 {mark} 沒有對應的結束。"
+error_css_unopened = "CSS 第 {line} 行的 {mark} 沒有對應的開始。"
 
 # Mails. Each is plain text; `{url}` is a link on the site and `{title}` the event.
 [mail]

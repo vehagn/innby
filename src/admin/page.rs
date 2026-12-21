@@ -74,6 +74,7 @@ pub enum Tab {
     Games,
     Board,
     Details,
+    Style,
     Access,
 }
 
@@ -92,6 +93,7 @@ impl Tab {
             Tab::Games => icons::GAMEPAD,
             Tab::Board => icons::SPEECH,
             Tab::Details => icons::PENCIL,
+            Tab::Style => icons::PALETTE,
             Tab::Access => icons::KEY,
         }
     }
@@ -124,7 +126,7 @@ impl Section {
             Tab::Invitations | Tab::Groups | Tab::Qr => Self::Invitations,
             Tab::Board => Self::Board,
             Tab::Games => Self::Games,
-            Tab::Details | Tab::Access => Self::Settings,
+            Tab::Details | Tab::Style | Tab::Access => Self::Settings,
             Tab::Events | Tab::NewEvent | Tab::Users | Tab::Languages => return None,
         })
     }
@@ -174,6 +176,7 @@ fn event_pages(id: Uuid) -> Vec<(Tab, String, &'static str)> {
         (Tab::Board, links.board, &text.board, organise),
         (Tab::Games, links.games, &text.games, super::has_games()),
         (Tab::Details, links.details, &text.details, edit),
+        (Tab::Style, links.style, &text.style, edit),
         (Tab::Access, links.access, &text.access, manage),
     ]
     .into_iter()

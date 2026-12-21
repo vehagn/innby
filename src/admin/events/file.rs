@@ -1,6 +1,6 @@
-//! An event as a file: its details, its group links and its QR codes' style, in TOML, to
-//! keep, copy or share, and to import as a new event. Never its guests: their names stay
-//! in Innby, and go when the event does.
+//! An event as a file: its details, its group links, and how its pages and QR codes
+//! look, in TOML, to keep, copy or share, and to import as a new event. Never its guests:
+//! their names stay in Innby, and go when the event does.
 //!
 //! ```toml
 //! apiVersion = "innby/v1"
@@ -18,6 +18,10 @@
 //! shape = "dots"
 //! color = "#b71c1c"
 //! icon = "star"
+//!
+//! [style]
+//! look = "christmas"
+//! css = ".title { letter-spacing: 0.05em }"
 //!
 //! [[groups]]
 //! name = "Climbing club"
@@ -38,17 +42,18 @@ use serde::{Deserialize, Serialize};
 
 use super::form::{EventForm, LOCAL_TIME};
 use crate::{
-    admin::lang,
+    admin::{lang, qr as admin_qr, style as admin_style},
     db::{
         event::Details,
         group::Group,
-        qr::{Icon, Shape, Style},
+        qr::{self, Icon, Shape},
     },
     i18n::{Lang, LangSet, Texts, fill, filled},
+    style::{Look, Style},
 };
 
 /// The largest event file read, far more than any event needs.
-pub const MAX_BYTES: usize = 64 * 1024;
+pub const MAX_BYTES: usize = 256 * 1024;
 /// The format this Innby writes and reads.
 pub const API_VERSION: &str = "innby/v1";
 pub const KIND: &str = "Event";
@@ -118,6 +123,9 @@ pub struct EventFile {
     /// The style of the event's QR codes, for the new event's codes to look the same.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub qr: Option<QrEntry>,
+    /// How the event's pages look, for the new event's to look the same.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style: Option<StyleEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub groups: Vec<GroupEntry>,
 }
@@ -133,6 +141,35 @@ pub struct QrEntry {
     pub icon: Icon,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub emoji: String,
+}
+
+/// How the event's pages look, as on its Style tab.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StyleEntry {
+    #[serde(default)]
+    pub look: Look,
+    /// The host's own CSS, which may load nothing.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub css: String,
+}
+
+/// How an event looks, as a new one takes it over from a file or another event: the QR
+/// codes, and the pages. Neither for an event typed in, which starts plain.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Looks {
+    pub qr: Option<qr::Style>,
+    pub pages: Option<Style>,
+}
+
+impl Looks {
+    /// The same, checked as their own tabs check them, or what's wrong.
+    pub fn check(self) -> Result<Self, String> {
+        Ok(Self {
+            qr: self.qr.map(admin_qr::check).transpose()?,
+            pages: self.pages.map(admin_style::check).transpose()?,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -216,13 +253,14 @@ const HEADER: &str = "\
 # question to guests, by language, and choices its choices, a list by language;
 # open_questions are those guests answer in their own words, a list by language. qr is
 # the style of the QR codes: shape (square, rounded, dots), color, and icon (none, heart,
-# star, emoji).
+# star, emoji). style is how the pages look to guests: look (innby, elegant, summer, garden,
+# christmas, halloween, neon), and css, the host's own, which may not load anything.
 
 ";
 
 impl EventFile {
-    /// The file of an event, its group links and its QR codes' style.
-    pub fn new(details: &Details, groups: &[Group], qr: &Style) -> Self {
+    /// The file of an event, its group links, and how its QR codes and pages look.
+    pub fn new(details: &Details, groups: &[Group], qr: &qr::Style, style: &Style) -> Self {
         let texts = |texts: &Texts| -> BTreeMap<String, String> {
             Lang::all()
                 .iter()
@@ -267,6 +305,10 @@ impl EventFile {
                 icon: qr.icon,
                 emoji: qr.emoji.clone(),
             }),
+            style: Some(StyleEntry {
+                look: style.look,
+                css: style.css.clone(),
+            }),
             groups: groups
                 .iter()
                 .map(|group| GroupEntry {
@@ -297,8 +339,8 @@ impl EventFile {
     }
 
     /// The form for a new event, filled in from the file, its group links as lines for
-    /// the form's box (`Climbing club, 2`), and its QR codes' style, not yet checked.
-    pub fn into_form(self) -> Result<(EventForm, String, Option<Style>), FileError> {
+    /// the form's box (`Climbing club, 2`), and how it looks, not yet checked.
+    pub fn into_form(self) -> Result<(EventForm, String, Looks), FileError> {
         let texts = |field: &'static str, by_code: BTreeMap<String, String>| {
             let mut texts = Texts::default();
             for (code, text) in by_code {
@@ -347,13 +389,19 @@ impl EventFile {
             .map(|group| format!("{}, {}", group.name, group.max_party_size))
             .collect::<Vec<_>>()
             .join("\n");
-        let qr = self.qr.map(|qr| Style {
-            shape: qr.shape,
-            color: qr.color,
-            icon: qr.icon,
-            emoji: qr.emoji,
-        });
-        Ok((form, groups, qr))
+        let looks = Looks {
+            qr: self.qr.map(|qr| qr::Style {
+                shape: qr.shape,
+                color: qr.color,
+                icon: qr.icon,
+                emoji: qr.emoji,
+            }),
+            pages: self.style.map(|style| Style {
+                look: style.look,
+                css: style.css,
+            }),
+        };
+        Ok((form, groups, looks))
     }
 }
 
@@ -428,13 +476,17 @@ mod tests {
             .set(Lang::NB, "Hvem kjører?\nNoe å hilse med?");
         details.offered = [Lang::NB, Lang::EN].into_iter().collect();
         let groups = [group("Climbing club", 2), group("Naboer", 4)];
-        let style = Style {
+        let qr = qr::Style {
             shape: Shape::Dots,
             color: "#b71c1c".into(),
             icon: Icon::Emoji,
             emoji: "🥂".into(),
         };
-        let file = EventFile::new(&details, &groups, &style);
+        let style = Style {
+            look: Look::Christmas,
+            css: ".title {\n  content: \"\\2014 ''' \";\n}".into(),
+        };
+        let file = EventFile::new(&details, &groups, &qr, &style);
         let toml = file.to_toml();
         assert!(toml.starts_with("# An Innby event"), "{toml}");
         assert!(
@@ -472,11 +524,19 @@ mod tests {
             toml.contains("[qr]\nshape = \"dots\"\ncolor = \"#b71c1c\"\nicon = \"emoji\""),
             "{toml}"
         );
+        assert!(
+            toml.contains("[style]\nlook = \"christmas\"\ncss = "),
+            "{toml}"
+        );
         assert_eq!(EventFile::parse(&toml).unwrap(), file);
 
-        let (form, lines, qr) = EventFile::parse(&toml).unwrap().into_form().unwrap();
+        let (form, lines, looks) = EventFile::parse(&toml).unwrap().into_form().unwrap();
         assert_eq!(lines, "Climbing club, 2\nNaboer, 4");
-        assert_eq!(qr, Some(style));
+        let carried = Looks {
+            qr: Some(qr),
+            pages: Some(style),
+        };
+        assert_eq!(looks, carried);
         assert_eq!(form.details(jiff::Timestamp::now()).unwrap(), details);
     }
 
@@ -489,8 +549,8 @@ mod tests {
         )
         .unwrap();
         assert_eq!(file.groups[0].max_party_size, 2);
-        let (form, lines, qr) = file.into_form().unwrap();
-        assert_eq!(qr, None);
+        let (form, lines, looks) = file.into_form().unwrap();
+        assert_eq!(looks, Looks::default());
         assert_eq!(
             form.details(jiff::Timestamp::now())
                 .unwrap()

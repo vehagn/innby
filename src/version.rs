@@ -38,6 +38,12 @@ pub fn commit_url() -> Option<String> {
     Some(format!("{}/commit/{}", repository()?, COMMIT?))
 }
 
+/// The page of a file in the repository, as this build has it: a guide in `docs/`, say.
+pub fn file_url(path: &str) -> Option<String> {
+    let commit = COMMIT.unwrap_or("main");
+    Some(format!("{}/blob/{commit}/{path}", repository()?))
+}
+
 /// Everything known, for `innby --version`: `0.7.0 (v0.7.0, 67e1386e1157…, 2026-11-11)`.
 pub fn long() -> &'static str {
     static LONG: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
@@ -64,5 +70,7 @@ mod tests {
         assert!(long().starts_with(VERSION) && long().contains(COMMIT.unwrap()));
         assert!(DATE.is_some_and(|date| date.len() == 10));
         assert_eq!(repository(), Some("https://github.com/vehagn/innby"));
+        let guide = file_url("docs/styling.md").unwrap();
+        assert!(guide.contains(COMMIT.unwrap()) && guide.ends_with("/docs/styling.md"));
     }
 }

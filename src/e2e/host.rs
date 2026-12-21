@@ -90,6 +90,56 @@ async fn the_host_styles_each_events_qr_codes(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
+    let world = World::new(db);
+    let a = admin();
+    let kari_link = world.invite("Kari", 1).await;
+    let mut host = world.host().await;
+    host.click(&a.section_settings).await;
+    host.click(&a.style).await.expect_folded(&a.style_css);
+
+    // CSS that would tell another site who opens the invitation is refused, and stays in
+    // the form to be mended.
+    let loads = ".hero {\n  background: url(https://elsewhere.example/tree.png);\n}";
+    host.check(&a.look_christmas).fill(&a.style_css, loads);
+    let error = crate::i18n::fill(&a.error_css_loads, &[("line", &2), ("function", &"url()")]);
+    host.press(&a.style_save).await.expect(&error);
+    assert_eq!(host.value(&a.style_css), loads);
+    let mut kari = world.browser();
+    let page = &kari.open(&kari_link).await.body;
+    assert!(page.contains(r#"data-look="innby""#), "{page}");
+
+    let css = ".hero {\n  background: linear-gradient(#b71c1c, transparent);\n}";
+    host.fill(&a.style_css, css);
+    host.press(&a.style_save).await.expect(&a.style_saved);
+    host.click(&a.style_preview)
+        .await
+        .expect(&a.style_preview_note)
+        .expect("Christmas party");
+    host.click(&a.style_preview_back)
+        .await
+        .expect(&a.style_look);
+
+    // Kari's page has the look, and links the host's CSS.
+    let page = kari.open(&kari_link).await.body.clone();
+    assert!(page.contains(r#"data-look="christmas""#), "{page}");
+    let (_, link) = page.split_once("/styles/").expect("the event's own CSS");
+    let link = format!("/styles/{}", link.split('"').next().unwrap());
+    assert_eq!(kari.open(&world.site(&link)).await.body, css);
+
+    // The summer party's guests see none of it.
+    let summer = world.summer_party().await;
+    host.click(&a.events).await;
+    host.click("Summer party").await;
+    host.click(&a.section_settings).await;
+    host.click(&a.style).await;
+    assert_eq!(host.value(&a.style_css), "");
+    let path = crate::paths::path(crate::paths::EVENT_STYLESHEET, summer.id);
+    let status = kari.open(&world.site(&path)).await.status;
+    assert_eq!(status, axum::http::StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test]
 async fn the_admin_ui_can_live_under_the_sites_hostname(db: PgPool) {
     let world = World::with_admin_under_the_site(db);
     world.event().await;
@@ -107,6 +157,19 @@ async fn the_admin_ui_can_live_under_the_sites_hostname(db: PgPool) {
         .await
         .expect("Kari Nordmann");
     let link = host.value(&filled(&a.link_for, "name", "Kari Nordmann"));
+
+    // So does the page a host looks at the event's style on, though it's a page of the
+    // guests' site, and the stylesheets it links.
+    host.click(&a.section_settings).await;
+    host.click(&a.style).await;
+    host.fill(&a.style_css, ".title { color: red }");
+    host.press(&a.style_save).await.expect(&a.style_saved);
+    let preview = host.click(&a.style_preview).await.body.clone();
+    let styles = preview.matches(r#"<link rel="stylesheet" href="/admin/"#);
+    assert_eq!(styles.count(), 2, "{preview}");
+    host.click(&a.style_preview_back)
+        .await
+        .expect(&a.style_look);
 
     // The login is the admin's alone: the site on the same hostname never sees it.
     assert!(host.cookie_names().is_empty(), "{:?}", host.cookie_names());

@@ -119,7 +119,9 @@ agents, but it's the quickest tour for people too. In short:
   `i18n::fill` or `filled`.
 - **Change the look:** change the tokens at the top of `static/style.css`: colours
   (each with its light and dark value side by side), type, spacing, corners, widths
-  and motion. Nothing else in the stylesheet names a colour or a size of its own.
+  and motion. Nothing else in the stylesheet names a colour or a size of its own, but the
+  looks an event can have, which set the tokens anew.
+- **Add a look for events to pick:** see [styling.md](styling.md#adding-a-look-to-innby).
 - **Style a page:** build it from the components in `static/style.css` (a `card`, a
   `notice`, `facts`, a table in a `table-wrap`, buttons with `secondary` or `danger`,
   a `hint` under a field) and plain elements, which are styled already. A new kind of

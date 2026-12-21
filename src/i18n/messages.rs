@@ -13,6 +13,7 @@ use crate::{
         qr,
         rsvp::{NameDisplay, Response},
     },
+    style::Look,
 };
 
 /// Every user-facing string. A language's file may leave any of them out, for its
@@ -448,6 +449,32 @@ pub struct AdminMessages {
     pub qr_preview: String,
     pub qr_download: String,
 
+    // How the event's pages look
+    pub style: String,
+    pub style_hint: String,
+    /// Over the ready-made looks.
+    pub style_look: String,
+    pub look_innby: String,
+    pub look_elegant: String,
+    pub look_summer: String,
+    pub look_garden: String,
+    pub look_christmas: String,
+    pub look_halloween: String,
+    pub look_neon: String,
+    pub style_css: String,
+    pub style_css_hint: String,
+    /// The link to docs/styling.md.
+    pub style_css_guide: String,
+    pub style_css_limit: String,
+    pub style_save: String,
+    pub style_saved: String,
+    pub style_carried: String,
+    /// The link to the event's page in its saved style.
+    pub style_preview: String,
+    /// On that page, whose guest is made up, and the way back.
+    pub style_preview_note: String,
+    pub style_preview_back: String,
+
     // Minigames
     pub games: String,
     pub games_hint: String,
@@ -661,6 +688,13 @@ pub struct AdminMessages {
     pub error_group_in_use: String,
     pub error_qr_color: String,
     pub error_qr_emoji: String,
+    pub error_css_long: String,
+    pub error_css_character: String,
+    pub error_css_loads: String,
+    pub error_css_rule: String,
+    pub error_css_backslash: String,
+    pub error_css_unclosed: String,
+    pub error_css_unopened: String,
 }
 
 impl AdminMessages {
@@ -687,6 +721,18 @@ impl AdminMessages {
 
     pub fn event_role_name(&self, role: impl Borrow<EventRole>) -> &str {
         self.role_name(Role::from(*role.borrow()))
+    }
+
+    pub fn look_name(&self, look: impl Borrow<Look>) -> &str {
+        match look.borrow() {
+            Look::Innby => &self.look_innby,
+            Look::Elegant => &self.look_elegant,
+            Look::Summer => &self.look_summer,
+            Look::Garden => &self.look_garden,
+            Look::Christmas => &self.look_christmas,
+            Look::Halloween => &self.look_halloween,
+            Look::Neon => &self.look_neon,
+        }
     }
 
     pub fn qr_icon_name(&self, icon: impl Borrow<qr::Icon>) -> &str {

@@ -4,29 +4,58 @@
  * corners, widths and motion. Nothing below names a colour or a size of its own.
  *
  *   1. Tokens       what the look is made of
- *   2. Base         the page, text, headings, links
- *   3. Layout       header, main and footer
- *   4. Components   button, field, card, notice, disclosure, facts, table, tabs,
+ *   2. Looks        the tokens of each look an event's pages can have
+ *   3. Base         the page, text, headings, links
+ *   4. Layout       header, main and footer
+ *   5. Components   button, field, card, notice, disclosure, facts, table, tabs,
  *                   tiles, status, QR code, icon, header controls, board
- *   5. Guests       the event's title, confetti, the guest list, the front page
- *   6. Admin        the QR style form
- *   7. Utilities    hint, muted, small, visually hidden, honeypot
- *   8. Less motion
+ *   6. Guests       the event's title, confetti, the guest list, the front page
+ *   7. Admin        the QR style form, the event's looks to choose from
+ *   8. Utilities    hint, muted, small, visually hidden, honeypot
+ *   9. Kept         what an event's own CSS can't switch off
  *
  * A component is one class. A variant, such as a secondary button or an answer's
  * colour, sets the component's own custom properties (--button-bg, --tone) instead
  * of restyling it, so each component is styled in one place. Templates use these
  * classes and nothing else: no inline styles, and no new class without a rule here
  * (a test checks both ways).
+ *
+ * All of it is in a layer, since an event can have its host's own CSS after it
+ * (docs/styling.md): what's in no layer wins over a layer, however specific the
+ * layer's rule, so a host's `button { ... }` does what it says. It's the other way
+ * round for `!important`, where the layer wins, and section 9 relies on that.
  */
+
+@layer site {
 
 /* 1. Tokens */
 
+/* Dark or light: --light is 100% in the light theme and 0% in the dark, so that
+   color-mix() picks a colour's light value or its dark one. It does what light-dark()
+   does, which older iPhones lack. */
 :root {
-  /* Colours, each written once: its light value, then its dark one. --light is
-     100% in the light theme and 0% in the dark (set below), so color-mix() picks
-     one. It does what light-dark() does, which older iPhones lack. */
   --light: 0%;
+  color-scheme: dark;
+}
+
+/* Light: the device's choice, unless the switch says dark; or the switch says light. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --light: 100%;
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
+  --light: 100%;
+  color-scheme: light;
+}
+
+/* On whatever has a look as well as the page, so the tokens made from others are made
+   again from that look's: the Style tab shows every look side by side. */
+:root,
+[data-look] {
+  /* Colours, each written once: its light value, then its dark one. */
   --bg: color-mix(in srgb, #fafafa var(--light), #212121);
   --surface: color-mix(in srgb, #ffffff var(--light), #282828);
   --text: color-mix(in srgb, #212121 var(--light), #ffffff);
@@ -47,10 +76,17 @@
   --festive-2: var(--warning);
   --festive-3: #f06292;
   --festive-4: #9575cd;
+  /* A picture behind the page, over --bg, such as a gradient; and the title's shadow. */
+  --backdrop: none;
+  --glow: none;
 
-  /* Type */
+  /* Type: the text's, then what's set in one width; headings' and the small labels',
+     which are Innby's in one width too. */
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "Fira Code", monospace;
+  --font-display: var(--font-mono);
+  --font-label: var(--font-mono);
+  --weight-display: 500;
   --text-xs: 0.8125rem;
   --text-s: 0.9375rem;
   --text-m: 1.0625rem;
@@ -88,24 +124,162 @@
   /* Motion */
   --duration: 0.2s;
   --lift: translateY(-2px);
-
-  color-scheme: dark;
 }
 
-/* Light: the device's choice, unless the switch says dark; or the switch says light. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --light: 100%;
-    color-scheme: light;
-  }
+/* 2. Looks */
+
+/* What an event's pages can look like (`style::Look`, a block here for each; Innby's
+   own is the tokens above). A look is its tokens, and the confetti at most, so every
+   page and component works in all of them. A test holds each to the contrast the
+   tokens above have, in light and dark. The fonts are ones devices have: nothing is
+   loaded. */
+
+/* A printed card: ivory, a serif, thin gold, square corners. */
+[data-look="elegant"] {
+  --bg: color-mix(in srgb, #faf8f3 var(--light), #1c1a17);
+  --surface: color-mix(in srgb, #fffefb var(--light), #262320);
+  --text: color-mix(in srgb, #2a2520 var(--light), #f4efe6);
+  --text-muted: color-mix(in srgb, #6b6257 var(--light), #a89f92);
+  --border: color-mix(in srgb, #e4ddd0 var(--light), #3b362f);
+  --border-field: color-mix(in srgb, #8f8577 var(--light), #7d7467);
+  --accent: #7a5c1e;
+  --accent-text: color-mix(in srgb, #7a5c1e var(--light), #d9b86a);
+  --festive-1: #c9a24b;
+  --festive-2: #e8d7a5;
+  --festive-3: #a8894a;
+  --festive-4: #8f8577;
+  --font: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-display: var(--font);
+  --font-label: var(--font);
+  --weight-display: 400;
+  --rule-thick: 1px;
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
 }
 
-:root[data-theme="light"] {
-  --light: 100%;
-  color-scheme: light;
+/* Sun on the water: round letters and corners, orange and a warm sky. */
+[data-look="summer"] {
+  --bg: color-mix(in srgb, #fffaf0 var(--light), #10222b);
+  --surface: color-mix(in srgb, #ffffff var(--light), #182f3a);
+  --text: color-mix(in srgb, #1f2d33 var(--light), #f3f8fa);
+  --text-muted: color-mix(in srgb, #56656c var(--light), #9db2bb);
+  --border: color-mix(in srgb, #f0e3cc var(--light), #28434f);
+  --border-field: color-mix(in srgb, #8a8a7c var(--light), #6d8792);
+  --accent: #c2410c;
+  --accent-text: color-mix(in srgb, #b03a0a var(--light), #ffb27d);
+  --festive-1: #ff8a3d;
+  --festive-2: #ffd23f;
+  --festive-3: #35b6c9;
+  --festive-4: #ff6f91;
+  --backdrop: radial-gradient(
+    50rem 22rem at 50% -6rem,
+    color-mix(in srgb, #ffe3a8 var(--light), #1c4252),
+    transparent
+  );
+  --font: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-display: var(--font);
+  --font-label: var(--font);
+  --weight-display: 700;
+  --radius-s: 0.625rem;
+  --radius-m: 1.25rem;
+  --radius-l: 1.25rem;
 }
 
-/* 2. Base */
+/* A garden party: leaves and petals, with a serif for the title. */
+[data-look="garden"] {
+  --bg: color-mix(in srgb, #f6f8f1 var(--light), #171d16);
+  --surface: color-mix(in srgb, #ffffff var(--light), #1f271e);
+  --text: color-mix(in srgb, #1f2a1c var(--light), #eef4ea);
+  --text-muted: color-mix(in srgb, #586353 var(--light), #9dab96);
+  --border: color-mix(in srgb, #dbe3d1 var(--light), #323d2f);
+  --border-field: color-mix(in srgb, #7f8c78 var(--light), #6f7d69);
+  --accent: #3d6b2e;
+  --accent-text: color-mix(in srgb, #35602a var(--light), #9ccc84);
+  --festive-1: #7cb15e;
+  --festive-2: #e8b64c;
+  --festive-3: #d98cae;
+  --festive-4: #b39ddb;
+  --backdrop: radial-gradient(
+    46rem 20rem at 50% -7rem,
+    color-mix(in srgb, #dcebc8 var(--light), #2b3d26),
+    transparent
+  );
+  --font-display: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-label: var(--font);
+  --radius-l: 1rem;
+}
+
+/* Candlelight: berry red and gold, with snow for confetti. */
+[data-look="christmas"] {
+  --bg: color-mix(in srgb, #fbf7f4 var(--light), #1a1415);
+  --surface: color-mix(in srgb, #ffffff var(--light), #251c1d);
+  --text: color-mix(in srgb, #2b1d1d var(--light), #f8efec);
+  --text-muted: color-mix(in srgb, #6b5a58 var(--light), #b3a09d);
+  --border: color-mix(in srgb, #eadcd6 var(--light), #41302f);
+  --border-field: color-mix(in srgb, #94807c var(--light), #80696a);
+  --accent: #b3202a;
+  --accent-text: color-mix(in srgb, #a31c26 var(--light), #f5a09a);
+  --festive-1: color-mix(in srgb, #7fa8c9 var(--light), #ffffff);
+  --festive-2: #d4a437;
+  --festive-3: #3d8b5f;
+  --festive-4: #b3202a;
+  --backdrop: radial-gradient(
+    44rem 20rem at 50% -7rem,
+    color-mix(in srgb, #f3dfc6 var(--light), #45201f),
+    transparent
+  );
+  --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-label: var(--font);
+}
+
+/* After dark: pumpkin and purple, and a bat or two. */
+[data-look="halloween"] {
+  --bg: color-mix(in srgb, #fbf5ef var(--light), #17111f);
+  --surface: color-mix(in srgb, #ffffff var(--light), #221a2e);
+  --text: color-mix(in srgb, #271b30 var(--light), #f3ecf8);
+  --text-muted: color-mix(in srgb, #665a70 var(--light), #aa9cb8);
+  --border: color-mix(in srgb, #eaddd0 var(--light), #3a2e4a);
+  --border-field: color-mix(in srgb, #8c7f94 var(--light), #79698c);
+  --accent: #b8460b;
+  --accent-text: color-mix(in srgb, #a03c08 var(--light), #ffa559);
+  --festive-1: #ff7a1a;
+  --festive-2: #8e5bd0;
+  --festive-3: #6fbf4b;
+  --festive-4: #d9b3ff;
+  --backdrop: radial-gradient(
+    44rem 22rem at 50% -7rem,
+    color-mix(in srgb, #ffdcb8 var(--light), #3d2058),
+    transparent
+  );
+  --font-display: Rockwell, "Rockwell Nova", "Roboto Slab", "Sitka Small", serif;
+  --weight-display: 700;
+}
+
+/* A dance floor: pink and cyan, and a title that glows in the dark. */
+[data-look="neon"] {
+  --bg: color-mix(in srgb, #faf7ff var(--light), #0c0a1c);
+  --surface: color-mix(in srgb, #ffffff var(--light), #16132c);
+  --text: color-mix(in srgb, #1d1733 var(--light), #f4f1ff);
+  --text-muted: color-mix(in srgb, #5f5878 var(--light), #a39cc4);
+  --border: color-mix(in srgb, #e5dcf7 var(--light), #2f2957);
+  --border-field: color-mix(in srgb, #877ea3 var(--light), #766db0);
+  --accent: #c2127c;
+  --accent-text: color-mix(in srgb, #a80f6b var(--light), #5be7ff);
+  --festive-1: #ff3ea5;
+  --festive-2: #29d3ff;
+  --festive-3: #b4ff39;
+  --festive-4: #9b5cff;
+  --backdrop: radial-gradient(
+    44rem 22rem at 50% -7rem,
+    color-mix(in srgb, #f3d6ff var(--light), #3a0f52),
+    transparent
+  );
+  --glow: 0 0 1.5rem color-mix(in srgb, transparent var(--light), #ff3ea5);
+  --weight-display: 700;
+}
+
+/* 3. Base */
 
 * {
   box-sizing: border-box;
@@ -120,7 +294,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--bg) var(--backdrop) no-repeat;
   color: var(--text);
   font: var(--text-m) / var(--line-height) var(--font);
   -webkit-font-smoothing: antialiased;
@@ -138,7 +312,7 @@ a {
 
 h1 {
   margin: var(--space-4) 0 var(--space-6);
-  font: 500 var(--text-display) / 1.15 var(--font-mono);
+  font: var(--weight-display) var(--text-display) / 1.15 var(--font-display);
 }
 
 h2,
@@ -153,7 +327,7 @@ h3 {
 th,
 .facts dt,
 .overline {
-  font: var(--text-xs) var(--font-mono);
+  font: var(--text-xs) var(--font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -172,7 +346,7 @@ h3.overline {
   margin: var(--space-1) 0;
 }
 
-/* 3. Layout */
+/* 4. Layout */
 
 header,
 main,
@@ -215,7 +389,7 @@ footer a {
   opacity: 0.7;
 }
 
-/* 4. Components */
+/* 5. Components */
 
 /* Button: a <button>, or a link that looks like one (.button). Variants set the
    --button-* properties. */
@@ -1204,7 +1378,7 @@ button.vote[aria-pressed="true"] {
   margin-top: var(--space-4);
 }
 
-/* 5. Guests */
+/* 6. Guests */
 
 /* The event's title and facts, centred at the top of its pages. */
 .hero {
@@ -1229,9 +1403,10 @@ button.vote[aria-pressed="true"] {
   gap: 0.5em;
   margin: 0 0 var(--space-7);
   font-size: clamp(1rem, 12cqi, 3.25rem);
-  font-weight: 500;
+  font-weight: var(--weight-display);
   line-height: 1.15;
   letter-spacing: 0.01em;
+  text-shadow: var(--glow);
 }
 
 .title > :not(.title-emoji) {
@@ -1308,6 +1483,23 @@ button.vote[aria-pressed="true"] {
 .confetti i:nth-child(14) { --x: 87%; --d: 0.25s; --t: 3.3s; }
 .confetti i:nth-child(15) { --x: 92%; --d: 0.75s; --s: -1; }
 .confetti i:nth-child(16) { --x: 97%; --d: 0.35s; --t: 2.5s; }
+
+/* Snow, and bats among the scraps of paper. The code point after the snowflake asks
+   for the drawn one, which takes the piece's colour, rather than the emoji. */
+[data-look="christmas"] .confetti i,
+[data-look="halloween"] .confetti i:nth-child(4n + 1) {
+  background: none;
+  color: var(--tone);
+  font-style: normal;
+}
+
+[data-look="christmas"] .confetti i::before {
+  content: "❄\fe0e";
+}
+
+[data-look="halloween"] .confetti i:nth-child(4n + 1)::before {
+  content: "🦇";
+}
 
 @keyframes fall {
   0% { opacity: 1; transform: translate(0, 0) rotate(0); }
@@ -1393,7 +1585,7 @@ button.vote[aria-pressed="true"] {
   color: var(--text-muted);
 }
 
-/* 6. Admin */
+/* 7. Admin */
 
 /* The QR style form, with its example beside it on wide screens. */
 .qr-style {
@@ -1416,7 +1608,63 @@ input.emoji {
   text-align: center;
 }
 
-/* 7. Utilities */
+/* An event's looks to choose from, each drawn as itself (data-look): its page, its
+   title's letters and its button. */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.look {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--rule) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--bg) var(--backdrop) no-repeat;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.look:has(:checked) {
+  border-color: var(--accent-text);
+  box-shadow: inset 0 0 0 var(--rule) var(--accent-text);
+}
+
+.look-name {
+  font: var(--weight-display) var(--text-m) / 1.3 var(--font-display);
+  text-shadow: var(--glow);
+}
+
+.look-sample {
+  grid-column: 1 / -1;
+  padding: var(--space-1);
+  border-radius: var(--radius-m);
+  background: var(--accent);
+  color: var(--on-accent);
+  text-align: center;
+}
+
+/* CSS to write or paste: in one width, as wide as the card. */
+textarea.code {
+  max-width: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-s);
+  tab-size: 2;
+}
+
+/* Over the page a host looks at an event's style on. */
+.preview {
+  max-width: var(--page);
+  margin: 0 auto var(--space-4);
+}
+
+/* 8. Utilities */
 
 /* A short explanation: small and grey. */
 .hint {
@@ -1450,8 +1698,33 @@ input.emoji {
   overflow: hidden;
 }
 
-/* 8. Less motion */
+/* 9. Kept */
 
+/* What an event's own CSS can't switch off, as with a `display: none` too many:
+   `!important` in this layer wins over its `!important` too. A host set on hiding these
+   has other ways; this is for the one who isn't. */
+
+/* The way to the privacy notice, and the words a guest consents by. */
+footer,
+footer a,
+label.checkbox {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+footer {
+  display: block !important;
+}
+
+footer a {
+  display: inline !important;
+}
+
+label.checkbox {
+  display: flex !important;
+}
+
+/* Less motion, for who asks their device for it. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1461,6 +1734,8 @@ input.emoji {
   }
 
   .confetti {
-    display: none;
+    display: none !important;
   }
+}
+
 }

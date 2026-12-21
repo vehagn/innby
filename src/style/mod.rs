@@ -1,0 +1,146 @@
+//! How an event's pages look to its guests: one of the looks the stylesheet has
+//! (`Look`), and the host's own CSS on top, if they write any, which `css` checks.
+//!
+//! An event's pages find out whose they are from the link in their address, so its style
+//! is installed for the request then (`PageStyle`), as its languages are, and the base
+//! template reads it. Every other page keeps Innby's own look, the admin UI's too: an
+//! event's CSS never reaches a page a host works on.
+
+pub mod css;
+
+use std::cell::RefCell;
+
+use axum::{extract::Request, middleware::Next, response::Response};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::paths;
+
+/// A ready-made look: the stylesheet has the colours, type and corners of each, under
+/// `[data-look="…"]`.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Look {
+    /// Innby's own, which every page has unless its event picks another.
+    #[default]
+    Innby,
+    Elegant,
+    Summer,
+    Garden,
+    Christmas,
+    Halloween,
+    Neon,
+}
+
+impl Look {
+    pub const ALL: [Self; 7] = [
+        Self::Innby,
+        Self::Elegant,
+        Self::Summer,
+        Self::Garden,
+        Self::Christmas,
+        Self::Halloween,
+        Self::Neon,
+    ];
+
+    /// The form value, what the database keeps, and `<html data-look>`.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Innby => "innby",
+            Self::Elegant => "elegant",
+            Self::Summer => "summer",
+            Self::Garden => "garden",
+            Self::Christmas => "christmas",
+            Self::Halloween => "halloween",
+            Self::Neon => "neon",
+        }
+    }
+
+    /// The one with this code.
+    pub fn from_code(code: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|look| look.code() == code)
+    }
+
+    /// The one the database keeps, or Innby's own for one this version doesn't have, as
+    /// while a newer one is rolling out.
+    pub fn stored(code: &str) -> Self {
+        Self::from_code(code).unwrap_or_default()
+    }
+
+    /// What stands on either side of the event's title.
+    pub fn emoji(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Innby => ("🎉", "🥂"),
+            Self::Elegant => ("✦", "✦"),
+            Self::Summer => ("☀️", "🍉"),
+            Self::Garden => ("🌿", "🌼"),
+            Self::Christmas => ("🎄", "✨"),
+            Self::Halloween => ("🎃", "🦇"),
+            Self::Neon => ("🪩", "⚡"),
+        }
+    }
+}
+
+/// An event's style, as its host sets it.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Style {
+    pub look: Look,
+    /// The host's own CSS, checked by `css::check`; empty for none.
+    pub css: String,
+}
+
+/// What the page being made needs of its event's style.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct PageStyle {
+    pub look: Look,
+    /// The address of the event's own CSS, if it has any. A stylesheet of its own rather
+    /// than a `<style>`, since the Content Security Policy allows no inline styles.
+    pub css: Option<String>,
+    /// For a host looking at the page with a made-up guest: the way back to the Style
+    /// tab. Nothing on such a page works.
+    pub preview: Option<String>,
+}
+
+tokio::task_local! {
+    static PAGE: RefCell<PageStyle>;
+}
+
+impl PageStyle {
+    /// The style of an event's pages for its guests, by its look's code and its CSS's
+    /// version, as the database keeps them.
+    pub fn of_event(event: Uuid, look: &str, css_version: Option<&str>) -> Self {
+        Self {
+            look: Look::stored(look),
+            css: css_version.map(|version| {
+                let path = paths::path(paths::EVENT_STYLESHEET, event);
+                format!("{path}?v={version}")
+            }),
+            preview: None,
+        }
+    }
+
+    /// Gives the rest of the request this style, once its event is known.
+    pub fn install(self) {
+        // Outside a request, as in some tests, there's no page to style.
+        let _ = PAGE.try_with(|page| page.replace(self));
+    }
+
+    /// The style of the page being made: Innby's own until an event's is installed.
+    pub fn current() -> Self {
+        PAGE.try_with(|page| page.borrow().clone())
+            .unwrap_or_default()
+    }
+
+    /// Runs `make` with this style, for a page made outside `scope`.
+    pub fn within<T>(self, make: impl FnOnce() -> T) -> T {
+        PAGE.sync_scope(RefCell::new(self), make)
+    }
+}
+
+/// Middleware: each request starts with Innby's own look.
+pub async fn scope(request: Request, next: Next) -> Response {
+    PAGE.scope(RefCell::default(), next.run(request)).await
+}
+
+#[cfg(test)]
+mod tests;

@@ -172,7 +172,7 @@ import_hint = "Paste an event file, or choose one, to fill in the new event form
 imported_notice = "Read {title} from the file. Check the details, especially the date, then create it."
 copied_notice = "Copied {title}. Change what's different, especially the date, then create it."
 export_hint = "The details and group links as a TOML file, without the guests, to keep or import as a new event."
-error_file_too_large = "That file is bigger than an event file can be (64 KB)."
+error_file_too_large = "That file is bigger than an event file can be (256 KB)."
 error_file_unversioned = "The file doesn't say what it is. An event file starts with apiVersion = \"{api}\" and kind = \"{kind}\"."
 error_file_version = "The file uses the {found} format, but this Innby reads {api}."
 error_file_kind = "The file has a {found} in it, not an event."

@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select css, css_version as \"version!\" from event\n           where id = $1 and css_version is not null",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "css",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "css"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "version!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "css_version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "5c4ffe97dca5c3671065cab5f1fa7b72c459def3f33256c55ac8e8380ed9a226"
+}

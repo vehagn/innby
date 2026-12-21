@@ -28,7 +28,7 @@ use crate::{
     },
     db::{
         event::{self, Details, Event},
-        group, outbox, qr, rsvp,
+        group, outbox, qr, rsvp, style,
     },
     http::{render, render_with},
     i18n::{LangSet, count},
@@ -164,8 +164,9 @@ pub(in crate::admin) async fn export(
 ) -> Result<Response, PageError> {
     let event = load_event(&state, id).await?;
     let groups = group::list(&state.db, id).await?;
-    let style = qr::style(&state.db, id).await?;
-    let file = EventFile::new(&event.details, &groups, &style).to_toml();
+    let qr = qr::style(&state.db, id).await?;
+    let style = style::find(&state.db, id).await?;
+    let file = EventFile::new(&event.details, &groups, &qr, &style).to_toml();
     let disposition = format!(r#"attachment; filename="{}""#, file_name(&event.details));
     let headers = [
         (

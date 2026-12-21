@@ -351,7 +351,7 @@ copy_event = "Kopier til eit nytt arrangement"
 error_event_groups = "Gruppelenkjer: {error}"
 error_event_file = "Fila er ikkje ei arrangementsfil: {error}"
 error_file_language = "{field}: «{code}» er ikkje eitt av språka til Innby: {codes}."
-error_file_too_large = "Fila er større enn ei arrangementsfil kan vere (64 KB)."
+error_file_too_large = "Fila er større enn ei arrangementsfil kan vere (256 KB)."
 error_file_not_text = "Fila er ikkje tekst. Vel ei arrangementsfil (.toml)."
 error_no_file = "Lim inn ei arrangementsfil eller vel ei."
 error_file_unversioned = "Fila seier ikkje kva ho er. Ei arrangementsfil startar med apiVersion = \"{api}\" og kind = \"{kind}\"."
@@ -447,6 +447,31 @@ qr_carried = "QR-kodane får same stil som dei hadde."
 # Under the example code on the QR codes page.
 qr_preview = "Den lagra stilen, slik han blir på festsida. Lagre for å sjå ei endring."
 qr_download = "Last ned QR-koden (SVG)"
+
+# How the event's pages look
+style = "Stil"
+style_hint = "Slik ser arrangementet ut for gjestene, på deira eigne sider og der dei melder seg på. Sidene du jobbar på her, blir verande som dei er."
+# Over the ready-made looks.
+style_look = "Utsjånad"
+look_innby = "Innby"
+look_elegant = "Elegant"
+look_summer = "Sommar"
+look_garden = "Hagefest"
+look_christmas = "Jul"
+look_halloween = "Halloween"
+look_neon = "Neon"
+style_css = "Din eigen CSS"
+style_css_hint = "Han kjem på toppen av utsjånaden, og kan endre alt ved han. Han kan ikkje laste bilete eller skrifttypar, for då ville ein annan nettstad få vite kven som opnar invitasjonen."
+style_css_guide = "Kva som kan stilast"
+style_css_limit = "Opptil {max} teikn."
+style_save = "Lagre stilen"
+style_saved = "Stilen er lagra."
+style_carried = "Sidene held på stilen dei hadde."
+# The link to the event's page in its saved style.
+style_preview = "Sjå den lagra stilen"
+# On that page, whose guest is made up, and the way back.
+style_preview_note = "Slik ser ein gjest som ikkje har svart enno, arrangementet. Gjesten er oppdikta, og ingenting på sida verkar."
+style_preview_back = "Tilbake til stilen"
 
 # Minispel
 games = "Spel"
@@ -656,6 +681,13 @@ error_confirm_delete = "Kryss av i boksen for å stadfeste slettinga."
 error_group_in_use = "Nokon har meldt seg på via denne gruppa, så ho kan ikkje slettast."
 error_qr_color = "Vel ein mørkare farge, så telefonar kan lese koden."
 error_qr_emoji = "Skriv inn éin emoji til midten."
+error_css_long = "CSS-en er for lang. Han kan ha opptil {max} teikn."
+error_css_character = "Linje {line} i CSS-en har eit teikn som ikkje kan brukast der. Prøv å skrive linja på nytt."
+error_css_loads = "Linje {line} i CSS-en bruker {function}, som lastar noko. CSS-en til eit arrangement kan ikkje laste noko."
+error_css_rule = "Linje {line} i CSS-en bruker {rule}, som eit arrangement ikkje kan ha. Det kan ha {allowed}."
+error_css_backslash = "Linje {line} i CSS-en har ein omvend skråstrek utanfor hermeteikn, og det kan eit arrangement ikkje ha."
+error_css_unclosed = "Linje {line} i CSS-en opnar med {mark}, og ingenting lukkar han."
+error_css_unopened = "Linje {line} i CSS-en lukkar med {mark}, og ingenting opna han."
 
 # Mails. Each is plain text; `{url}` is a link on the site and `{title}` the event.
 [mail]

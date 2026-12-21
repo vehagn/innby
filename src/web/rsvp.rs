@@ -33,6 +33,7 @@ use crate::{
     icons::TabLink,
     link::{IdLink, Purpose},
     paths::{self, GuestLinks},
+    style::PageStyle,
 };
 
 /// The guest behind the `{link}` in the path. Malformed, forged, revoked and deleted
@@ -51,6 +52,8 @@ pub(super) struct Guest {
     pub games: Vec<String>,
     /// What the event's message board is.
     pub board: BoardState,
+    /// How the event's pages look, which the request is given once it's on one of them.
+    pub style: PageStyle,
 }
 
 #[derive(Deserialize)]
@@ -75,6 +78,7 @@ impl FromRequestParts<AppState> for Guest {
         let offer = guest.event.details.offer(Offer::current());
         offer.install();
         guest.lang = asked.among(offer);
+        guest.style.clone().install();
         Ok(guest)
     }
 }
@@ -105,6 +109,7 @@ impl Guest {
             event,
             games,
             board,
+            style,
         } = found;
         let genuine = state
             .config
@@ -117,6 +122,7 @@ impl Guest {
             event,
             games,
             board,
+            style,
         })
     }
 
@@ -309,6 +315,63 @@ impl Notice {
         let page = paths::localized(&paths::path(pattern, link), lang);
         Redirect::to(&format!("{page}&notice={}", self.code())).into_response()
     }
+}
+
+/// The Event tab as a guest who hasn't answered yet sees it, for a host to look at the
+/// event's style on: the event is theirs, the guest made up, and nothing on it works
+/// (`PageStyle::preview`), its links leading nowhere.
+pub(crate) fn preview(event: &Event, lang: Lang) -> Response {
+    let t = lang.messages();
+    let details = &event.details;
+    let name = "Kari Nordmann";
+    let guest = Rsvp {
+        id: uuid::Uuid::nil(),
+        event_id: event.id,
+        name: name.into(),
+        response: rsvp::Response::Pending,
+        party_size: 1,
+        max_party_size: 2,
+        link_nonce: 0,
+        lang,
+        email: None,
+        email_status: rsvp::EmailStatus::None,
+        email_consent_at: None,
+        privacy_version: None,
+        responded_at: None,
+        created_at: Timestamp::now(),
+        group_id: None,
+        name_display: None,
+        choice: None,
+        answers: Vec::new(),
+    };
+    let links = GuestLinks::new("preview", lang);
+    let tabs = guest_tabs(t, &links, false, GuestTab::Event);
+    render(RsvpPage {
+        lang,
+        t,
+        event: EventView::new(details, lang),
+        links,
+        rsvp: &guest,
+        status: t.answer(guest.response, guest.party_size, guest.max_party_size),
+        attending: false,
+        declined: false,
+        answer_on: None,
+        party_sizes: PartySize::choices(t, guest.max_party_size, guest.party_size),
+        display_choices: DisplayChoice::choices(t, name, NameDisplay::Full),
+        question: Question::new(details, lang, None),
+        open_questions: OpenQuestion::all(details, lang, &[]),
+        first_visit: true,
+        changed: false,
+        accepts_answers: true,
+        flash: None,
+        // Its confetti is part of a look.
+        celebrate: true,
+        new_link: None,
+        remembered: false,
+        tabs,
+        error: None,
+        board: None,
+    })
 }
 
 #[derive(Deserialize)]

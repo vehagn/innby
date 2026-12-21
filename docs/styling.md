@@ -1,0 +1,94 @@
+# Styling an event
+
+Each event can look its own to its guests: on their personal pages, and on the pages
+where a group signs up. A host sets it on the event's **Style** tab, under *Settings*,
+in two parts:
+
+1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
+   another), *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and *Neon*.
+   Each has colours for light and dark, letters, corners, confetti and the emoji beside
+   the title.
+2. **Your own CSS**, if you want more. It goes on top of the look.
+
+*See the saved style* shows the event's page as a guest who hasn't answered yet sees it.
+A style goes along when an event is copied, and into its file:
+
+```toml
+[style]
+look = "christmas"
+css = '''
+.title { letter-spacing: 0.05em; }
+'''
+```
+
+The front page, the privacy notice and the admin UI always look like Innby.
+
+## Writing your own CSS
+
+Most of what you'd want to change is a *token*, a custom property at the top of
+[`static/style.css`](../static/style.css). Change it on `:root`, and everything made from
+it follows:
+
+```css
+:root {
+  --accent: #8e24aa;
+  --accent-text: light-dark(#7b1fa2, #ce93d8);
+  --backdrop: linear-gradient(light-dark(#f3e5f5, #311b3f), transparent 20rem);
+  --radius-l: 0;
+}
+```
+
+| Token | Is |
+|---|---|
+| `--bg`, `--surface` | the page, and the cards on it |
+| `--text`, `--text-muted` | the text, and the small grey text |
+| `--accent`, `--on-accent` | buttons, and the words on them |
+| `--accent-text` | links, and the accent wherever it's text |
+| `--border`, `--border-field` | thin lines, and the edges of fields |
+| `--backdrop` | a gradient behind the page, over `--bg` |
+| `--festive-1` to `--festive-4` | the confetti, and the stars on the guest list |
+| `--font`, `--font-display`, `--font-label` | the text's letters, the headings', and the small labels' |
+| `--weight-display`, `--glow` | how heavy the title is, and its shadow |
+| `--radius-s`, `--radius-m`, `--radius-l` | the corners of fields, buttons and cards |
+
+**Think of light and dark.** Guests see the one their device prefers, or the one they
+pick, so give a colour both: `light-dark(#7b1fa2, #ce93d8)` is the first in light and the
+second in dark. The ready-made looks are tested to have enough contrast to read, in both;
+yours aren't, so look at the page in each, with the switch at its top.
+
+For the rest, there are classes. The ones worth knowing are `.hero` (the title, when and
+where), `.title`, `.title-emoji`, `.facts`, `.description`, `.card`, `.notice`, `.tabs`,
+`.answers` (the buttons to answer with), `.names` (the guest list) and `.confetti`. They
+may change with a new version of Innby, more than the tokens will, so an event with
+much CSS is worth a look after an upgrade.
+
+An event's CSS wins over Innby's, however specific Innby's rule is, so there's no need for
+`!important`.
+
+## What it can't do
+
+- **Load anything.** No pictures or fonts, from this site or any other: `url()`,
+  `src()`, `image()`, `image-set()`, `@import` and `@font-face` are refused. A picture on
+  another site would tell that site who opens the invitation, and when. Use gradients,
+  emoji and the fonts devices already have.
+- **Use other at-rules** than `@media`, `@supports`, `@container` and `@keyframes`, or a
+  backslash outside quotes, which could spell one of the refused words.
+- **Switch off what guests are owed.** The link to the privacy notice, and the words
+  beside a box they tick, stay whatever `display`, `visibility` or `opacity` they're
+  given, and nothing moves for guests whose devices ask for less motion. It's there
+  against accidents: a host set on hiding them has other ways, and answers for it.
+- **Be longer than 20 000 characters.**
+
+The Style tab says which line to change. Behind it, each page tells the browser to load
+styles and pictures from this site alone, so CSS that slipped through still couldn't
+reach another.
+
+## Adding a look to Innby
+
+1. Add it to `Look` in `src/style/mod.rs`: its code, and the emoji beside the title.
+2. Give it a block in section 2 of `static/style.css`, `[data-look="its-code"]`, that sets
+   tokens. The tests say if a colour has too little contrast in light or dark.
+3. Name it in `src/i18n/messages.rs` and `locales/`, and list it here and in the comment
+   at the top of an event file (`src/admin/events/file.rs`).
+
+Events keep the look's code, so one that's been released keeps its name.

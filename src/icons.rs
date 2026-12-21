@@ -72,6 +72,11 @@ pub const GAMEPAD: &str = svg!(
 /// A pencil.
 pub const PENCIL: &str = svg!(r#"<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>"#);
 
+/// A painter's palette, for an event's style.
+pub const PALETTE: &str = svg!(
+    r#"<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.7.6-2.5 2.2-2.5H18a3 3 0 0 0 3-3C21 7.4 17 3 12 3z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/>"#
+);
+
 /// A globe, as the language menu has.
 pub const GLOBE: &str = svg!(
     r#"<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3"/>"#

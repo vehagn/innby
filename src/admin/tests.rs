@@ -87,6 +87,10 @@ async fn each_role_reaches_only_its_pages(db: PgPool) {
         (Method::GET, paths::LANGUAGES.to_owned(), Role::Admin),
         (Method::GET, on(paths::EVENT_QR, e), Role::Editor),
         (Method::POST, on(paths::EVENT_QR, e), Role::Editor),
+        (Method::GET, on(paths::EVENT_STYLE, e), Role::Editor),
+        (Method::POST, on(paths::EVENT_STYLE, e), Role::Editor),
+        (Method::GET, on(paths::EVENT_STYLE_PREVIEW, e), Role::Editor),
+        (Method::GET, on(paths::EVENT_STYLE_CSS, e), Role::Editor),
         (Method::GET, on(paths::EVENT_GAMES, e), Role::Viewer),
         (Method::POST, on(paths::EVENT_GAMES_OFFER, e), Role::Editor),
         (
@@ -133,6 +137,7 @@ async fn each_role_reaches_only_its_pages(db: PgPool) {
         "/invitations\"",
         "/details\"",
         "/qr-style\"",
+        "/style\"",
         "/access\"",
     ] {
         assert!(!html.contains(hidden), "{hidden}");

@@ -1,7 +1,8 @@
 //! The public site: the front page, guests' personal and group link pages, e-mail, the
 //! event as a calendar file, the message board, the privacy notice. `router` lists every route; the shared
 //! plumbing is in `crate::http`. Every page is in one of the languages the site offers
-//! (`languages`), an event's in one of the event's.
+//! (`languages`), an event's in one of the event's, and in the event's style, whose own
+//! CSS `style` serves.
 
 mod board;
 mod calendar;
@@ -12,10 +13,13 @@ mod languages;
 mod pages;
 mod remember;
 mod rsvp;
+mod style;
 #[cfg(test)]
 pub(crate) mod testing;
 mod views;
 mod you;
+
+pub(crate) use rsvp::preview;
 
 use std::{sync::Arc, time::Duration};
 
@@ -178,6 +182,7 @@ pub(crate) fn routers(config: Config, db: PgPool) -> (Router, Option<Router>) {
             languages::scope,
         ))
         .route(paths::STYLESHEET, get(http::stylesheet))
+        .route(paths::EVENT_STYLESHEET, get(style::show))
         .route(paths::FAVICON, get(http::icon::svg))
         .route(paths::FAVICON_ICO, get(http::icon::ico))
         .route(paths::APPLE_TOUCH_ICON, get(http::icon::apple_touch))
@@ -185,6 +190,7 @@ pub(crate) fn routers(config: Config, db: PgPool) -> (Router, Option<Router>) {
         .route(paths::HEALTH, get(|| async { "ok" }))
         .route(paths::READY, get(http::ready))
         .layer(middleware::from_fn(crate::theme::scope))
+        .layer(middleware::from_fn(crate::style::scope))
         .with_state(state);
     (
         http::harden(

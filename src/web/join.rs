@@ -27,6 +27,7 @@ use crate::{
         event::{self, Event},
         group::{self, Group},
         rsvp::{self, NameDisplay, SignUp},
+        style,
     },
     http::{ClientIp, cookie, render, render_with},
     i18n::{Asked, Lang, Messages, Offer},
@@ -112,6 +113,7 @@ impl Joining {
         let offer = event.details.offer(Offer::current());
         offer.install();
         let lang = asked.among(offer);
+        style::page(&state.db, event.id).await?.install();
         Ok(Self { group, event, lang })
     }
 }

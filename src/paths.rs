@@ -15,6 +15,8 @@ pub const HOME: &str = "/";
 pub const PRIVACY: &str = "/privacy";
 pub const LOST: &str = "/lost";
 pub const STYLESHEET: &str = "/static/style.css";
+/// An event's own CSS, which its guests' pages link after the stylesheet.
+pub const EVENT_STYLESHEET: &str = "/styles/{event}";
 pub const ROBOTS: &str = "/robots.txt";
 pub const FAVICON: &str = "/static/favicon.svg";
 /// Where browsers look for an icon unasked, so the old format's is at the root.
@@ -70,6 +72,11 @@ pub const EVENT_EXPORT: &str = "/events/{event}/event.toml";
 pub const EVENTS_IMPORT: &str = "/events/import";
 pub const EVENT_REMINDERS: &str = "/events/{event}/reminders";
 pub const EVENT_QR: &str = "/events/{event}/qr-style";
+/// How the event's pages look, the page as a guest would see it, and the host's own CSS
+/// for that page.
+pub const EVENT_STYLE: &str = "/events/{event}/style";
+pub const EVENT_STYLE_PREVIEW: &str = "/events/{event}/style/preview";
+pub const EVENT_STYLE_CSS: &str = "/events/{event}/style/event.css";
 pub const EVENT_GAMES: &str = "/events/{event}/games";
 pub const EVENT_GAMES_OFFER: &str = "/events/{event}/games/offer";
 pub const EVENT_GAMES_PLAYERS: &str = "/events/{event}/games/players";
@@ -274,6 +281,9 @@ pub struct EventLinks {
     pub details: String,
     /// The QR code style.
     pub qr_style: String,
+    /// How the event's pages look, and one of them as a guest would see it.
+    pub style: String,
+    pub style_preview: String,
     /// The minigames the event offers, which to offer, hosts' joining and leaving them,
     /// and deleting a score.
     pub games: String,
@@ -306,6 +316,8 @@ impl EventLinks {
             groups: at(EVENT_GROUPS),
             details: at(EVENT_DETAILS),
             qr_style: at(EVENT_QR),
+            style: at(EVENT_STYLE),
+            style_preview: at(EVENT_STYLE_PREVIEW),
             games: at(EVENT_GAMES),
             games_offer: at(EVENT_GAMES_OFFER),
             games_players: at(EVENT_GAMES_PLAYERS),

@@ -82,6 +82,9 @@ struct Open {
     button: Option<Button>,
     /// A `<label>`: its `for`, its text, and the fields inside it so far.
     label: Option<(Option<String>, String, Vec<Field>)>,
+    /// An `aria-hidden` element in the label, by its tag, and how many of that tag are
+    /// open from there on: a picture beside the field's name, and no part of it.
+    beside: Option<(String, usize)>,
     option: Option<(String, bool, String)>,
     select: Option<Field>,
     textarea: Option<Field>,
@@ -108,6 +111,15 @@ impl Document {
                             .get(name.as_bytes())
                             .map(|value| string(&value.value))
                     };
+                    match open.beside.as_mut() {
+                        Some((name, depth)) if *name == string(&tag.name) => *depth += 1,
+                        None if open.label.is_some()
+                            && attr("aria-hidden").as_deref() == Some("true") =>
+                        {
+                            open.beside = Some((string(&tag.name), 1));
+                        }
+                        _ => {}
+                    }
                     match string(&tag.name).as_str() {
                         "title" => open.title = true,
                         "a" => {
@@ -182,6 +194,14 @@ impl Document {
                     if breaks(&tag.name) {
                         doc.text.push(' ');
                     }
+                    if let Some((name, depth)) = open.beside.as_mut()
+                        && *name == string(&tag.name)
+                    {
+                        *depth -= 1;
+                        if *depth == 0 {
+                            open.beside = None;
+                        }
+                    }
                     match string(&tag.name).as_str() {
                         "title" => open.title = false,
                         "a" => doc.links.extend(open.link.take().map(Link::tidy)),
@@ -211,6 +231,7 @@ impl Document {
                             }
                         }
                         "label" => {
+                            open.beside = None;
                             if let Some((target, text, fields)) = open.label.take() {
                                 let text = collapse(&text);
                                 if let Some(target) = target {
@@ -265,10 +286,14 @@ impl Document {
                         continue;
                     }
                     doc.text.push_str(&text);
+                    let named = open.beside.is_none();
                     for target in [
                         open.link.as_mut().map(|link| &mut link.text),
                         open.button.as_mut().map(|button| &mut button.text),
-                        open.label.as_mut().map(|label| &mut label.1),
+                        open.label
+                            .as_mut()
+                            .filter(|_| named)
+                            .map(|label| &mut label.1),
                         open.option.as_mut().map(|option| &mut option.2),
                         open.summary.as_mut(),
                     ]
@@ -436,6 +461,8 @@ mod tests {
               <select id="size" name="party_size"><option value="1">1 guest</option>
                 <option value="2" selected>2 guests</option></select>
               <label class="checkbox"><input type="checkbox" name="consent" value="yes"> Yes, please</label>
+              <label><input type="radio" name="look" value="x"> <span>Christmas</span>
+                <span aria-hidden="true"><span>🎄</span> ✨</span> party</label>
               <textarea name="names">Kari
 Ola</textarea>
               <button name="response" value="attending">I shall attend</button>
@@ -447,7 +474,7 @@ Ola</textarea>
         assert_eq!(doc.fields[0].label, "Link for Kari");
         let form = &doc.forms[0];
         let labels: Vec<_> = form.fields.iter().map(|f| f.label.as_str()).collect();
-        assert_eq!(labels, ["How many?", "Yes, please", ""]);
+        assert_eq!(labels, ["How many?", "Yes, please", "Christmas party", ""]);
         assert_eq!(form.fields[0].value, "2");
         assert_eq!(
             form.encode(&form.buttons[0]).1,

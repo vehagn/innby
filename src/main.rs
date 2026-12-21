@@ -6,6 +6,7 @@
 //! - `mailer`: sends the outbox's mail. `janitor`: the retention rules.
 //! - `db`: the queries, per table. `config`: the settings. `i18n`: languages and texts.
 //! - `link`: signed links. `paths`: every route and link. `theme`: the colour scheme.
+//! - `style`: how an event's pages look, and checking a host's own CSS.
 //! - `random`: tokens. `testing` and `e2e`: test helpers and end-to-end journeys.
 //! - `board`: a message board post as both sites show it, in `markdown`.
 //! - `metrics`: anonymous metrics for Prometheus. `alloc`: the memory allocator.
@@ -29,6 +30,7 @@ mod markdown;
 mod metrics;
 mod paths;
 mod random;
+mod style;
 #[cfg(test)]
 mod testing;
 mod theme;

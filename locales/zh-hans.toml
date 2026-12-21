@@ -326,7 +326,7 @@ copy_event = "复制为新活动"
 error_event_groups = "群组链接：{error}"
 error_event_file = "该文件不是活动文件：{error}"
 error_file_language = "{field}：“{code}”不是 Innby 支持的语言：{codes}。"
-error_file_too_large = "该文件超出了活动文件的大小上限（64 KB）。"
+error_file_too_large = "该文件超出了活动文件的大小上限（256 KB）。"
 error_file_not_text = "该文件不是文本。请选择一个活动文件（.toml）。"
 error_no_file = "请粘贴或选择一个活动文件。"
 error_file_unversioned = "该文件没有说明其类型。活动文件以 apiVersion = \"{api}\" 和 kind = \"{kind}\" 开头。"
@@ -404,6 +404,31 @@ qr_carried = "二维码保留原来的样式。"
 # Under the example code on the QR codes page.
 qr_preview = "已保存的样式，即活动页面上的样子。保存后即可看到更改。"
 qr_download = "下载二维码（SVG）"
+
+# How the event's pages look
+style = "样式"
+style_hint = "活动在宾客眼中的样子，包括他们自己的页面和报名页面。您在这里使用的管理页面保持不变。"
+# Over the ready-made looks.
+style_look = "外观"
+look_innby = "Innby"
+look_elegant = "典雅"
+look_summer = "夏日"
+look_garden = "花园派对"
+look_christmas = "圣诞"
+look_halloween = "万圣节"
+look_neon = "霓虹"
+style_css = "您自己的 CSS"
+style_css_hint = "它叠加在所选外观之上，可以更改外观的任何部分。它不能加载图片或字体，因为那会让其他网站知道谁打开了邀请。"
+style_css_guide = "可以设置的内容"
+style_css_limit = "最多 {max} 个字符。"
+style_save = "保存样式"
+style_saved = "样式已保存。"
+style_carried = "页面保留原来的样式。"
+# The link to the event's page in its saved style.
+style_preview = "查看已保存的样式"
+# On that page, whose guest is made up, and the way back.
+style_preview_note = "这是尚未答复的宾客看到的活动页面。宾客是虚构的，页面上的内容都不起作用。"
+style_preview_back = "返回样式"
 
 # Minigames
 games = "小游戏"
@@ -599,6 +624,13 @@ error_confirm_delete = "请勾选方框以确认删除。"
 error_group_in_use = "已有人通过此群组报名，因此无法删除。"
 error_qr_color = "请选一个更深的颜色，手机才能识别二维码。"
 error_qr_emoji = "请输入一个放在中间的表情符号。"
+error_css_long = "CSS 太长，最多 {max} 个字符。"
+error_css_character = "CSS 第 {line} 行有一个不能使用的字符。请重新输入这一行。"
+error_css_loads = "CSS 第 {line} 行使用了 {function}，它会加载内容。活动的 CSS 不能加载任何内容。"
+error_css_rule = "CSS 第 {line} 行使用了 {rule}，活动不能使用它。可以使用 {allowed}。"
+error_css_backslash = "CSS 第 {line} 行在引号外有反斜杠，活动不能使用它。"
+error_css_unclosed = "CSS 第 {line} 行的 {mark} 没有对应的结束。"
+error_css_unopened = "CSS 第 {line} 行的 {mark} 没有对应的开始。"
 
 # Mails. Each is plain text; `{url}` is a link on the site and `{title}` the event.
 [mail]

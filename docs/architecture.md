@@ -70,7 +70,7 @@ a host whose role allows only one tab gets no tab bar, just the page. An event's
 come in up to five sections, its tabs: **Guests**, with the guests and
 their responses; **Invitations**, with the invitation
 links, the group links and the QR codes; **Board**; **Games**; and **Settings**, with the
-details and access. A section's tab opens the first of its pages the host may see, and a
+details, the style and access. A section's tab opens the first of its pages the host may see, and a
 section with more than one shows them as a quieter row of sub-tabs under it, so the bar
 fits on a phone. The pages are:
 
@@ -112,20 +112,23 @@ fits on a phone. The pages are:
   rewording one clears its answers, which were to something else. A new start, end or place is mailed to every guest with a confirmed
   address, whatever their answer, and noted on the pages of those who answered before it
   until they answer again.
+- **Style:** how the event's pages look to its guests: one of the looks Innby comes with,
+  each shown as itself, and the host's own CSS on top, with a page to see it on.
+  [styling.md](styling.md) is the guide to both.
 - **Access**, for admins: who else may see or run this event alone, by the name they log
   in with, as a viewer, an organiser or an editor.
 
 **New events** are typed into a form on the New event tab, which also takes group links,
 a line each. The form can be filled in for you: from an **event file** (below), or by
 *Copy to a new event* on another event's Details tab, for next year's party. Either way
-the new event's QR codes keep the style they had. A start more than 30 days ago is
+the new event's pages and QR codes keep the style they had. A start more than 30 days ago is
 refused, new or changed, since the janitor would delete the event at once: an old event
 file imported without a new date, say. An end is optional, and must come after the
 start; guests see it beside the start, and without one their calendars show the event as
 three hours long.
 
-**Event files** hold an event's details, its group links and its QR codes' style, in
-TOML, but never its guests. *Download as a file* on the Details tab saves one; *Import
+**Event files** hold an event's details, its group links, and the style of its pages and
+QR codes, in TOML, but never its guests. *Download as a file* on the Details tab saves one; *Import
 an event* on the New event tab reads one, uploaded or pasted, into the new event's form,
 to check and change before creating it. Like a Kubernetes manifest, a file says what it is:
 
@@ -145,6 +148,9 @@ en = "Christmas party"
 shape = "dots"
 color = "#b71c1c"
 icon = "star"
+
+[style]
+look = "christmas"
 
 [[groups]]
 name = "Climbing club"
@@ -425,7 +431,7 @@ status or the guest export, since those let you act as a guest. An *organiser* a
 the event's message board, sends reminders and downloads the guest list, without the
 links and addresses, which would let them act as a guest. An *editor* also runs
 events: invitations, group links, guests, reminders, the guest export, the details, the
-QR codes' style and the event file. A *creator* also makes new events, by hand, by
+style of the pages and the QR codes, and the event file. A *creator* also makes new events, by hand, by
 copying one or from a file, and deletes the events they made and gives roles for them.
 An *admin* does that for every event, deletes scores in the minigames, makes password
 users and picks the site's languages. Each event keeps the name of the host who made it
@@ -675,7 +681,7 @@ In short:
 
 | Table | Holds |
 |---|---|
-| `event` | the language it's written in and those its pages are offered in, title and description (maps by language code, with that language always there), place, start and any end, time zone, answer deadline, when its time or place last changed, the host's question and its choices, its open questions, the style of its QR codes |
+| `event` | the language it's written in and those its pages are offered in, title and description (maps by language code, with that language always there), place, start and any end, time zone, answer deadline, when its time or place last changed, the host's question and its choices, its open questions, the style of its QR codes, its pages' look and the host's own CSS |
 | `rsvp` | each invitation or sign-up: name, answer, party size and its maximum, link nonce, language, optional e-mail and its status and consent time, privacy notice version, how the name shows, the group it came through, the pick for the host's question, the answers to its open questions |
 | `invite_group` | group links: name, maximum party size, link nonce |
 | `event_access` | roles for one event: the name a host logs in with, viewer, organiser or editor |
@@ -724,6 +730,17 @@ processing, with the legal bases; the privacy notice is at `/privacy` in every l
 - **Headers:** a strict Content Security Policy (no scripts at all, no framing),
   `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, cross-origin
   isolation, `noindex`, and HSTS over HTTPS.
+- **A host's own CSS:** an event's pages can have some, on top of Innby's. Whoever may
+  write it already decides what the page says, so they may decide how it looks; what they
+  can't do is have it load anything, which would tell another site who opens an
+  invitation, and when. The Content Security Policy sees to that in the browser, and
+  the CSS is checked when it's saved or imported (`style::css`), which tells the host and
+  stands behind the policy. It's a stylesheet of its own, `/styles/{event}`, since the
+  policy allows no inline styles, and browsers keep each version of it. It's on that
+  event's pages alone, never the admin UI's, where it could mislead another host. Innby's
+  stylesheet is in a cascade layer: the event's CSS wins over it, but for a few rules. By
+  those the link to the privacy notice and the words a guest consents by don't go by
+  accident, and nothing moves for guests who've asked for less motion.
 - **Forms:** cross-site form posts are refused using the browser's `Sec-Fetch-Site`
   header (or `Origin` on older browsers, which must be the site's own, scheme and
   host), so no CSRF tokens are needed.

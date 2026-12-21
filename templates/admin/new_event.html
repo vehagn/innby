@@ -37,12 +37,17 @@
     <label for="groups">{{ a.event_groups }}</label>
     <textarea id="groups" name="groups" rows="3" placeholder="{{ a.groups_placeholder }}">{{ draft.groups() }}</textarea>
     <p class="hint">{{ a.event_groups_hint }}</p>
-    {% if let Some(qr) = draft.qr %}
+    {% if let Some(qr) = draft.looks.qr %}
     <input type="hidden" name="qr_shape" value="{{ qr.shape.code() }}">
     <input type="hidden" name="qr_color" value="{{ qr.color }}">
     <input type="hidden" name="qr_icon" value="{{ qr.icon.code() }}">
     <input type="hidden" name="qr_emoji" value="{{ qr.emoji }}">
     <p class="hint">{{ a.qr_carried }}</p>
+    {% endif %}
+    {% if let Some(style) = draft.looks.pages %}
+    <input type="hidden" name="look" value="{{ style.look.code() }}">
+    <input type="hidden" name="css" value="{{ style.css }}">
+    <p class="hint">{{ a.style_carried }}</p>
     {% endif %}
     <button>{{ a.create_event }}</button>
   </form>

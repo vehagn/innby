@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ crate::admin::lang::text().style }} · {{ event.details.title(crate::admin::lang::current()) }}{% endblock %}
+
+{% block tabs %}{% let current = crate::admin::Tab::Style %}{% let tabs = crate::admin::tabs(Some(event.id), current) %}{% let trail = crate::admin::event_trail(event) %}{% include "admin/_event_nav.html" %}{% endblock %}
+
+{% block content %}
+{% let a = crate::admin::lang::text() %}
+{% if saved %}<p class="notice success" role="status">{{ a.style_saved }}</p>{% endif %}
+<h1>{{ event.details.title(crate::admin::lang::current()) }}</h1>
+<p class="hint">{{ a.style_hint }}</p>
+
+<section class="card">
+  <form method="post" action="{{ links.style }}">
+    <fieldset>
+      <legend>{{ a.style_look }}</legend>
+      {#- Each choice is drawn in its own look, so it shows what it is. #}
+      <div class="looks">
+        {% for look in crate::style::Look::ALL %}
+        <label class="look" data-look="{{ look.code() }}">
+          <input type="radio" name="look" value="{{ look.code() }}"{% if look == style.look %} checked{% endif %}>
+          <span class="look-name">{{ a.look_name(look) }}</span>
+          <span class="look-sample" aria-hidden="true">{{ look.emoji().0 }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <details{% if !style.css.is_empty() %} open{% endif %}>
+      <summary>{{ a.style_css }}</summary>
+      <p class="hint" id="css-hint">{{ a.style_css_hint }}{% if let Some(guide) = crate::version::file_url("docs/styling.md") %} <a href="{{ guide }}">{{ a.style_css_guide }}</a>{% endif %}</p>
+      {#- No maxlength: it counts line ends as the browser keeps them, and cuts what's
+          pasted without a word. The server says when it's too long. #}
+      <textarea class="code" name="css" rows="14" aria-label="{{ a.style_css }}" aria-describedby="css-hint" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder=":root {
+  --accent: #8e24aa;
+  --accent-text: light-dark(#7b1fa2, #ce93d8);
+}
+.title { letter-spacing: 0.05em; }">{{ style.css }}</textarea>
+      <p class="hint">{{ crate::i18n::filled(a.style_css_limit, "max", max_css) }}</p>
+    </details>
+    <div class="buttons">
+      <button>{{ a.style_save }}</button>
+      <a class="button secondary" href="{{ links.style_preview }}">{{ a.style_preview }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

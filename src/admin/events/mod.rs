@@ -22,6 +22,8 @@ use axum::{
 use serde::Deserialize;
 use sqlx::PgConnection;
 
+use file::Looks;
+
 use super::{
     forms::BatchForm,
     lang,
@@ -31,9 +33,9 @@ use super::{
 use crate::{
     db::{
         event::{self, Details, Event},
-        group,
-        qr::{self, Style},
+        group, qr,
         rsvp::{self, Headcount, NameKind},
+        style,
     },
     http::render,
     i18n::{LangSet, filled},
@@ -126,22 +128,25 @@ pub(super) fn group_lines(lines: &str) -> Result<Vec<(String, i32)>, String> {
         .map_err(|error| filled(&lang::text().error_event_groups, "error", error))
 }
 
-/// Makes an event, its group links, and its QR codes' style if it has one other than
-/// the plain one, in the caller's transaction, so it's all or none, noting who made it
-/// if a host did.
+/// Makes an event, its group links, and how its QR codes and pages look if it takes that
+/// over from another, in the caller's transaction, so it's all or none, noting who made
+/// it if a host did.
 pub(super) async fn create_event(
     tx: &mut PgConnection,
     details: &Details,
     groups: &[(String, i32)],
-    style: Option<&Style>,
+    looks: &Looks,
     maker: Option<&str>,
 ) -> sqlx::Result<Event> {
     let event = event::create(&mut *tx, details).await?;
     if let Some(maker) = maker {
         crate::db::access::set_maker(&mut *tx, event.id, maker).await?;
     }
-    if let Some(style) = style {
+    if let Some(style) = &looks.qr {
         qr::save(&mut *tx, event.id, style).await?;
+    }
+    if let Some(style) = &looks.pages {
+        style::save(&mut *tx, event.id, style).await?;
     }
     for (name, max_party_size) in groups {
         group::create(&mut *tx, event.id, name, *max_party_size).await?;
