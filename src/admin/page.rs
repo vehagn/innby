@@ -67,6 +67,7 @@ pub enum Tab {
     Users,
     Languages,
     Guests,
+    Responses,
     Invitations,
     Groups,
     Qr,
@@ -84,7 +85,7 @@ impl Tab {
             Tab::NewEvent => icons::CALENDAR_PLUS,
             Tab::Users => icons::PERSON,
             Tab::Languages => icons::GLOBE,
-            Tab::Guests => icons::PERSON_TICK,
+            Tab::Guests | Tab::Responses => icons::PERSON_TICK,
             Tab::Invitations => icons::ENVELOPE,
             Tab::Groups => icons::PEOPLE,
             Tab::Qr => icons::QR_CODE,
@@ -119,7 +120,7 @@ impl Section {
 
     fn of(tab: Tab) -> Option<Self> {
         Some(match tab {
-            Tab::Guests => Self::Guests,
+            Tab::Guests | Tab::Responses => Self::Guests,
             Tab::Invitations | Tab::Groups | Tab::Qr => Self::Invitations,
             Tab::Board => Self::Board,
             Tab::Games => Self::Games,
@@ -161,6 +162,7 @@ fn event_pages(id: Uuid) -> Vec<(Tab, String, &'static str)> {
     );
     [
         (Tab::Guests, links.guests, &text.guests, true),
+        (Tab::Responses, links.responses, &text.responses, true),
         (
             Tab::Invitations,
             links.invitations,

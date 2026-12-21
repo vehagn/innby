@@ -612,9 +612,17 @@ pub struct AdminMessages {
     /// Over a guest's answers to the open questions, on their page.
     pub answers_heading: String,
 
+    // Responses
+    pub responses: String,
+    /// Beside the host's choices: those coming who picked none of them.
+    pub no_pick: String,
+    /// When the event has neither kind of question; a link to its details follows.
+    pub no_questions: String,
+
     // Table columns and facts, also the CSV's header
     pub col_name: String,
     pub col_answer: String,
+    pub col_choice: String,
     pub col_people: String,
     pub col_max_people: String,
     pub col_source: String,

@@ -554,9 +554,14 @@ open_answers_other = "{n} 个回答"
 # Over a guest's answers to the open questions, on their page.
 answers_heading = "宾客的回答"
 
+responses = "回复汇总"
+no_pick = "未选择"
+no_questions = "此活动没有向宾客提问。"
+
 # Table columns and facts, also the CSV's header
 col_name = "姓名"
 col_answer = "回复"
+col_choice = "选项"
 col_people = "人数"
 col_max_people = "最多人数"
 col_source = "来源"

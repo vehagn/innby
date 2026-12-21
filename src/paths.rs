@@ -60,6 +60,7 @@ pub const METRICS: &str = "/metrics";
 /// The New event tab: its form, and creating the event.
 pub const EVENTS_NEW: &str = "/events/new";
 pub const EVENT: &str = "/events/{event}";
+pub const EVENT_RESPONSES: &str = "/events/{event}/responses";
 pub const EVENT_INVITATIONS: &str = "/events/{event}/invitations";
 pub const EVENT_GROUPS: &str = "/events/{event}/groups";
 pub const EVENT_DETAILS: &str = "/events/{event}/details";
@@ -266,6 +267,7 @@ impl AdminLinks {
 /// The admin pages of one event, carrying the language and colour scheme.
 pub struct EventLinks {
     pub guests: String,
+    pub responses: String,
     pub invitations: String,
     pub groups: String,
     pub details: String,
@@ -297,6 +299,7 @@ impl EventLinks {
         let at = |pattern| admin(&path(pattern, id));
         Self {
             guests: at(EVENT),
+            responses: at(EVENT_RESPONSES),
             invitations: at(EVENT_INVITATIONS),
             groups: at(EVENT_GROUPS),
             details: at(EVENT_DETAILS),

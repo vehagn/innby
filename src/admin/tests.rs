@@ -54,6 +54,7 @@ async fn each_role_reaches_only_its_pages(db: PgPool) {
     let pages = [
         (Method::GET, paths::HOME.to_owned(), Role::Viewer),
         (Method::GET, on(paths::EVENT, e), Role::Viewer),
+        (Method::GET, on(paths::EVENT_RESPONSES, e), Role::Viewer),
         (Method::GET, on(paths::EVENT_INVITATIONS, e), Role::Editor),
         (Method::POST, on(paths::EVENT_INVITATIONS, e), Role::Editor),
         (Method::GET, on(paths::EVENT_GROUPS, e), Role::Editor),

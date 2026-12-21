@@ -628,9 +628,14 @@ open_answers_other = "{n} answers"
 # Over a guest's answers to the open questions, on their page.
 answers_heading = "Answers in their own words"
 
+responses = "Responses"
+no_pick = "No pick"
+no_questions = "This event asks its guests no questions."
+
 # Table columns and facts, also the CSV's header
 col_name = "Name"
 col_answer = "Answer"
+col_choice = "Choice"
 col_people = "People"
 col_max_people = "Max people"
 col_source = "Source"

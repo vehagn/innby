@@ -5,7 +5,7 @@
 //! - `mod.rs`: `router`, which lists every page and the role it needs. Handlers are
 //!   named for what they do: `list`, `show`, `create`, `edit`, `revoke`, `delete`.
 //! - `page`: what pages share: state, tabs, errors. `forms`: what their forms share.
-//! - `events`, `guests`, `invitations`, `groups`, `qr`, `games`, `board`, `access`: the pages,
+//! - `events`, `guests`, `responses`, `invitations`, `groups`, `qr`, `games`, `board`, `access`: the pages,
 //!   one module per tab; `users`, the password users, and `languages`, those the site
 //!   offers guests, for admins; `account`, a password user's own page.
 //! - `cli`: the host's commands: `innby invite` and `innby event`.
@@ -28,6 +28,7 @@ pub mod lang;
 mod languages;
 mod page;
 mod qr;
+mod responses;
 pub mod role;
 #[cfg(test)]
 pub(crate) mod testing;
@@ -93,6 +94,7 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
         .route(paths::ACCOUNT_PASSWORD, post(account::password));
     let viewer = Router::new()
         .route(paths::EVENT, get(guests::list))
+        .route(paths::EVENT_RESPONSES, get(responses::show))
         // Every host of an event may play its games.
         .route(paths::EVENT_GAMES, get(games::show))
         .route(paths::EVENT_GAMES_PLAYERS, post(games::create))

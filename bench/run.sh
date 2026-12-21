@@ -121,6 +121,7 @@ page 'Site: posting, over the limit'          429 -m POST "${form[@]}" \
 page 'Admin: events (54)'                       200 -H "Cookie: $host" $admin/
 page 'Admin: Guests tab (1500 guests)'          200 -H "Cookie: $host" $admin/events/$wedding
 page 'Admin: Guests tab, with a role for it'    200 -H "Cookie: $helper" $admin/events/$wedding
+page 'Admin: Responses tab (1500 guests)'      200 -H "Cookie: $host" $admin/events/$wedding/responses
 page 'Admin: invitation links (1000)'           200 -H "Cookie: $host" $admin/events/$wedding/invitations
 page 'Admin: group links'                       200 -H "Cookie: $host" $admin/events/$wedding/groups
 page 'Admin: guests CSV (1500 guests)'          200 -H "Cookie: $host" $admin/events/$wedding/guests.csv

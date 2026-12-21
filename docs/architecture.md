@@ -67,7 +67,8 @@ leads to that first sign-up rather than making a second.
 beside it, admins have a **New event** tab, a **Users** tab and a **Languages** tab, for
 the languages the site offers guests. Each tab has an icon, and
 a host whose role allows only one tab gets no tab bar, just the page. An event's pages
-come in up to five sections, its tabs: **Guests**; **Invitations**, with the invitation
+come in up to five sections, its tabs: **Guests**, with the guests and
+their responses; **Invitations**, with the invitation
 links, the group links and the QR codes; **Board**; **Games**; and **Settings**, with the
 details and access. A section's tab opens the first of its pages the host may see, and a
 section with more than one shows them as a quieter row of sub-tabs under it, so the bar
@@ -77,6 +78,9 @@ fits on a phone. The pages are:
   how many of those coming picked each of the host's choices, a CSV export, and *Send
   reminders*. A guest's page edits their name and party size,
   makes them a new link (if theirs leaked), shows their QR code, or deletes them.
+- **Responses:** what the guests answered, added up: the headcount again, who of those
+  coming picked each of the host's choices and how many people they are, and every answer
+  to the open questions, under its question.
 - **Invitation links:** many invitations at once, one per line (`Kari & Ola, 2`), each
   link in a field with an *Open* link beside it: held or right-clicked, the browser offers
   to copy it, which a copy button couldn't do without JavaScript.
@@ -102,7 +106,7 @@ fits on a phone. The pages are:
   and changing the choices in the event's language clears them, since a pick is a place
   in the list. It may also ask up to five open questions, a line each, that guests
   answer in up to 500 characters of their own; only hosts see the answers, on the
-  Guests tab, the guest's page and in the CSV. Answers are kept by place too, but follow
+  Guests and Responses tabs, the guest's page and in the CSV. Answers are kept by place too, but follow
   their question's words in the event's language: moving a question keeps them, and
   rewording one clears its answers, which were to something else. A new start, end or place is mailed to every guest with a confirmed
   address, whatever their answer, and noted on the pages of those who answered before it

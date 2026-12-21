@@ -71,6 +71,7 @@ src/
       form.rs        the event form, checked into an event's details
       file.rs        an event as a versioned TOML file (apiVersion innby/v1, kind Event)
     guests.rs        an event's Guests tab, a guest's page, CSV export, reminders
+    responses.rs     the Responses tab: the answers added up, question by question
     invitations.rs   the Invitation links tab: invitations in a batch
     groups.rs        the Group links tab, and each group's page
     qr/              an event's QR code style tab and the SVG downloads; draw.rs draws them

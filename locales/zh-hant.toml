@@ -553,9 +553,14 @@ open_answers_other = "{n} 個回答"
 # Over a guest's answers to the open questions, on their page.
 answers_heading = "賓客的回答"
 
+responses = "回覆彙整"
+no_pick = "未選擇"
+no_questions = "此活動沒有向賓客提問。"
+
 # Table columns and facts, also the CSV's header
 col_name = "姓名"
 col_answer = "回覆"
+col_choice = "選項"
 col_people = "人數"
 col_max_people = "最多人數"
 col_source = "來源"

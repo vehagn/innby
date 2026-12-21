@@ -614,9 +614,14 @@ open_answers_other = "{n} svar"
 # Over a guest's answers to the open questions, on their page.
 answers_heading = "Svar med egne ord"
 
+responses = "Svar"
+no_pick = "Ikke valgt"
+no_questions = "Arrangementet stiller ingen spørsmål til gjestene."
+
 # Table columns and facts, also the CSV's header
 col_name = "Navn"
 col_answer = "Svar"
+col_choice = "Valg"
 col_people = "Personer"
 col_max_people = "Maks personer"
 col_source = "Kilde"

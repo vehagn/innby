@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ crate::admin::lang::text().responses }} · {{ event.details.title(crate::admin::lang::current()) }}{% endblock %}
+
+{% block tabs %}{% let current = crate::admin::Tab::Responses %}{% let tabs = crate::admin::tabs(Some(event.id), current) %}{% let trail = crate::admin::event_trail(event) %}{% include "admin/_event_nav.html" %}{% endblock %}
+
+{% block content %}
+{% let a = crate::admin::lang::text() %}
+{% let edit = crate::admin::role::Role::can_edit() %}
+<h1>{{ a.responses }}</h1>
+
+{#- Each figure leads to the guests it counts. #}
+<div class="tiles">
+  <a class="tile attending" href="{{ links.guests }}?show=attending">
+    <span>{{ crate::i18n::bold_count(headcount.attending_people, a.coming_one, a.coming_other)|safe }}</span>
+    <span class="hint">{{ crate::i18n::count(headcount.attending_parties, a.parties_one, a.parties_other) }}</span>
+  </a>
+  <a class="tile pending" href="{{ links.guests }}?show=pending">
+    <span>{{ crate::i18n::bold_count(headcount.pending, a.no_answer, a.no_answer)|safe }}</span>
+  </a>
+  <a class="tile declined" href="{{ links.guests }}?show=declined">
+    <span>{{ crate::i18n::bold_count(headcount.declined, a.not_coming, a.not_coming)|safe }}</span>
+  </a>
+</div>
+
+{% if let Some(picks) = picks %}
+<section class="card">
+  <h2>{{ picks.question }}</h2>
+  <p class="hint">{{ a.tally_hint }}</p>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>{{ a.col_choice }}</th><th>{{ a.guests }}</th><th>{{ a.col_people }}</th><th>{{ a.col_name }}</th></tr>
+    </thead>
+    <tbody>
+      {% for pick in picks.rows %}
+      <tr>
+        <td>{{ pick.choice }}</td>
+        <td>{{ pick.guests.len() }}</td>
+        <td>{{ pick.people }}</td>
+        <td>{% for guest in pick.guests %}{% if !loop.first %}, {% endif %}{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% endfor %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+{#- Most who write are coming, so only the others' answer is said: on a phone, what they
+    wrote needs the room. #}
+{% for question in written %}
+<section class="card">
+  <h2>{{ question.question }}</h2>
+  <p class="hint">{{ question.count }}</p>
+  {% if !question.answers.is_empty() %}
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>{{ a.col_name }}</th><th>{{ a.answers_heading }}</th></tr>
+    </thead>
+    <tbody>
+      {% for (guest, answer) in question.answers %}
+      <tr>
+        <td>{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% if guest.status != "attending" %} <span class="status {{ guest.status }}">{{ guest.answer }}</span>{% endif %}</td>
+        <td class="written">{{ answer }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% if picks.is_none() && written.is_empty() %}
+<p class="muted">{{ a.no_questions }}{% if edit %} <a href="{{ links.details }}">{{ a.details }}</a>{% endif %}</p>
+{% endif %}
+{% endblock %}
