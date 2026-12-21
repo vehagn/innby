@@ -141,8 +141,10 @@ agents, but it's the quickest tour for people too. In short:
   still serve, so a migration has to suit both: add a column with a default or as
   nullable, and drop or rename one only in a later release, once nothing reads it.
   Each migration runs in a transaction, and fails whole; one that can't, such as
-  `create index concurrently`, starts with the line `-- no-transaction`. New personal
-  data needs what the rules in AGENTS.md say, as ever.
+  `create index concurrently`, starts with the line `-- no-transaction`. A function a
+  check calls, if it calls another of the schema's, has its body as an expression
+  (`return …`) rather than a string, or a dump of the database won't restore. New
+  personal data needs what the rules in AGENTS.md say, as ever.
 - **Read or write a time:** times are jiff's, a `Timestamp` or, for an event's, a
   `ZonedDateTime` in its zone. The query macros read and write `timestamptz` as
   `jiff_sqlx::Timestamp` (`sqlx.toml` says so): a column that can't be null turns into a

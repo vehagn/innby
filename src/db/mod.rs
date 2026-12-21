@@ -100,6 +100,10 @@ mod tests {
             4,
             "885d4546ed25c8aa8c496dc74ff906c800c95efa4e0dae7cccb560fd401b5a023c6c0382953b8001e046f3b829e4d203",
         ),
+        (
+            5,
+            "9fc853eead8addeaf58e839c8a1b7528a7abffc6eed651a1f1017f8ede743f1f3fbd42c52f60cff3757d9041eb6e65a8",
+        ),
     ];
 
     #[test]
@@ -216,6 +220,28 @@ mod tests {
         ] {
             let event: uuid::Uuid = sqlx::query_scalar(score).fetch_one(&db).await.unwrap();
             assert_eq!(event.as_u128() & 0xff, 1, "{score}");
+        }
+
+        // A dump of it restores: pg_dump checks every row again with no search path, so
+        // a check has to find what it calls without one.
+        let mut restore = db.begin().await.unwrap();
+        sqlx::raw_sql("set local search_path = ''")
+            .execute(&mut *restore)
+            .await
+            .unwrap();
+        let checks: Vec<String> = sqlx::query_scalar(
+            "select format('alter table %s add %s', conrelid::regclass, pg_get_constraintdef(oid))
+             from pg_constraint where contype = 'c' and conrelid <> 0",
+        )
+        .fetch_all(&mut *restore)
+        .await
+        .unwrap();
+        assert!(checks.iter().any(|check| check.contains("texts_ok")));
+        for check in checks {
+            let checked = sqlx::raw_sql(sqlx::AssertSqlSafe(check.clone()))
+                .execute(&mut *restore)
+                .await;
+            assert!(checked.is_ok(), "{check}: {checked:?}");
         }
     }
 }
