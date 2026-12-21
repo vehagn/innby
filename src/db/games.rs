@@ -2,8 +2,8 @@
 //! games on per event, and a guest's or a host's game sends its scores through
 //! `web::games`. A guest plays by their RSVP; a host by a row of `game_host`, made when
 //! they choose to play (`join`), which their score tokens name. Only the best is kept,
-//! and it goes with the guest or the host's row, or when the event stops offering the
-//! game.
+//! and it goes with the guest or the host's row, when the event stops offering the game,
+//! or when an admin deletes it.
 
 use jiff::Timestamp;
 use serde::Serialize;
@@ -266,6 +266,41 @@ pub async fn best(
             .await
         }
     }
+}
+
+/// Deletes the player's score in one of the event's games. They still play, and their
+/// next score there is their best. Returns whether there was one to delete.
+pub async fn delete_score(
+    db: impl PgExecutor<'_>,
+    event_id: Uuid,
+    player: Player,
+    game: &str,
+) -> sqlx::Result<bool> {
+    let deleted = match player {
+        Player::Guest(id) => {
+            sqlx::query!(
+                "delete from game_score where rsvp_id = $1 and game = $2
+                 and rsvp_id in (select id from rsvp where event_id = $3)",
+                id,
+                game,
+                event_id,
+            )
+            .execute(db)
+            .await?
+        }
+        Player::Host(id) => {
+            sqlx::query!(
+                "delete from game_host_score where host_id = $1 and game = $2
+                 and host_id in (select id from game_host where event_id = $3)",
+                id,
+                game,
+                event_id,
+            )
+            .execute(db)
+            .await?
+        }
+    };
+    Ok(deleted.rows_affected() > 0)
 }
 
 /// Makes the host a player of the event's games, if they aren't already, and returns

@@ -261,9 +261,12 @@ in `games.internal.podLabels`.
 Only each guest's best score in each game is kept, in `game_score`, beside the games an
 event offers in `event_game` (`migrations/`). A score names its guest's event and the
 game together, so the database deletes it with its guest, when the event stops offering
-the game, and with the event, 30 days after it starts. A guest's export includes their scores, and the privacy notice says all this. The code is
-in `src/web/games.rs` (the guest's page and the API), `src/admin/games.rs` (the Games
-tab), `src/db/games.rs` and `src/config/games.rs`.
+the game, and with the event, 30 days after it starts. An admin can also delete any one
+score, a guest's or a host's, with *Delete* beside it on the event's Games tab: one that
+was made up, say. The player may still play, and their next score takes its place. A
+guest's export includes their scores, and the privacy notice says what's kept and for how
+long. The code is in `src/web/games.rs` (the guest's page and the API),
+`src/admin/games.rs` (the Games tab), `src/db/games.rs` and `src/config/games.rs`.
 
 ## Hosts playing
 

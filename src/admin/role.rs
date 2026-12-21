@@ -12,8 +12,8 @@
 //!   of its QR codes.
 //! - **creator** also makes new events, typed, copied from another, or read from a file,
 //!   and deletes the ones they made and gives roles for them.
-//! - **admin** also deletes any event and gives roles for any, makes password users, and
-//!   picks the languages the site offers.
+//! - **admin** also deletes any event and gives roles for any, deletes scores in the
+//!   minigames, makes password users, and picks the languages the site offers.
 //!
 //! A host's own role is for every event. An admin can give anyone a role for one event,
 //! viewer, organiser or editor, by who they are (`Host::user`, `db::access`): on that event's pages,
@@ -209,8 +209,8 @@ impl Role {
         host.role >= Some(Role::Admin) || (host.role >= Some(Role::Creator) && host.made_it)
     }
 
-    /// Whether the request may delete any event, give roles for any, make users and pick
-    /// the site's languages.
+    /// Whether the request may delete any event, give roles for any, delete scores, make
+    /// users and pick the site's languages.
     pub fn is_admin() -> bool {
         Role::current() >= Some(Role::Admin)
     }

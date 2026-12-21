@@ -7,6 +7,9 @@
 //! theirs, as a guest's page does with the guest's (`web::games`). Their scores are
 //! ranked with the guests', signed with their name and role, as "Hagen (Editor)", until
 //! they stop playing (`delete`), which deletes them.
+//!
+//! An admin may delete anyone's score in a game (`delete_score`), such as one that was
+//! made up.
 
 use askama::Template;
 use axum::{
@@ -16,6 +19,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use jiff::{SignedDuration, Timestamp};
+use serde::Deserialize;
 use uuid::Uuid;
 
 use super::{
@@ -27,7 +31,7 @@ use super::{
 use crate::{
     db::{
         event::Event,
-        games::{self, Name},
+        games::{self, Name, Player},
     },
     http::render,
     paths::{self, EventLinks},
@@ -42,8 +46,18 @@ struct Choice {
 
 /// A game the event offers, and its best scores.
 struct Scores {
+    id: String,
     name: String,
-    lines: Vec<(String, String)>,
+    lines: Vec<Line>,
+}
+
+/// One line of a table, and whose it is, for the form that deletes it: a `guest` or a
+/// `host` field with their id (`ScoreForm`).
+struct Line {
+    name: String,
+    score: String,
+    field: &'static str,
+    player: Uuid,
 }
 
 /// A game to play, and where: the games' origin, with the host's score token.
@@ -109,15 +123,24 @@ pub(super) async fn show(
         )
         .await?;
         tables.push(Scores {
+            id: game.id.clone(),
             name: game.name.clone(),
             lines: entries
                 .into_iter()
                 .map(|entry| {
-                    let name = match entry.name {
-                        Name::Guest { name, .. } => name,
-                        Name::Host { name, role } => Role::signature(t, &name, &role, true),
+                    let (field, player) = match entry.player {
+                        Player::Guest(id) => ("guest", id),
+                        Player::Host(id) => ("host", id),
                     };
-                    (name, game.kind.show(entry.score, t))
+                    Line {
+                        name: match entry.name {
+                            Name::Guest { name, .. } => name,
+                            Name::Host { name, role } => Role::signature(t, &name, &role, true),
+                        },
+                        score: game.kind.show(entry.score, t),
+                        field,
+                        player,
+                    }
                 })
                 .collect(),
         });
@@ -207,4 +230,31 @@ pub(super) async fn delete(
     games::leave(&state.db, event.id, &Host::current().user).await?;
     tracing::info!(event = %event.id, "a host stopped playing the games");
     Ok(redirect(&paths::path(paths::EVENT_GAMES, event.id)))
+}
+
+/// Whose score to delete, a guest's or a host's, and in which game.
+#[derive(Deserialize)]
+pub(super) struct ScoreForm {
+    game: String,
+    guest: Option<Uuid>,
+    host: Option<Uuid>,
+}
+
+/// Deletes a player's score in one game. One that's already gone, as when two admins
+/// delete it, is as they wanted.
+pub(super) async fn delete_score(
+    State(state): State<AdminState>,
+    Path(id): Path<Uuid>,
+    Form(form): Form<ScoreForm>,
+) -> Result<Response, PageError> {
+    let event = load_event(&state, id).await?;
+    let player = match (form.guest, form.host) {
+        (Some(guest), None) => Player::Guest(guest),
+        (None, Some(host)) => Player::Host(host),
+        _ => return Ok(StatusCode::BAD_REQUEST.into_response()),
+    };
+    if games::delete_score(&state.db, event.id, player, &form.game).await? {
+        tracing::info!(event = %event.id, "a high score deleted");
+    }
+    Ok(saved(paths::EVENT_GAMES, event.id))
 }

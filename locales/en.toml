@@ -478,6 +478,7 @@ guests see too, signed {name}."""
 games_join = "Play the games"
 games_leave = "Stop playing"
 games_leave_hint = "Takes you off the high score tables, and deletes your scores."
+games_delete_score = "Delete the score of {name}"
 
 # Message board
 board = "Board"

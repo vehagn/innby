@@ -459,6 +459,8 @@ pub struct AdminMessages {
     pub games_join: String,
     pub games_leave: String,
     pub games_leave_hint: String,
+    /// Deleting "{name}"'s score, for screen readers; it starts with `delete`.
+    pub games_delete_score: String,
 
     // Message board
     pub board: String,

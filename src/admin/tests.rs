@@ -95,6 +95,11 @@ async fn each_role_reaches_only_its_pages(db: PgPool) {
             Role::Viewer,
         ),
         (Method::POST, on(paths::EVENT_GAMES_LEAVE, e), Role::Viewer),
+        (
+            Method::POST,
+            on(paths::EVENT_GAMES_SCORE_DELETE, e),
+            Role::Admin,
+        ),
         (Method::GET, on(paths::EVENT_ACCESS, e), Role::Admin),
         (Method::POST, on(paths::EVENT_ACCESS, e), Role::Admin),
         (Method::POST, on(paths::EVENT_ACCESS_REMOVE, e), Role::Admin),
@@ -305,6 +310,82 @@ async fn every_host_of_an_event_plays_its_games(db: PgPool) {
             .unwrap()
             .is_empty()
     );
+}
+
+#[sqlx::test]
+async fn an_admin_deletes_any_players_score(db: PgPool) {
+    let mut admin = Admin::new(db.clone());
+    admin.config = crate::config::tests::parse(&[
+        ("INNBY_GAMES_URL", "https://games.example.com"),
+        ("INNBY_GAMES", "quiz:time:Quick quiz"),
+    ])
+    .unwrap();
+    let event = admin.event_id().await;
+    let games_tab = paths::path(paths::EVENT_GAMES, event);
+    let delete = paths::path(paths::EVENT_GAMES_SCORE_DELETE, event);
+    crate::db::games::offer(&db, event, &["quiz".into()])
+        .await
+        .unwrap();
+    let kari = admin.invite("Kari Nordmann", 1).await.id;
+    let hagen = crate::db::games::join(&db, event, "hagen", None)
+        .await
+        .unwrap();
+    crate::db::games::record(&db, kari, "quiz", 1, false)
+        .await
+        .unwrap();
+    crate::db::games::record_host(&db, hagen, "editor", "quiz", 5_000, false)
+        .await
+        .unwrap();
+
+    // Each line has a button that says whose score it deletes; only for admins.
+    let html = body(admin.get(&games_tab).await).await;
+    for (field, player, name) in [
+        ("guest", kari, "Kari Nordmann"),
+        ("host", hagen, "hagen (Editor)"),
+    ] {
+        assert!(
+            html.contains(&format!(r#"name="{field}" value="{player}""#)),
+            "{html}"
+        );
+        assert!(
+            html.contains(&format!(r#"aria-label="Delete the score of {name}""#)),
+            "{html}"
+        );
+    }
+    let mut creator = Admin::as_role(db.clone(), Role::Creator);
+    creator.config = admin.config.clone();
+    let html = body(creator.get(&games_tab).await).await;
+    assert!(
+        html.contains("Kari Nordmann") && !html.contains(&delete),
+        "{html}"
+    );
+
+    // A form that doesn't say whose, or says two, deletes nothing.
+    for form in [
+        "game=quiz".to_owned(),
+        format!("game=quiz&guest={kari}&host={hagen}"),
+    ] {
+        let response = admin.post(&delete, &form).await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{form}");
+    }
+    let left = async || {
+        let table = crate::db::games::table(&db, event, "quiz", false, 10).await;
+        table.unwrap().into_iter().map(|entry| entry.score)
+    };
+    assert_eq!(left().await.collect::<Vec<_>>(), [1, 5_000]);
+
+    // The same form twice is as good as once.
+    for _ in 0..2 {
+        let response = admin
+            .post(&delete, &format!("game=quiz&guest={kari}"))
+            .await;
+        assert_eq!(location(&response), format!("{games_tab}?saved"));
+        assert_eq!(left().await.collect::<Vec<_>>(), [5_000]);
+    }
+    admin
+        .post(&delete, &format!("game=quiz&host={hagen}"))
+        .await;
+    assert_eq!(left().await.count(), 0);
 }
 
 #[sqlx::test]

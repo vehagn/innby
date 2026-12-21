@@ -460,6 +460,7 @@ gjestene òg ser, signert {name}."""
 games_join = "Spel spela"
 games_leave = "Slutt å spele"
 games_leave_hint = "Tek deg av resultatlistene, og slettar resultata dine."
+games_delete_score = "Slett resultatet til {name}"
 
 board = "Tavle"
 board_hint = """

@@ -89,10 +89,11 @@ fits on a phone. The pages are:
   colour, and a heart, star or emoji in the middle. Each event has its own, so each
   party's printed invitations and posters look its own; a new event starts plain.
 - **Games**, when `INNBY_GAMES` lists any: which minigames the event offers, and each
-  one's high scores. Turning a game off deletes its scores. Every host of the event may
-  play them from here too: once they choose to, each game has a link with a score token
-  of theirs, and their scores are ranked with the guests', signed with their login name
-  and role, as "Hagen (Editor)", until they stop playing, which deletes them.
+  one's high scores. Turning a game off deletes its scores, and an admin may delete any
+  one of them, such as one that was made up. Every host of the event may play them from
+  here too: once they choose to, each game has a link with a score token of theirs, and
+  their scores are ranked with the guests', signed with their login name and role, as
+  "Hagen (Editor)", until they stop playing, which deletes them.
 - **Board:** what the event's message board is, and while there is one, its posts, with
   every guest's name in full, to post and reply as a host, vote, or delete any post. A
   host's post is signed with their login name and their role for the event when they
@@ -426,10 +427,9 @@ links and addresses, which would let them act as a guest. An *editor* also runs
 events: invitations, group links, guests, reminders, the guest export, the details, the
 QR codes' style and the event file. A *creator* also makes new events, by hand, by
 copying one or from a file, and deletes the events they made and gives roles for them.
-An *admin* does that for every event, makes password users and picks the site's
-languages. Each event keeps the name of the host who made it for this, which goes with
-the event. Pages check the role, and only show
-what it allows.
+An *admin* does that for every event, deletes scores in the minigames, makes password
+users and picks the site's languages. Each event keeps the name of the host who made it
+for this, which goes with the event. Pages check the role, and only show what it allows.
 
 A host's own role, from the config (`none` there for no role) or the provider, is for
 every event. On an event's Access tab, an admin can give anyone a role for that event

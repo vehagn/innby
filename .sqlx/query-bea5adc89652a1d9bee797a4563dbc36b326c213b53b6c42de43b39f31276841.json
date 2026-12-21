@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "delete from game_score where rsvp_id = $1 and game = $2\n                 and rsvp_id in (select id from rsvp where event_id = $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bea5adc89652a1d9bee797a4563dbc36b326c213b53b6c42de43b39f31276841"
+}

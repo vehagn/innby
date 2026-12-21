@@ -1,5 +1,6 @@
 //! Journeys through the minigames: a host offers them and plays them from the admin UI,
-//! beside the guests, who see the host's score on their own Games tab.
+//! beside the guests, who see the host's score on their own Games tab; and an admin
+//! deletes a score.
 
 use axum::http::StatusCode;
 use sqlx::PgPool;
@@ -63,4 +64,33 @@ async fn a_host_plays_the_games_beside_the_guests(db: PgPool) {
         world.play(&old_link, 1).await.unwrap_err(),
         StatusCode::UNAUTHORIZED
     );
+}
+
+#[sqlx::test]
+async fn an_admin_deletes_a_made_up_score(db: PgPool) {
+    let world = World::with_games(db);
+    let (t, a) = (en(), admin());
+    let kari_link = world.invite("Kari Nordmann", 1).await;
+    let mut host = world.host().await;
+    host.click(&a.games).await;
+    host.check("Quick quiz");
+    host.press(&a.save_games).await;
+
+    // Nobody answers a quiz in a millisecond.
+    let mut kari = world.browser();
+    kari.open(&kari_link).await;
+    kari.click(&t.games_heading).await;
+    let play = kari.link("Play Quick quiz");
+    world.play(&play, 1).await.unwrap();
+    host.click(&a.games).await.expect("Kari Nordmann 0.00 s");
+    host.press(&a.delete)
+        .await
+        .expect(&a.saved)
+        .expect_not("Kari Nordmann")
+        .expect(&t.no_scores);
+
+    // It's gone from Kari's page too, and she may play again for a score that counts.
+    kari.click(&t.games_heading).await.expect(&t.no_scores);
+    world.play(&play, 9_870).await.unwrap();
+    host.click(&a.games).await.expect("Kari Nordmann 9.87 s");
 }

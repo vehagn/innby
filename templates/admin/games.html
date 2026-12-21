@@ -54,10 +54,21 @@
   {% else %}
   <div class="table-wrap">
   <table>
-    <thead><tr><th>#</th><th>{{ t.col_player }}</th><th>{{ t.col_score }}</th></tr></thead>
+    <thead><tr><th>#</th><th>{{ t.col_player }}</th><th>{{ t.col_score }}</th>{% if crate::admin::role::Role::is_admin() %}<th></th>{% endif %}</tr></thead>
     <tbody>
-      {% for (name, score) in table.lines %}
-      <tr><td>{{ loop.index }}</td><td>{{ name }}</td><td>{{ score }}</td></tr>
+      {% for line in table.lines %}
+      <tr>
+        <td>{{ loop.index }}</td><td>{{ line.name }}</td><td>{{ line.score }}</td>
+        {% if crate::admin::role::Role::is_admin() %}
+        <td>
+          <form method="post" action="{{ links.games_score_delete }}">
+            <input type="hidden" name="game" value="{{ table.id }}">
+            <input type="hidden" name="{{ line.field }}" value="{{ line.player }}">
+            <button class="link" aria-label="{{ crate::i18n::filled(a.games_delete_score, "name", line.name) }}">{{ a.delete }}</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
       {% endfor %}
     </tbody>
   </table>

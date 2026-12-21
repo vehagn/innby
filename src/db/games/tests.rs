@@ -218,3 +218,43 @@ async fn a_single_sign_on_host_signs_their_scores_with_the_name_they_have_now(db
     assert_eq!(names(db.clone()).await, ["kari.n"]);
     assert_eq!(playing(&db, party.id, "kari.n").await.unwrap(), None);
 }
+
+#[sqlx::test]
+async fn deletes_one_players_score_in_one_game_of_the_event(db: PgPool) {
+    let party = event::tests::event(&db).await;
+    let other = event::create(&db, &event::tests::details()).await.unwrap();
+    let games = ["quiz".into(), "pinball".into()];
+    offer(&db, party.id, &games).await.unwrap();
+    let kari = rsvp::create_invite(&db, party.id, "Kari", 1).await.unwrap();
+    let hagen = join(&db, party.id, "hagen", None).await.unwrap();
+    let players = [Player::Guest(kari.id), Player::Host(hagen)];
+    for game in ["quiz", "pinball"] {
+        record(&db, kari.id, game, 10, false).await.unwrap();
+        record_host(&db, hagen, "editor", game, 20, false)
+            .await
+            .unwrap();
+    }
+
+    for player in players {
+        // Not from another event's page, nor in a game they haven't played.
+        assert!(!delete_score(&db, other.id, player, "quiz").await.unwrap());
+        assert!(!delete_score(&db, party.id, player, "chess").await.unwrap());
+        assert!(best(&db, player, "quiz").await.unwrap().is_some());
+
+        assert!(delete_score(&db, party.id, player, "quiz").await.unwrap());
+        assert!(!delete_score(&db, party.id, player, "quiz").await.unwrap());
+        assert_eq!(best(&db, player, "quiz").await.unwrap(), None);
+        // Their score in the other game stays.
+        assert!(best(&db, player, "pinball").await.unwrap().is_some());
+    }
+
+    // They still play, and a worse score than the deleted one is now their best.
+    assert!(record(&db, kari.id, "quiz", 900, false).await.unwrap());
+    assert!(
+        record_host(&db, hagen, "editor", "quiz", 800, false)
+            .await
+            .unwrap()
+    );
+    assert_eq!(best(&db, players[0], "quiz").await.unwrap(), Some(900));
+    assert_eq!(best(&db, players[1], "quiz").await.unwrap(), Some(800));
+}

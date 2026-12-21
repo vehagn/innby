@@ -148,6 +148,7 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
         .route(paths::USER, get(users::show).post(users::edit))
         .route(paths::USER_DELETE, post(users::delete))
         .route(paths::LANGUAGES, get(languages::show).post(languages::edit))
+        .route(paths::EVENT_GAMES_SCORE_DELETE, post(games::delete_score))
         .route_layer(middleware::from_fn(role::admin));
     let mut pages = anyone
         .merge(viewer)
