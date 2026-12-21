@@ -76,6 +76,8 @@ open_answers_hint = "Berre vertskapet ser desse svara, ikkje andre gjester. Ikkj
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = "Ei fil med tid og stad til kalenderen på telefonen eller datamaskina. Blir planane endra, legg du henne til på nytt."
 add_to_calendar = "Legg til i kalenderen"
+show_on_map = "Vis på kart"
+map_hint = "Søkjer etter adressa på OpenStreetMap, ein annan nettstad. Ikkje noko anna blir sendt med."
 saved = "Lagra!"
 your_answer = "Svaret ditt: {answer}"
 answer_pending = "Ikkje svart enno"

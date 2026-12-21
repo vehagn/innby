@@ -28,7 +28,14 @@
     {% if !event.location.is_empty() %}
     <div>
       <dt>{{ t.place }}</dt>
-      <dd>{{ event.location }}</dd>
+      {#- The map is another site, which the tooltip says before anyone goes there. #}
+      <dd class="with-action">
+        <span>{{ event.location }}</span>
+        <a class="icon-link" href="{{ event.map }}" rel="noreferrer nofollow" aria-label="{{ t.show_on_map }}" aria-describedby="map-hint">
+          {{ crate::icons::MAP_PIN|safe }}
+          <span class="tooltip" id="map-hint"><strong>{{ t.show_on_map }}</strong> {{ t.map_hint }}</span>
+        </a>
+      </dd>
     </div>
     {% endif %}
   </dl>

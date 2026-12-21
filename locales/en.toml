@@ -84,6 +84,9 @@ calendar_hint = """
 A file with the time and place, for the calendar on your phone or computer. If the plans \
 change, add it again."""
 add_to_calendar = "Add to calendar"
+# The link to a map beside where the event is, and its tooltip.
+show_on_map = "Show on a map"
+map_hint = "Searches for the address on OpenStreetMap, another website. Nothing else is passed on."
 saved = "Saved."
 your_answer = "Your answer: {answer}"
 answer_pending = "No answer yet"

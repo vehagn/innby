@@ -81,6 +81,9 @@ pub struct Messages {
     pub open_answers_hint: String,
     pub calendar_hint: String,
     pub add_to_calendar: String,
+    /// The link beside where the event is, and what it does, in a tooltip.
+    pub show_on_map: String,
+    pub map_hint: String,
     pub saved: String,
     pub your_answer: String,
     /// For one who hasn't answered; one who has is shown the button they pressed.

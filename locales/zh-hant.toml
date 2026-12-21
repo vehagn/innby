@@ -73,6 +73,8 @@ open_answers_hint = "只有主人能看到這些回答，其他賓客看不到�
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = "一個包含時間和地點的檔案，可加入手機或電腦的行事曆。如安排有變，請重新加入。"
 add_to_calendar = "加入我的行事曆"
+show_on_map = "在地圖上查看"
+map_hint = "在另一個網站 OpenStreetMap 上搜尋該地址，不會傳送其他資訊。"
 saved = "已儲存！"
 your_answer = "你的回覆：{answer}"
 answer_pending = "尚未回覆"

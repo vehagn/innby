@@ -69,6 +69,11 @@ pub const GAMEPAD: &str = svg!(
     r#"<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 11v3M6 12.5h3M15.5 12h.01M18 14h.01"/>"#
 );
 
+/// A pin on a map, for where an event is.
+pub const MAP_PIN: &str = svg!(
+    r#"<path d="M12 21c-4-4.5-6.5-7.8-6.5-11a6.5 6.5 0 0 1 13 0c0 3.2-2.5 6.5-6.5 11z"/><circle cx="12" cy="10" r="2.25"/>"#
+);
+
 /// A pencil.
 pub const PENCIL: &str = svg!(r#"<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>"#);
 
