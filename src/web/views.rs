@@ -365,7 +365,7 @@ pub fn guest_tabs(
             icons::GAMEPAD,
             games,
         ),
-        (GuestTab::You, &links.you, &t.tab_you, icons::PERSON, true),
+        (GuestTab::You, &links.you, &t.tab_you, icons::PENCIL, true),
     ]
     .into_iter()
     .filter(|(.., shown)| *shown)
