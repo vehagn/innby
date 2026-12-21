@@ -2064,41 +2064,41 @@ button.vote[aria-pressed="true"] {
   .lamp {
     display: none;
   }
+}
 
-  /* The cat is further down there than a guest sees at first, so it lies on the line
-     above when and where too. Its tail hangs over the edge, where no text comes: between
-     the label and the day. */
-  [data-look="housewarming"] .hero .facts {
-    position: relative;
-  }
+/* The cat lies on the line above when and where too: on a phone the other one is further
+   down than a guest sees at first. Its tail hangs over the edge, where no text comes:
+   between the label and the day. */
+[data-look="housewarming"] .hero .facts {
+  position: relative;
+}
 
-  [data-look="housewarming"] .hero .facts::before,
-  [data-look="housewarming"] .hero .facts::after,
-  [data-look="housewarming"] .hero .facts div:first-child::before {
-    content: "";
-    position: absolute;
-    bottom: 100%;
-    left: 2.5rem;
-    width: 6.25rem;
-    height: 1.875rem;
-    background: url("art/nap.svg") var(--light) 0 / 200% 200%;
-  }
+[data-look="housewarming"] .hero .facts::before,
+[data-look="housewarming"] .hero .facts::after,
+[data-look="housewarming"] .hero .facts div:first-child::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 2.5rem;
+  width: 6.25rem;
+  height: 1.875rem;
+  background: url("art/nap.svg") var(--light) 0 / 200% 200%;
+}
 
-  [data-look="housewarming"] .hero .facts div:first-child::before {
-    background-position-y: 100%;
-    opacity: 0;
-    animation: blink 7s steps(1) -3s infinite;
-  }
+[data-look="housewarming"] .hero .facts div:first-child::before {
+  background-position-y: 100%;
+  opacity: 0;
+  animation: blink 7s steps(1) -3s infinite;
+}
 
-  [data-look="housewarming"] .hero .facts::after {
-    top: 0;
-    left: 2.7rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    background: url("art/tail.svg") var(--light) 0 / 200% 100%;
-    transform-origin: 30% 0;
-    animation: flick 3s ease-in-out infinite alternate;
-  }
+[data-look="housewarming"] .hero .facts::after {
+  top: 0;
+  left: 2.7rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: url("art/tail.svg") var(--light) 0 / 200% 100%;
+  transform-origin: 30% 0;
+  animation: flick 3s ease-in-out infinite alternate;
 }
 
 @keyframes flick {

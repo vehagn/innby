@@ -58,10 +58,10 @@ right is a lamp over the moving boxes, one with a cat in it. In the dark it's th
 of the party, and in light the same place by day. The guests dance, the lift brings more
 of them up, the lamp swings a little and the cat blinks.
 
-A string of lights hangs over every page, and goes when the page scrolls. In a window too
-narrow to have room beside the page, as a phone's is, the flats and the boxes stand below
-it instead, just above the footer, and the cat lies on the line above when and where as
-well. Guests who've asked their device for less motion have it all at rest.
+A string of lights hangs over every page, and goes when the page scrolls. The cat lies on
+the line above when and where as well. In a window too narrow to have room beside the
+page, as a phone's is, the flats and the boxes stand below it instead, just above the
+footer. Guests who've asked their device for less motion have it all at rest.
 
 It's light or dark as the guest's device is, unless you say otherwise.
 
