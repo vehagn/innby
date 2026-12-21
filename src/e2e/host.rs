@@ -92,7 +92,7 @@ async fn the_host_styles_each_events_qr_codes(db: PgPool) {
 #[sqlx::test]
 async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
     let world = World::new(db);
-    let a = admin();
+    let (t, a) = (en(), admin());
     let kari_link = world.invite("Kari", 1).await;
     let mut host = world.host().await;
     host.click(&a.section_settings).await;
@@ -110,7 +110,9 @@ async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
     assert!(page.contains(r#"data-look="innby""#), "{page}");
 
     let css = ".hero {\n  background: linear-gradient(#b71c1c, transparent);\n}";
-    host.fill(&a.style_css, css).check(&a.style_ascii_title);
+    host.fill(&a.style_css, css)
+        .check(&a.style_ascii_title)
+        .select(&a.style_scheme, &t.theme_dark);
     host.press(&a.style_save).await.expect(&a.style_saved);
     host.click(&a.style_preview)
         .await
@@ -129,6 +131,16 @@ async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
     let (_, link) = page.split_once("/styles/").expect("the event's own CSS");
     let link = format!("/styles/{}", link.split('"').next().unwrap());
     assert_eq!(kari.open(&world.site(&link)).await.body, css);
+
+    // It's dark until she picks light, and then stays light as she answers.
+    let dark = r#"data-theme="dark""#;
+    assert!(page.contains(dark), "{page}");
+    kari.open(&kari_link).await;
+    let page = &kari.click(&t.theme_light).await.body;
+    assert!(page.contains(r#"data-theme="light""#), "{page}");
+    let page = &kari.press(&t.attend).await.body;
+    assert!(page.contains(r#"data-theme="light""#), "{page}");
+    assert!(kari.open(&kari_link).await.body.contains(dark));
 
     // The summer party's guests see none of it.
     let summer = world.summer_party().await;

@@ -1,11 +1,15 @@
-//! The colour scheme: the device's own, unless the guest picks one with `?theme=`. Like
-//! the language, links carry the choice, since the site sets no cookies.
+//! The colour scheme: the one a guest picks with `?theme=`, or else the one their event's
+//! pages start in (`style::Style::theme`), or else the device's own. Links carry a pick,
+//! as they do the language, since the site sets no cookies.
 
 use axum::{extract::Request, middleware::Next, response::Response};
+use serde::{Deserialize, Serialize};
 
-use crate::i18n::Messages;
+use crate::{i18n::Messages, style::PageStyle};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[serde(rename_all = "lowercase")]
+#[sqlx(type_name = "color_scheme", rename_all = "lowercase")]
 pub enum Theme {
     /// Follows the device's light or dark setting.
     Auto,
@@ -14,13 +18,14 @@ pub enum Theme {
 }
 
 tokio::task_local! {
-    static THEME: Theme;
+    /// What the request being handled asks for.
+    static PICKED: Option<Theme>;
 }
 
 impl Theme {
     pub const ALL: [Theme; 3] = [Theme::Auto, Theme::Light, Theme::Dark];
 
-    /// The `?theme=` value, and `<html data-theme>`.
+    /// The `?theme=` value, `<html data-theme>`, and what the database keeps.
     pub fn code(self) -> &'static str {
         match self {
             Theme::Auto => "auto",
@@ -29,26 +34,32 @@ impl Theme {
         }
     }
 
-    fn from_query(query: &str) -> Self {
+    /// The one with this code.
+    pub fn from_code(code: &str) -> Option<Self> {
+        Theme::ALL.into_iter().find(|theme| theme.code() == code)
+    }
+
+    fn from_query(query: &str) -> Option<Self> {
         query
             .split('&')
             .find_map(|pair| pair.strip_prefix("theme="))
-            .and_then(|code| Theme::ALL.into_iter().find(|theme| theme.code() == code))
-            .unwrap_or(Theme::Auto)
+            .and_then(Theme::from_code)
     }
 
-    /// The theme of the request being handled. Outside one, such as in mails, links
-    /// carry none and the device decides.
+    /// The theme picked with the switch, for links to carry: `Auto` too, as the device's
+    /// own is a pick where an event has another. Outside a request, such as in mails,
+    /// there is none.
+    pub fn picked() -> Option<Self> {
+        PICKED.try_with(|theme| *theme).ok().flatten()
+    }
+
+    /// The theme of the page being made: the one picked, or else its event's.
     pub fn current() -> Self {
-        THEME.try_with(|theme| *theme).unwrap_or(Theme::Auto)
-    }
-
-    /// What to add to a localized link's query: nothing for the device's own.
-    pub fn param(self) -> &'static str {
-        match self {
-            Theme::Auto => "",
-            Theme::Light => "&theme=light",
-            Theme::Dark => "&theme=dark",
+        let page = PageStyle::current();
+        match Theme::picked() {
+            // Where a host looks at a guest's page, it's the admin UI they picked it for.
+            Some(picked) if page.preview.is_none() => picked,
+            _ => page.theme,
         }
     }
 
@@ -100,8 +111,8 @@ impl Theme {
 
 /// Middleware: handles the request with the theme its `?theme=` asks for.
 pub async fn scope(request: Request, next: Next) -> Response {
-    let theme = request.uri().query().map_or(Theme::Auto, Theme::from_query);
-    THEME.scope(theme, next.run(request)).await
+    let picked = request.uri().query().and_then(Theme::from_query);
+    PICKED.scope(picked, next.run(request)).await
 }
 
 #[cfg(test)]
@@ -110,10 +121,33 @@ mod tests {
 
     #[test]
     fn reads_the_query() {
-        assert_eq!(Theme::from_query("lang=nb&theme=dark"), Theme::Dark);
-        assert_eq!(Theme::from_query("theme=light"), Theme::Light);
-        assert_eq!(Theme::from_query("theme=purple"), Theme::Auto);
-        assert_eq!(Theme::from_query("lang=nb"), Theme::Auto);
+        assert_eq!(Theme::from_query("lang=nb&theme=dark"), Some(Theme::Dark));
+        assert_eq!(Theme::from_query("theme=light"), Some(Theme::Light));
+        assert_eq!(Theme::from_query("theme=auto"), Some(Theme::Auto));
+        assert_eq!(Theme::from_query("theme=purple"), None);
+        assert_eq!(Theme::from_query("lang=nb"), None);
+    }
+
+    #[test]
+    fn the_page_has_the_one_picked_or_its_events() {
+        assert_eq!(Theme::picked(), None);
         assert_eq!(Theme::current(), Theme::Auto);
+        let dark = PageStyle {
+            theme: Theme::Dark,
+            ..PageStyle::default()
+        };
+        let current = |picked, page: &PageStyle| {
+            PICKED.sync_scope(picked, || page.clone().within(Theme::current))
+        };
+        assert_eq!(current(None, &dark), Theme::Dark);
+        assert_eq!(current(Some(Theme::Light), &dark), Theme::Light);
+        assert_eq!(current(Some(Theme::Auto), &dark), Theme::Auto);
+
+        // A host's pick is for the admin UI, not for the guest they look at the page as.
+        let preview = PageStyle {
+            preview: Some("/events".into()),
+            ..dark
+        };
+        assert_eq!(current(Some(Theme::Light), &preview), Theme::Dark);
     }
 }

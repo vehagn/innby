@@ -34,12 +34,14 @@
 /* Dark or light: --light is 100% in the light theme and 0% in the dark, so that
    color-mix() picks a colour's light value or its dark one. It does what light-dark()
    does, which older iPhones lack. */
-:root {
+:root,
+[data-theme="dark"] {
   --light: 0%;
   color-scheme: dark;
 }
 
-/* Light: the device's choice, unless the switch says dark; or the switch says light. */
+/* Light: the device's choice, unless the page says dark; or the page says light. It says
+   what the guest picked with the switch, or else what its event's pages start in. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --light: 100%;
@@ -47,7 +49,7 @@
   }
 }
 
-:root[data-theme="light"] {
+[data-theme="light"] {
   --light: 100%;
   color-scheme: light;
 }
@@ -157,13 +159,6 @@
   );
   --glow: 0 0 1.75rem color-mix(in srgb, transparent var(--light), #7a5cff);
   --weight-display: 700;
-}
-
-/* It's dark on a light device too, unless the switch on the page says light. */
-:root:not([data-theme="light"])[data-look="party"],
-:root:not([data-theme="light"]) [data-look="party"] {
-  --light: 0%;
-  color-scheme: dark;
 }
 
 /* A printed card: ivory, a serif, thin gold, square corners. */
@@ -1696,6 +1691,12 @@ button.vote[aria-pressed="true"] {
 }
 
 /* Their colours are for the dark. In light they're turned about, each keeping its hue. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) :is(.jellyfish, .galaxy, .balloons) {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
 :root[data-theme="light"] :is(.jellyfish, .galaxy, .balloons) {
   filter: invert(1) hue-rotate(180deg);
 }

@@ -46,6 +46,7 @@
     {% endif %}
     {% if let Some(style) = draft.looks.pages %}
     <input type="hidden" name="look" value="{{ style.look.code() }}">
+    {% if let Some(theme) = style.color_scheme %}<input type="hidden" name="color_scheme" value="{{ theme.code() }}">{% endif %}
     {% if style.title_emoji %}<input type="hidden" name="title_emoji" value="yes">{% endif %}
     {% if style.ascii_title %}<input type="hidden" name="ascii_title" value="yes">{% endif %}
     <input type="hidden" name="css" value="{{ style.css }}">

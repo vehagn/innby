@@ -6,6 +6,7 @@
 
 {% block content %}
 {% let a = crate::admin::lang::text() %}
+{% let t = crate::admin::lang::current().messages() %}
 {% if saved %}<p class="notice success" role="status">{{ a.style_saved }}</p>{% endif %}
 <h1>{{ event.details.title(crate::admin::lang::current()) }}</h1>
 <p class="hint">{{ a.style_hint }}</p>
@@ -17,7 +18,7 @@
       {#- Each choice is drawn in its own look, so it shows what it is. #}
       <div class="looks">
         {% for look in crate::style::Look::ALL %}
-        <label class="look" data-look="{{ look.code() }}">
+        <label class="look" data-look="{{ look.code() }}"{% if look.theme() != crate::theme::Theme::Auto %} data-theme="{{ look.theme().code() }}"{% endif %}>
           <input type="radio" name="look" value="{{ look.code() }}"{% if look == style.look %} checked{% endif %}>
           <span class="look-name">{{ a.look_name(look) }}</span>
           <span class="look-sample" aria-hidden="true">{{ look.emoji().0 }}</span>
@@ -25,6 +26,14 @@
         {% endfor %}
       </div>
     </fieldset>
+    <label for="color_scheme">{{ a.style_scheme }}</label>
+    <select id="color_scheme" name="color_scheme" aria-describedby="scheme-hint">
+      <option value="">{{ a.style_scheme_look }}</option>
+      {% for theme in crate::theme::Theme::ALL %}
+      <option value="{{ theme.code() }}"{% if style.color_scheme == Some(*theme) %} selected{% endif %}>{{ a.scheme_name(theme, t) }}</option>
+      {% endfor %}
+    </select>
+    <p class="hint" id="scheme-hint">{{ a.style_scheme_hint }}</p>
     <label class="checkbox"><input type="checkbox" name="title_emoji" value="yes"{% if style.title_emoji %} checked{% endif %}> {{ a.style_title_emoji }}</label>
     <label class="checkbox"><input type="checkbox" name="ascii_title" value="yes" aria-describedby="ascii-hint"{% if style.ascii_title %} checked{% endif %}> {{ a.style_ascii_title }}</label>
     <p class="hint" id="ascii-hint">{{ a.style_ascii_hint }}</p>

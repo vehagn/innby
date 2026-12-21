@@ -9,6 +9,7 @@ use crate::{
     link::Purpose,
     paths,
     style::{Look, Style, ascii},
+    theme::Theme,
     web::testing::{Site, body},
 };
 
@@ -73,6 +74,65 @@ async fn every_page_of_the_event_has_its_style(db: PgPool) {
         let html = body(site.get(page).await).await;
         assert!(html.contains(r#"data-look="innby""#), "{page}: {html}");
         assert_eq!(linked(&html), None, "{page}");
+    }
+}
+
+/// Whether a page is light, dark or as the device is, which its switch has to agree with.
+fn theme(html: &str) -> &str {
+    let (_, theme) = html.split_once(r#" data-theme=""#).unwrap();
+    let (theme, _) = theme.split_once('"').unwrap();
+    let (_, switch) = html.split_once(r#"<nav class="theme-switch""#).unwrap();
+    let (switch, _) = switch.split_once("</nav>").unwrap();
+    let marked: Vec<&str> = switch
+        .split("<a ")
+        .filter(|link| link.contains("aria-current"))
+        .collect();
+    assert_eq!(marked.len(), 1, "{switch}");
+    assert!(marked[0].contains(&format!("theme={theme}\"")), "{switch}");
+    theme
+}
+
+#[sqlx::test]
+async fn an_events_pages_start_light_or_dark_until_the_guest_picks(db: PgPool) {
+    let site = Site::new(db);
+    let (_, link) = site.invite("Kari", 2).await;
+    let event = site.event().await.id;
+    let group = group::create(&site.db, event, "Klatreklubben", 2)
+        .await
+        .unwrap();
+    let join = site
+        .config
+        .link_key
+        .link(Purpose::Group, group.id, group.link_nonce);
+    for (look, color_scheme, starts) in [
+        (Look::Innby, None, "auto"),
+        (Look::Garden, Some(Theme::Dark), "dark"),
+        (Look::Party, None, "dark"),
+        (Look::Party, Some(Theme::Light), "light"),
+        (Look::Party, Some(Theme::Auto), "auto"),
+    ] {
+        let style = Style {
+            look,
+            color_scheme,
+            ..Style::default()
+        };
+        db::style::save(&site.db, event, &style).await.unwrap();
+        for page in [format!("/r/{link}"), format!("/join/{join}")] {
+            let html = body(site.get(&page).await).await;
+            assert_eq!(theme(&html), starts, "{look:?} {color_scheme:?}: {page}");
+            // Links leave out what nobody picked, so the event's can still change.
+            let privacy = html.split_once(r#"href="/privacy?"#).unwrap().1;
+            assert!(!privacy.split('"').next().unwrap().contains("theme"));
+
+            for picked in Theme::ALL {
+                let picked = picked.code();
+                let html = body(site.get(&format!("{page}?theme={picked}")).await).await;
+                assert_eq!(theme(&html), picked, "{look:?} {color_scheme:?}: {page}");
+                let privacy = html.split_once(r#"href="/privacy?"#).unwrap().1;
+                let query = privacy.split('"').next().unwrap();
+                assert!(query.ends_with(&format!(";theme={picked}")), "{query}");
+            }
+        }
     }
 }
 

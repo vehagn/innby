@@ -81,8 +81,8 @@ src/
     games.rs         an event's Games tab: the minigames it offers, their scores (which
                      admins may delete), and hosts playing them
     board.rs         an event's Board tab: what its board is, and hosts' posts and deletions
-    style.rs         an event's Style tab: its look, its title as ASCII art, the host's
-                     own CSS, and a page to see them on
+    style.rs         an event's Style tab: its look, light or dark, its title as ASCII
+                     art, the host's own CSS, and a page to see them on
     access.rs        an event's Access tab: roles for that event alone, by login name
     users.rs         the Users tab, for admins: password users kept in the database
     languages.rs     the Languages tab, for admins: which languages the site offers
@@ -116,7 +116,7 @@ src/
   markdown.rs        the little Markdown posts are written in, everything else escaped
   link.rs            HMAC-signed links: possession is the authorisation
   paths.rs           every route pattern, and links built from them
-  theme.rs           the colour scheme from ?theme=
+  theme.rs           the colour scheme: the one from ?theme=, or else the event's
   style/             how an event's pages look: the looks, and the style of the page being
                      made (mod.rs); ascii.rs draws a title as ASCII art; css.rs checks a
                      host's own CSS

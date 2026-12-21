@@ -135,6 +135,7 @@ mod tests {
         db::event::tests::{details, event as test_event},
         link::{IdLink, Purpose},
         style::{Look, Style},
+        theme::Theme,
     };
 
     #[sqlx::test]
@@ -183,6 +184,7 @@ mod tests {
         qr::save(&db, event.id, &qr_style).await.unwrap();
         let pages = Style {
             look: Look::Garden,
+            color_scheme: Some(Theme::Auto),
             title_emoji: false,
             ascii_title: true,
             css: ".title {\n  color: green;\n}".into(),

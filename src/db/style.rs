@@ -1,21 +1,27 @@
 //! How each event's pages look to its guests, which the host sets on the event's Style
-//! tab: the look, how the title is shown, and their own CSS. It holds no guest data.
+//! tab: the look, whether it starts light or dark, how the title is shown, and their own
+//! CSS. It holds no guest data.
 
 use sqlx::PgExecutor;
 use uuid::Uuid;
 
-use crate::style::{Look, PageStyle, Style};
+use crate::{
+    style::{Look, PageStyle, Style},
+    theme::Theme,
+};
 
 /// The event's style, to change or to copy.
 pub async fn find(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Style> {
     let row = sqlx::query!(
-        "select look, title_emoji, ascii_title, css from event where id = $1",
+        r#"select look, color_scheme as "color_scheme: Theme", title_emoji, ascii_title, css
+           from event where id = $1"#,
         event_id
     )
     .fetch_one(db)
     .await?;
     Ok(Style {
         look: Look::stored(&row.look),
+        color_scheme: row.color_scheme,
         title_emoji: row.title_emoji,
         ascii_title: row.ascii_title,
         css: row.css,
@@ -26,13 +32,16 @@ pub async fn find(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Style
 /// (`rsvp::find_with_events`), a group's with this.
 pub async fn page(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<PageStyle> {
     let row = sqlx::query!(
-        "select look, title_emoji, ascii_title, css_version from event where id = $1",
+        r#"select look, color_scheme as "color_scheme: Theme", title_emoji, ascii_title,
+               css_version
+           from event where id = $1"#,
         event_id
     )
     .fetch_one(db)
     .await?;
     let style = Style {
         look: Look::stored(&row.look),
+        color_scheme: row.color_scheme,
         title_emoji: row.title_emoji,
         ascii_title: row.ascii_title,
         css: String::new(),
@@ -59,10 +68,12 @@ pub async fn css(
 /// Gives the event this style; false if there's no such event.
 pub async fn save(db: impl PgExecutor<'_>, event_id: Uuid, style: &Style) -> sqlx::Result<bool> {
     let result = sqlx::query!(
-        "update event set look = $2, title_emoji = $3, ascii_title = $4, css = $5
+        "update event set look = $2, color_scheme = $3, title_emoji = $4, ascii_title = $5,
+             css = $6
          where id = $1",
         event_id,
         style.look.code(),
+        style.color_scheme as Option<Theme>,
         style.title_emoji,
         style.ascii_title,
         style.css,
@@ -88,6 +99,7 @@ mod tests {
 
         let mut style = Style {
             look: Look::Garden,
+            color_scheme: Some(Theme::Light),
             title_emoji: false,
             ascii_title: true,
             css: "a { color: red }".into(),
@@ -97,7 +109,7 @@ mod tests {
         let (kept, first) = css(&db, event).await.unwrap().unwrap();
         assert_eq!(kept, style.css);
         let shown = page(&db, event).await.unwrap();
-        assert_eq!(shown.look, Look::Garden);
+        assert_eq!((shown.look, shown.theme), (Look::Garden, Theme::Light));
         assert!(shown.ascii_title && !shown.title_emoji);
         assert_eq!(shown.css, Some(format!("/styles/{event}?v={first}")));
 

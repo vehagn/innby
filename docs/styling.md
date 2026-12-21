@@ -2,30 +2,38 @@
 
 Each event can look its own to its guests: on their personal pages, and on the pages
 where a group signs up. A host sets it on the event's **Style** tab, under *Settings*,
-in four parts:
+in five parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
    another), *Party*, *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and
    *Neon*. Each has colours for light and dark, letters, corners, confetti and the emoji
    beside the title. *Party* has [more](#the-party-look).
-2. **The emoji beside the title**, unless you untick the box.
-3. **The title as ASCII art**, if you tick the box: heavy, jagged
+2. **Light or dark**, which the pages start in. Unless you say, it's what suits the look:
+   dark for *Party*, and for the others whichever the guest's device prefers. A guest can
+   always switch, at the top of the page.
+3. **The emoji beside the title**, unless you untick the box.
+4. **The title as ASCII art**, if you tick the box: heavy, jagged
    [letters](#a-title-as-ascii-art) with spikes that drip and fade out, as on the bulletin
    boards of the 1990s.
-4. **Your own CSS**, if you want more. It goes on top of the look.
+5. **Your own CSS**, if you want more. It goes on top of the look.
 
-*See the saved style* shows the event's page as a guest who hasn't answered yet sees it.
-A style goes along when an event is copied, and into its file:
+*See the saved style* shows the event's page as a guest who hasn't answered yet sees it,
+light or dark as they'd first get it. A style goes along when an event is copied, and into
+its file:
 
 ```toml
 [style]
 look = "christmas"
+color_scheme = "dark"
 title_emoji = true
 ascii_title = true
 css = '''
 .title { letter-spacing: 0.05em; }
 '''
 ```
+
+`color_scheme` is `light`, `dark`, or `auto` for whichever the guest's device prefers;
+leave it out for what suits the look.
 
 The front page, the privacy notice and the admin UI always look like Innby.
 
@@ -37,8 +45,8 @@ stay where they are while the page scrolls. A window too narrow to have room for
 pictures beside the page, as a phone's is, has the stars alone. Guests who've asked their
 device for less motion have it all at rest.
 
-It's dark on every device, unless a guest picks light with the switch at the top of the
-page.
+It's dark on every device, unless you say otherwise or a guest picks light with the
+switch at the top of the page.
 
 ## A title as ASCII art
 
@@ -87,8 +95,8 @@ it follows:
 | `--weight-display`, `--glow` | how heavy the title is, and its shadow |
 | `--radius-s`, `--radius-m`, `--radius-l` | the corners of fields, buttons and cards |
 
-**Think of light and dark.** Guests see the one their device prefers, or the one they
-pick, so give a colour both: `light-dark(#7b1fa2, #ce93d8)` is the first in light and the
+**Think of light and dark.** Whichever your event starts in, a guest can pick the other,
+so give a colour both: `light-dark(#7b1fa2, #ce93d8)` is the first in light and the
 second in dark. The ready-made looks are tested to have enough contrast to read, in both;
 yours aren't, so look at the page in each, with the switch at its top.
 
@@ -124,7 +132,8 @@ reach another.
 
 ## Adding a look to Innby
 
-1. Add it to `Look` in `src/style/mod.rs`: its code, and the emoji beside the title.
+1. Add it to `Look` in `src/style/mod.rs`: its code, the emoji beside the title, and if
+   it's made for the dark, that it starts in it.
 2. Give it a block in section 2 of `static/style.css`, `[data-look="its-code"]`, that sets
    tokens. The tests say if a colour has too little contrast in light or dark. Something
    behind the page, as *Party* has, is in `templates/_scenery.html` and section 6.

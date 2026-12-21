@@ -1,6 +1,7 @@
-//! An event's Style tab (`admin/style.html`): the look its pages have for guests, whether
-//! its title is ASCII art, its host's own CSS on top, and one of those pages with a
-//! made-up guest to see it on. The CSS reaches that page alone, never the admin UI's own.
+//! An event's Style tab (`admin/style.html`): the look its pages have for guests, light
+//! or dark to start with, whether its title is ASCII art, its host's own CSS on top, and
+//! one of those pages with a made-up guest to see it on. The CSS reaches that page alone,
+//! never the admin UI's own.
 
 use askama::Template;
 use axum::{
@@ -26,6 +27,7 @@ use crate::{
         Look, PageStyle, Style,
         css::{self, AT_RULES, MAX_CHARS, Problem},
     },
+    theme::Theme,
 };
 
 #[derive(Template)]
@@ -71,6 +73,9 @@ pub(super) async fn show(
 #[derive(Deserialize)]
 pub(super) struct StyleForm {
     look: Look,
+    /// Empty for what suits the look.
+    #[serde(default)]
+    color_scheme: String,
     /// Ticked boxes.
     title_emoji: Option<String>,
     ascii_title: Option<String>,
@@ -87,6 +92,7 @@ pub(super) async fn edit(
     let event = load_event(&state, id).await?;
     let sent = Style {
         look: form.look,
+        color_scheme: Theme::from_code(&form.color_scheme),
         title_emoji: form.title_emoji.is_some(),
         ascii_title: form.ascii_title.is_some(),
         // As `css::check` counts its lines, so the one it names is the one shown.
@@ -105,21 +111,36 @@ pub(super) async fn edit(
     if !db::style::save(&state.db, id, &style).await? {
         return Err(PageError::Missing);
     }
-    let (look, own_css) = (style.look.code(), !style.css.is_empty());
+    let (look, theme, own_css) = (
+        style.look.code(),
+        style.theme().code(),
+        !style.css.is_empty(),
+    );
     let (title_emoji, ascii_title) = (style.title_emoji, style.ascii_title);
-    tracing::info!(event = %id, look, title_emoji, ascii_title, own_css, "event style saved");
+    tracing::info!(
+        event = %id, look, theme, title_emoji, ascii_title, own_css, "event style saved"
+    );
     Ok(saved(paths::EVENT_STYLE, id))
+}
+
+#[derive(Deserialize)]
+pub(super) struct PreviewQuery {
+    /// The colour scheme picked on the page itself; `theme` is the admin UI's.
+    guest_theme: Option<String>,
 }
 
 /// The event's page in its saved style, as a guest who hasn't answered would see it.
 pub(super) async fn preview(
     State(state): State<AdminState>,
     Path(id): Path<Uuid>,
+    Query(query): Query<PreviewQuery>,
 ) -> Result<Response, PageError> {
     let event = load_event(&state, id).await?;
     let style = db::style::find(&state.db, id).await?;
     let own_css = || paths::admin(&paths::path(paths::EVENT_STYLE_CSS, id));
+    let picked = query.guest_theme.as_deref().and_then(Theme::from_code);
     let style = PageStyle {
+        theme: picked.unwrap_or_else(|| style.theme()),
         css: (!style.css.is_empty()).then(own_css),
         preview: Some(EventLinks::new(id).style),
         ..style.into()

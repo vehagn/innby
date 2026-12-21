@@ -137,14 +137,16 @@ async fn links_carry_the_colour_scheme() {
     let html = body(get("/", Some("nb")).await).await;
     assert!(html.contains(r#"data-theme="auto""#));
     assert!(html.contains(r#"href="/privacy?lang=nb""#));
-    assert!(html.contains(r#"href="?lang=nb" title="Som enheten" aria-current="true""#));
+    let device = r#"href="?lang=nb&#38;theme=auto" title="Som enheten" aria-current="true""#;
+    assert!(html.contains(device));
     assert!(html.contains(r#"href="?lang=nb&#38;theme=dark" title="Mørkt""#));
 
     let html = body(get("/?lang=en-gb&theme=dark", None).await).await;
     assert!(html.contains(r#"data-theme="dark""#));
     assert!(html.contains(r#"href="/privacy?lang=en-gb&#38;theme=dark""#));
     assert!(html.contains(r#"href="?lang=nb&#38;theme=dark" hreflang="nb""#));
-    assert!(html.contains(r#"href="?lang=en-gb" title="As one&#39;s device prefers">"#));
+    let device = r#"href="?lang=en-gb&#38;theme=auto" title="As one&#39;s device prefers">"#;
+    assert!(html.contains(device));
 
     let html = body(get("/?theme=purple", None).await).await;
     assert!(html.contains(r#"data-theme="auto""#));

@@ -36,6 +36,7 @@ use crate::{
     i18n::{LangSet, filled},
     paths,
     style::{Look, Style},
+    theme::Theme,
 };
 
 #[derive(Template)]
@@ -188,6 +189,7 @@ fn carried_looks(fields: &HashMap<String, String>) -> Looks {
     let pages = || {
         Some(Style {
             look: Look::from_code(get("look")?)?,
+            color_scheme: get("color_scheme").and_then(Theme::from_code),
             title_emoji: get("title_emoji").is_some(),
             ascii_title: get("ascii_title").is_some(),
             css: get("css").unwrap_or_default().to_owned(),

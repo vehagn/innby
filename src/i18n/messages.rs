@@ -14,6 +14,7 @@ use crate::{
         rsvp::{NameDisplay, Response},
     },
     style::Look,
+    theme::Theme,
 };
 
 /// Every user-facing string. A language's file may leave any of them out, for its
@@ -465,6 +466,12 @@ pub struct AdminMessages {
     pub look_christmas: String,
     pub look_halloween: String,
     pub look_neon: String,
+    /// Which of the two a guest's page starts in: what suits the look, what the guest's
+    /// device prefers, or `theme_light` or `theme_dark`.
+    pub style_scheme: String,
+    pub style_scheme_look: String,
+    pub style_scheme_device: String,
+    pub style_scheme_hint: String,
     pub style_title_emoji: String,
     pub style_ascii_title: String,
     pub style_ascii_hint: String,
@@ -730,6 +737,15 @@ impl AdminMessages {
 
     pub fn event_role_name(&self, role: impl Borrow<EventRole>) -> &str {
         self.role_name(Role::from(*role.borrow()))
+    }
+
+    /// A colour scheme for an event's pages to start in, light and dark by the names they
+    /// have on the switch (`t`).
+    pub fn scheme_name<'t>(&'t self, theme: impl Borrow<Theme>, t: &'t Messages) -> &'t str {
+        match theme.borrow() {
+            Theme::Auto => &self.style_scheme_device,
+            theme => theme.label(t),
+        }
     }
 
     pub fn look_name(&self, look: impl Borrow<Look>) -> &str {

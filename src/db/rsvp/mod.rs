@@ -28,6 +28,7 @@ use crate::{
     i18n::{Lang, Texts},
     link::{LinkKey, Purpose},
     style::{Look, PageStyle, Style},
+    theme::Theme,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, sqlx::Type)]
@@ -320,7 +321,8 @@ pub async fn find_with_events(
             array(select g.game from event_game g where g.event_id = e.id order by g.game)
                 as "games!",
             e.board as "board: BoardState",
-            e.look, e.title_emoji, e.ascii_title, e.css_version
+            e.look, e.color_scheme as "color_scheme: Theme", e.title_emoji, e.ascii_title,
+            e.css_version
         from rsvp r join event e on e.id = r.event_id
         where r.id = any($1)
         "#,
@@ -333,6 +335,7 @@ pub async fn find_with_events(
         .map(|row| {
             let style = Style {
                 look: Look::stored(&row.look),
+                color_scheme: row.color_scheme,
                 title_emoji: row.title_emoji,
                 ascii_title: row.ascii_title,
                 css: String::new(),

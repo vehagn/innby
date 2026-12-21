@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select look, title_emoji, ascii_title, css from event where id = $1",
+  "query": "select look, color_scheme as \"color_scheme: Theme\", title_emoji, ascii_title,\n               css_version\n           from event where id = $1",
   "describe": {
     "columns": [
       {
@@ -16,6 +16,28 @@
       },
       {
         "ordinal": 1,
+        "name": "color_scheme: Theme",
+        "type_info": {
+          "Custom": {
+            "name": "color_scheme",
+            "kind": {
+              "Enum": [
+                "auto",
+                "light",
+                "dark"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "color_scheme"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
         "name": "title_emoji",
         "type_info": "Bool",
         "origin": {
@@ -26,7 +48,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "ascii_title",
         "type_info": "Bool",
         "origin": {
@@ -37,13 +59,13 @@
         }
       },
       {
-        "ordinal": 3,
-        "name": "css",
+        "ordinal": 4,
+        "name": "css_version",
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "event",
-            "name": "css"
+            "name": "css_version"
           }
         }
       }
@@ -55,10 +77,11 @@
     },
     "nullable": [
       false,
+      true,
       false,
       false,
-      false
+      true
     ]
   },
-  "hash": "0286a96ed94a813838926218ecdc42e0a5aeeb1e06e13398eff0ad14949eb536"
+  "hash": "34eec37a71f40d94778ed84ffe09e95e84edd792f90b092b43faea8140195bf1"
 }

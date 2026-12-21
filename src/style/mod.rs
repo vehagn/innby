@@ -1,6 +1,6 @@
 //! How an event's pages look to its guests: one of the looks the stylesheet has
-//! (`Look`), the title as ASCII art if the host wants it so (`ascii`), and the host's own
-//! CSS on top, if they write any, which `css` checks.
+//! (`Look`), light or dark to start with, the title as ASCII art if the host wants it so
+//! (`ascii`), and the host's own CSS on top, if they write any, which `css` checks.
 //!
 //! An event's pages find out whose they are from the link in their address, so its style
 //! is installed for the request then (`PageStyle`), as its languages are, and the base
@@ -16,7 +16,7 @@ use axum::{extract::Request, middleware::Next, response::Response};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::paths;
+use crate::{paths, theme::Theme};
 
 /// A ready-made look: the stylesheet has the colours, type and corners of each, under
 /// `[data-look="…"]`.
@@ -73,6 +73,15 @@ impl Look {
         Self::from_code(code).unwrap_or_default()
     }
 
+    /// The colour scheme that suits it. Each can be read in light and in dark, so for most
+    /// it's the one the guest's device is in.
+    pub fn theme(self) -> Theme {
+        match self {
+            Self::Party => Theme::Dark,
+            _ => Theme::Auto,
+        }
+    }
+
     /// Whether there's something behind the page as well (`_scenery.html`), rather than
     /// only the tokens every look has.
     pub fn has_scenery(self) -> bool {
@@ -98,6 +107,9 @@ impl Look {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Style {
     pub look: Look,
+    /// Whether the pages start light, dark or as the guest's device is; none for what
+    /// suits the look. A guest who picks another with the switch has that instead.
+    pub color_scheme: Option<Theme>,
     /// Whether the look's emoji stand beside the event's title.
     pub title_emoji: bool,
     /// Whether the event's title is drawn as ASCII art, where it can be.
@@ -110,6 +122,7 @@ impl Default for Style {
     fn default() -> Self {
         Self {
             look: Look::default(),
+            color_scheme: None,
             title_emoji: true,
             ascii_title: false,
             css: String::new(),
@@ -117,10 +130,19 @@ impl Default for Style {
     }
 }
 
+impl Style {
+    /// The colour scheme the event's pages start in.
+    pub fn theme(&self) -> Theme {
+        self.color_scheme.unwrap_or_else(|| self.look.theme())
+    }
+}
+
 /// What the page being made needs of its event's style.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PageStyle {
     pub look: Look,
+    /// The colour scheme it's in unless the guest picks another (`Theme::current`).
+    pub theme: Theme,
     pub title_emoji: bool,
     pub ascii_title: bool,
     /// The address of the event's own CSS, if it has any. A stylesheet of its own rather
@@ -142,6 +164,7 @@ impl From<Style> for PageStyle {
     fn from(style: Style) -> Self {
         Self {
             look: style.look,
+            theme: style.theme(),
             title_emoji: style.title_emoji,
             ascii_title: style.ascii_title,
             css: None,

@@ -1,6 +1,6 @@
 {#- The colour scheme switch, the link to Innby's source and the language menu, in both
-    sites' headers. The base template sets `lang`, `t`, `theme`, and `theme_choices` with
-    each scheme's link. -#}
+    sites' headers. The base template sets `lang`, `t`, and `theme_choices` with each
+    scheme's link. -#}
 <nav class="theme-switch" aria-label="{{ t.theme }}">
   {% for choice in theme_choices %}
   <a href="{{ choice.href }}" title="{{ choice.theme.label(t) }}"{% if choice.current %} aria-current="true"{% endif %}>{{ choice.theme.icon()|safe }}<span class="visually-hidden">{{ choice.theme.label(t) }}</span></a>
@@ -18,7 +18,7 @@
     </summary>
     <ul>
       {% for other in lang.others() %}
-      <li><a href="{{ crate::paths::themed(other, theme) }}" hreflang="{{ other.tag() }}" lang="{{ other.tag() }}"><span class="badge" aria-hidden="true">{{ other.badge() }}</span>{{ other.name() }}</a></li>
+      <li><a href="{{ crate::paths::themed(other, crate::theme::Theme::picked()) }}" hreflang="{{ other.tag() }}" lang="{{ other.tag() }}"><span class="badge" aria-hidden="true">{{ other.badge() }}</span>{{ other.name() }}</a></li>
       {% endfor %}
     </ul>
   </details>

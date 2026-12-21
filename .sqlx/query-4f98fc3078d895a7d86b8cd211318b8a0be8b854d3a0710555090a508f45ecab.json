@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update event set look = $2, color_scheme = $3, title_emoji = $4, ascii_title = $5,\n             css = $6\n         where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        {
+          "Custom": {
+            "name": "color_scheme",
+            "kind": {
+              "Enum": [
+                "auto",
+                "light",
+                "dark"
+              ]
+            }
+          }
+        },
+        "Bool",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4f98fc3078d895a7d86b8cd211318b8a0be8b854d3a0710555090a508f45ecab"
+}

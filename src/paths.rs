@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use crate::{
     i18n::Lang,
+    style::PageStyle,
     theme::{self, Theme},
 };
 
@@ -125,23 +126,31 @@ pub fn path(pattern: &str, value: impl Display) -> String {
     format!("{head}{value}{tail}")
 }
 
-/// The path in a language, and in the colour scheme the guest picked. Links carry both,
-/// since the site sets no cookies.
+/// The path in a language, and in the colour scheme the guest picked, if they did. Links
+/// carry both, since the site sets no cookies.
 pub fn localized(path: &str, lang: Lang) -> String {
-    format!("{path}{}", themed(lang, Theme::current()))
+    format!("{path}{}", themed(lang, Theme::picked()))
 }
 
-/// The query for this page in a language and colour scheme, for the switches. Takes
-/// references too, as templates pass them.
-pub fn themed(lang: impl Borrow<Lang>, theme: impl Borrow<Theme>) -> String {
-    let (lang, theme) = (lang.borrow(), theme.borrow());
-    format!("?lang={}{}", lang.code(), theme.param())
+/// The query for this page in a language, and in a colour scheme if one's picked, for the
+/// switches. Takes a reference too, as templates pass one.
+pub fn themed(lang: impl Borrow<Lang>, picked: Option<Theme>) -> String {
+    let lang = lang.borrow().code();
+    match picked {
+        Some(theme) => format!("?lang={lang}&theme={}", theme.code()),
+        None => format!("?lang={lang}"),
+    }
 }
 
 /// The colour scheme switch on a public page in this language.
 pub fn theme_choices(lang: impl Borrow<Lang>) -> Vec<theme::Choice> {
     let lang = *lang.borrow();
-    Theme::choices(|theme| themed(lang, theme))
+    if PageStyle::current().preview.is_some() {
+        // What a host tries here is the guest's, and leaves the admin UI's as it is.
+        let page = themed(lang, Theme::picked());
+        return Theme::choices(|theme| format!("{page}&guest_theme={}", theme.code()));
+    }
+    Theme::choices(|theme| themed(lang, Some(theme)))
 }
 
 /// An admin path under the admin UI's prefix: `/` under `/admin` is `/admin`, and
@@ -163,10 +172,7 @@ pub fn admin(path: &str) -> String {
     let (path, fragment) = path.split_at(path.find('#').unwrap_or(path.len()));
     let mut url = path.to_owned();
     let lang = crate::admin::lang::picked().map(|lang| format!("lang={}", lang.code()));
-    let theme = Theme::current()
-        .param()
-        .strip_prefix('&')
-        .map(str::to_owned);
+    let theme = Theme::picked().map(|theme| format!("theme={}", theme.code()));
     for param in [lang, theme].into_iter().flatten() {
         url.push(if url.contains('?') { '&' } else { '?' });
         url.push_str(&param);

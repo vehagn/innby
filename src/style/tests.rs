@@ -136,12 +136,13 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
 
     let neon = Style {
         look: Look::stored("neon"),
+        color_scheme: Some(Theme::Dark),
         title_emoji: false,
         ascii_title: true,
         css: String::new(),
     };
     let style = PageStyle::of_event(event, neon, Some("abc123"));
-    assert_eq!(style.look, Look::Neon);
+    assert_eq!((style.look, style.theme), (Look::Neon, Theme::Dark));
     assert_eq!(style.emoji(), None);
     assert!(style.title_art("Fest").is_some());
     let path = paths::path(paths::EVENT_STYLESHEET, event);
@@ -158,6 +159,28 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
     assert_eq!(plain, PageStyle::default());
     assert_eq!(plain.emoji(), Some(Look::stored("no-such-look").emoji()));
     assert_eq!(plain.title_art("Fest"), None);
+}
+
+#[test]
+fn an_event_starts_in_what_suits_its_look_unless_its_host_says() {
+    for look in Look::ALL {
+        let starts = |color_scheme| {
+            let style = Style {
+                look,
+                color_scheme,
+                ..Style::default()
+            };
+            PageStyle::from(style).theme
+        };
+        let suits = match look {
+            Look::Party => Theme::Dark,
+            _ => Theme::Auto,
+        };
+        assert_eq!(starts(None), suits, "{}", look.code());
+        for theme in Theme::ALL {
+            assert_eq!(starts(Some(theme)), theme, "{}", look.code());
+        }
+    }
 }
 
 #[test]

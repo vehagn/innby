@@ -30,6 +30,7 @@ accounts, a JavaScript front end, and a public list of who's coming.
 | Answer deadline | Optional, unset by default | Answers can change until the event. |
 | Events | As many as the host likes, made in the admin UI | Each with its own QR code style, so each party's printed invitations look its own. |
 | How an event looks | A look to pick, and the host's own CSS on top | Most hosts want a party that looks like Christmas, not a colour picker, so the ready-made looks come first, each a block of the stylesheet's tokens and tested for contrast in light and dark. CSS is for the rest: it can say anything a set of fields could and more, and an event file carries it as it is. It can't load anything, as nothing on a guest's page may, so no pictures or fonts; uploads would mean storing and serving files, for later if anyone misses them. A scanner that knows strings, comments and the few functions that load, rather than a CSS parser: the browser's Content Security Policy is the wall, and a parser is a large dependency to stand behind it. |
+| Light or dark | The device's, unless the look or the host says; a guest's pick wins | A party drawn for the dark should open in it, and the look is what knows that, so a host needn't. One who wants an elegant dinner in the dark, or the party in daylight, can say so for their event. The guest is the one reading, so what they pick at the top of the page counts over both. |
 | A title as ASCII art | A drawing, from letters of Innby's own | As text it would fall apart on the devices whose fixed-width letters don't have the blocks and shades, or not all as wide as each other, and a screen reader would read them out one by one. An SVG in the page is the same everywhere, fits a phone, and takes the look's colours; the title in words stays beside it, hidden from sight. The letters are a table in the code rather than a FIGlet font, which would have to have *æ*, *ø* and *å* and come with a licence and something to read it. They're kept in the characters they're drawn from, so any editor will do for a new one. |
 | Front page | About Innby, plus a way back to remembered invitations | Event details only on link pages, so the front page says nothing about anyone's party. |
 | Retention | 30 days after each event | Long enough for afterthoughts, and then gone. No backups, on purpose. |
@@ -138,5 +139,6 @@ main steps, oldest first:
     emoji beside the title to do without.
 33. *Party*, a dark look with a jellyfish, a galaxy and balloons drawn in characters
     beside the page.
+34. Light or dark for each event's guests to start with, for its host to say.
 
 `git log` has the details.

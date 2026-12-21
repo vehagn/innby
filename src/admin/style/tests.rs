@@ -5,6 +5,7 @@ use sqlx::PgPool;
 use super::*;
 use crate::{
     admin::testing::Admin,
+    i18n::Lang,
     testing::{body, escape, location},
 };
 
@@ -57,6 +58,84 @@ async fn picks_a_look_and_writes_css(db: PgPool) {
         ..Style::default()
     };
     assert_eq!(style.unwrap(), summer);
+}
+
+#[sqlx::test]
+async fn sets_light_or_dark_for_guests_to_start_with(db: PgPool) {
+    let admin = Admin::new(db);
+    let page = format!("{}/style", admin.event().await);
+    let html = body(admin.get(&page).await).await;
+    // What suits the look, the first choice, until the host says.
+    assert!(!html.contains(" selected>"), "{html}");
+    // The one look made for the dark is drawn in it, whatever the page is in.
+    let tile = r#"data-look="party" data-theme="dark""#;
+    assert!(html.contains(tile), "{html}");
+    assert_eq!(html.matches(r#"data-theme="dark""#).count(), 1, "{html}");
+
+    let id = admin.event_id().await;
+    for (sent, kept, starts) in [
+        ("", None, "dark"),
+        ("auto", Some(Theme::Auto), "auto"),
+        ("light", Some(Theme::Light), "light"),
+        ("dark", Some(Theme::Dark), "dark"),
+        ("dusk", None, "dark"),
+    ] {
+        let form = format!("{}&color_scheme={sent}", form("party", ""));
+        let response = admin.post(&page, &form).await;
+        assert_eq!(location(&response), format!("{page}?saved"));
+        let style = db::style::find(&admin.db, id).await.unwrap();
+        assert_eq!(style.color_scheme, kept, "{sent}");
+        let html = body(admin.get(&page).await).await;
+        let selected = format!(r#"<option value="{sent}" selected>"#);
+        assert_eq!(html.contains(&selected), kept.is_some(), "{html}");
+        let html = body(admin.get(&format!("{page}/preview")).await).await;
+        assert!(
+            html.contains(&format!(r#" data-theme="{starts}""#)),
+            "{html}"
+        );
+    }
+
+    // Kept while there's something to mend.
+    let form = format!("{}&color_scheme=light", form("party", "a {"));
+    let html = body(admin.post(&page, &form).await).await;
+    assert!(
+        html.contains(r#"<option value="light" selected>"#),
+        "{html}"
+    );
+}
+
+/// What a host picks for the admin UI isn't what a guest starts in, nor is what they try
+/// on the guest's page what they get the admin UI in.
+#[sqlx::test]
+async fn the_page_to_see_it_on_has_a_guests_colour_scheme(db: PgPool) {
+    let admin = Admin::new(db);
+    let page = format!("{}/style", admin.event().await);
+    admin.post(&page, &form("party", "")).await;
+    let html = body(admin.get(&format!("{page}?theme=light")).await).await;
+    let preview = format!("{page}/preview?theme=light");
+    assert!(html.contains(&format!(r#"href="{preview}""#)), "{html}");
+
+    let back = format!(r#"href="{page}?theme=light""#);
+    for (query, shown) in [("", "dark"), ("&guest_theme=light", "light")] {
+        let html = body(admin.get(&format!("{preview}{query}")).await).await;
+        assert!(
+            html.contains(&format!(r#" data-theme="{shown}""#)),
+            "{html}"
+        );
+        assert!(html.contains(&back), "{html}");
+        for theme in Theme::ALL {
+            let current = match theme.code() == shown {
+                true => r#" aria-current="true""#,
+                false => "",
+            };
+            let choice = format!(
+                r#"href="?lang=en&#38;theme=light&#38;guest_theme={}" title="{}"{current}>"#,
+                theme.code(),
+                theme.label(Lang::EN.messages()),
+            );
+            assert!(html.contains(&choice), "{choice}: {html}");
+        }
+    }
 }
 
 #[sqlx::test]
