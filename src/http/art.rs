@@ -41,3 +41,19 @@ pub async fn show(Path(name): Path<String>, headers: HeaderMap) -> Response {
     // A day, as for the icon: its URL stays the same when it changes.
     ([(header::CACHE_CONTROL, "public, max-age=86400")], response).into_response()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::PICTURES;
+
+    /// Chrome and Safari heed `xml:space` on the text itself, not on what's around it.
+    /// Without it they fold each gap into one space, and the row no longer fits the others.
+    #[test]
+    fn every_row_keeps_its_gaps() {
+        for (name, svg) in PICTURES {
+            let rows = svg.matches("<text ").count();
+            let kept = svg.matches(r#"<text xml:space="preserve" "#).count();
+            assert!(rows > 0 && kept == rows, "{name}: {kept} of {rows}");
+        }
+    }
+}
