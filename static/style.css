@@ -1538,7 +1538,10 @@ button.vote[aria-pressed="true"] {
 }
 
 /* Confetti falls once when the event page opens. Each piece has its place (--x),
-   delay (--d), duration (--t) and direction (--s). */
+   delay (--d), duration (--t) and direction (--s). To fall, sway and spin are movements
+   of their own, each at a pace of its own: as steps of one, a piece halted at every
+   step. The scrap of paper is the ::before, which spins about its middle as the piece
+   sways. */
 .confetti {
   position: fixed;
   inset: 0;
@@ -1549,46 +1552,57 @@ button.vote[aria-pressed="true"] {
 
 .confetti i {
   position: absolute;
-  top: -1rem;
+  top: -2rem;
   left: var(--x);
+  animation:
+    fall var(--t) linear var(--d) both,
+    waft calc(var(--t) / 4) ease-in-out var(--d) 4 alternate both;
+}
+
+.confetti i::before {
+  content: "";
+  display: block;
   width: 0.5rem;
   height: 0.875rem;
   border-radius: 1px;
   background: var(--tone);
-  opacity: 0;
-  animation: fall var(--t, 2.6s) cubic-bezier(0.3, 0.6, 0.6, 1) var(--d, 0s) forwards;
+  animation: spin calc(var(--t) / 2) linear var(--d) 2;
 }
 
 .confetti i:nth-child(4n + 1) { --tone: var(--festive-1); }
 .confetti i:nth-child(4n + 2) { --tone: var(--festive-2); }
 .confetti i:nth-child(4n + 3) { --tone: var(--festive-3); }
 .confetti i:nth-child(4n + 4) { --tone: var(--festive-4); }
-.confetti i:nth-child(1) { --x: 4%; --d: 0.1s; }
-.confetti i:nth-child(2) { --x: 11%; --d: 0.5s; --t: 3s; }
-.confetti i:nth-child(3) { --x: 17%; --d: 0.2s; --s: -1; }
-.confetti i:nth-child(4) { --x: 24%; --d: 0.7s; --t: 2.2s; }
-.confetti i:nth-child(5) { --x: 31%; --d: 0s; --t: 3.2s; --s: -1; }
-.confetti i:nth-child(6) { --x: 38%; --d: 0.4s; }
-.confetti i:nth-child(7) { --x: 45%; --d: 0.8s; --t: 2.4s; --s: -1; }
-.confetti i:nth-child(8) { --x: 51%; --d: 0.15s; --t: 2.9s; }
-.confetti i:nth-child(9) { --x: 57%; --d: 0.6s; --s: -1; }
-.confetti i:nth-child(10) { --x: 63%; --d: 0.3s; --t: 3.1s; }
-.confetti i:nth-child(11) { --x: 69%; --d: 0.9s; --t: 2.3s; --s: -1; }
-.confetti i:nth-child(12) { --x: 75%; --d: 0.05s; }
-.confetti i:nth-child(13) { --x: 81%; --d: 0.55s; --t: 2.8s; --s: -1; }
-.confetti i:nth-child(14) { --x: 87%; --d: 0.25s; --t: 3.3s; }
-.confetti i:nth-child(15) { --x: 92%; --d: 0.75s; --s: -1; }
-.confetti i:nth-child(16) { --x: 97%; --d: 0.35s; --t: 2.5s; }
+.confetti i:nth-child(odd) { --s: -1; }
+.confetti i:nth-child(1) { --x: 4%; --d: 0.4s; --t: 3.4s; }
+.confetti i:nth-child(2) { --x: 11%; --d: 1.1s; --t: 3.9s; }
+.confetti i:nth-child(3) { --x: 17%; --d: 0.6s; --t: 3.5s; }
+.confetti i:nth-child(4) { --x: 24%; --d: 1.4s; --t: 3s; }
+.confetti i:nth-child(5) { --x: 31%; --d: 0.3s; --t: 4.1s; }
+.confetti i:nth-child(6) { --x: 38%; --d: 0.9s; --t: 3.4s; }
+.confetti i:nth-child(7) { --x: 45%; --d: 1.5s; --t: 3.2s; }
+.confetti i:nth-child(8) { --x: 51%; --d: 0.5s; --t: 3.8s; }
+.confetti i:nth-child(9) { --x: 57%; --d: 1.2s; --t: 3.3s; }
+.confetti i:nth-child(10) { --x: 63%; --d: 0.7s; --t: 4s; }
+.confetti i:nth-child(11) { --x: 69%; --d: 1.6s; --t: 3.1s; }
+.confetti i:nth-child(12) { --x: 75%; --d: 0.35s; --t: 3.6s; }
+.confetti i:nth-child(13) { --x: 81%; --d: 1s; --t: 3.7s; }
+.confetti i:nth-child(14) { --x: 87%; --d: 0.45s; --t: 4.2s; }
+.confetti i:nth-child(15) { --x: 92%; --d: 1.3s; --t: 3.4s; }
+.confetti i:nth-child(16) { --x: 97%; --d: 0.8s; --t: 3.3s; }
 
 /* Snow, characters, and bats among the scraps of paper. The code point after the
    snowflake asks for the drawn one, which takes the piece's colour, rather than the
    emoji. */
-[data-look="christmas"] .confetti i,
-[data-look="party"] .confetti i,
-[data-look="halloween"] .confetti i:nth-child(4n + 1) {
+[data-look="christmas"] .confetti i::before,
+[data-look="party"] .confetti i::before,
+[data-look="halloween"] .confetti i:nth-child(4n + 1)::before {
+  width: auto;
+  height: auto;
   background: none;
   color: var(--tone);
   font-style: normal;
+  line-height: 1;
 }
 
 [data-look="christmas"] .confetti i::before {
@@ -1608,11 +1622,19 @@ button.vote[aria-pressed="true"] {
 }
 
 @keyframes fall {
-  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
-  25% { transform: translate(calc(var(--s, 1) * 1.5rem), 25vh) rotate(calc(var(--s, 1) * 200deg)); }
-  50% { transform: translate(calc(var(--s, 1) * -1rem), 50vh) rotate(calc(var(--s, 1) * 400deg)); }
+  from { translate: 0 0; opacity: 1; }
   85% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(var(--s, 1) * 1rem), 100vh) rotate(calc(var(--s, 1) * 720deg)); }
+  to { translate: 0 calc(100vh + 2rem); opacity: 0; }
+}
+
+@keyframes waft {
+  from { transform: translateX(calc(var(--s, 1) * -1rem)); }
+  to { transform: translateX(calc(var(--s, 1) * 1rem)); }
+}
+
+@keyframes spin {
+  from { rotate: 0deg; }
+  to { rotate: calc(var(--s, 1) * 360deg); }
 }
 
 /* What's behind the page in the Party look (_scenery.html). It stays where it is while
