@@ -44,6 +44,7 @@ src/
     csrf.rs          refuses cross-site form posts (Sec-Fetch-Site / Origin)
     rate_limit.rs    in-memory limits per client or for everyone
     render.rs        askama templates to responses (render_form: 422 for a form to fix), the stylesheet
+    art.rs           the Party look's pictures, which the stylesheet asks for (static/art/)
     icon.rs          the site's icon: favicon.svg, and the .ico and iPhone PNG `just icons` draws from it
   web/               the public site; mod.rs has the router and every route
     rsvp.rs          a guest's pages /r/{link}: the link's guest, the Event tab (the
@@ -130,6 +131,7 @@ locales/*.toml       one file per language, found by build.rs: what it is, its f
 templates/           askama pages: base.html and admin/base.html, partials named _*.html
 static/style.css     the one stylesheet: tokens first, then events' looks, base, layout,
                      components, pages
+static/art/          the Party look's pictures, each of characters in an SVG
 static/favicon.*     the icon, drawn in favicon.svg; `just icons` makes the rest
 migrations/          the schema, applied in order by `innby migrate`: 0001_schema.sql as
                      v0.12.1 shipped it, then a migration per change, each never

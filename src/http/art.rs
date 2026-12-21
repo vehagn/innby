@@ -1,0 +1,43 @@
+//! The pictures of the Party look, drawn in characters: a jellyfish, a galaxy and
+//! balloons (`static/art/`). Only the stylesheet names them, by paths beside its own, so
+//! both sites answer there, and only a page in that look asks.
+//!
+//! They're text in an SVG, a line of it to each row, which takes a few kilobytes gzipped
+//! and is sharp on any screen. Unlike the blocks of an ASCII title (`style::ascii`), every
+//! device has these characters, all as wide as each other.
+
+use std::sync::LazyLock;
+
+use axum::{
+    extract::Path,
+    http::{HeaderMap, StatusCode, header},
+    response::{IntoResponse, Response},
+};
+
+use super::compress;
+
+static PICTURES: [(&str, &str); 3] = [
+    (
+        "jellyfish.svg",
+        include_str!("../../static/art/jellyfish.svg"),
+    ),
+    ("galaxy.svg", include_str!("../../static/art/galaxy.svg")),
+    (
+        "balloons.svg",
+        include_str!("../../static/art/balloons.svg"),
+    ),
+];
+
+/// Each picture, gzipped once.
+static GZIPPED: LazyLock<[Vec<u8>; PICTURES.len()]> =
+    LazyLock::new(|| PICTURES.map(|(_, svg)| compress::gzip(svg.as_bytes())));
+
+pub async fn show(Path(name): Path<String>, headers: HeaderMap) -> Response {
+    let Some(place) = PICTURES.iter().position(|(file, _)| *file == name) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let (svg, gzipped) = (PICTURES[place].1, &GZIPPED[place]);
+    let response = compress::maybe_gzip(&headers, "image/svg+xml", svg, Some(gzipped));
+    // A day, as for the icon: its URL stays the same when it changes.
+    ([(header::CACHE_CONTROL, "public, max-age=86400")], response).into_response()
+}

@@ -268,10 +268,10 @@ flowchart TB
 ```
 
 Pages are rendered on the server from [askama](https://github.com/askama-rs/askama)
-templates, with no JavaScript, and the stylesheet, templates, texts and migrations are all
-compiled into the binary. The container image holds nothing but that binary. One
-stylesheet styles both sites, built from tokens (colours, type, spacing) and a handful
-of components, so the look changes there alone.
+templates, with no JavaScript, and the stylesheet with its pictures, the templates, texts
+and migrations are all compiled into the binary. The container image holds nothing but
+that binary. One stylesheet styles both sites, built from tokens (colours, type, spacing)
+and a handful of components, so the look changes there alone.
 
 ## Links are the keys
 
@@ -750,8 +750,9 @@ processing, with the legal bases; the privacy notice is at `/privacy` in every l
 - **Forms:** cross-site form posts are refused using the browser's `Sec-Fetch-Site`
   header (or `Origin` on older browsers, which must be the site's own, scheme and
   host), so no CSRF tokens are needed.
-- **Compression:** only the stylesheet and the privacy notice are gzipped. A page that
-  holds a link is never compressed, so its size can't give the link away (BREACH).
+- **Compression:** only the stylesheet, its pictures and the privacy notice are gzipped.
+  A page that holds a link is never compressed, so its size can't give the link away
+  (BREACH).
 - **Limits:** requests time out after 15 seconds and their headers after 10, headers are
   capped at 16 KiB and bodies at 2 MB.
 - **Containers:** non-root, read-only, no capabilities, no service account token.

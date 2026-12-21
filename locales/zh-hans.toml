@@ -411,6 +411,7 @@ style_hint = "活动在宾客眼中的样子，包括他们自己的页面和报
 # Over the ready-made looks.
 style_look = "外观"
 look_innby = "Innby"
+look_party = "派对"
 look_elegant = "典雅"
 look_summer = "夏日"
 look_garden = "花园派对"

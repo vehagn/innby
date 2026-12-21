@@ -15,6 +15,7 @@
   {% include "_icons.html" %}
 </head>
 <body>
+  {% if style.look.has_scenery() %}{% include "_scenery.html" %}{% endif %}
   <header>
     <a class="brand" href="{{ prefix }}{{ lang.home() }}">Innby</a>
     {% include "_header_controls.html" %}

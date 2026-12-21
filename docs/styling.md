@@ -5,9 +5,9 @@ where a group signs up. A host sets it on the event's **Style** tab, under *Sett
 in four parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
-   another), *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and *Neon*.
-   Each has colours for light and dark, letters, corners, confetti and the emoji beside
-   the title.
+   another), *Party*, *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and
+   *Neon*. Each has colours for light and dark, letters, corners, confetti and the emoji
+   beside the title. *Party* has [more](#the-party-look).
 2. **The emoji beside the title**, unless you untick the box.
 3. **The title as ASCII art**, if you tick the box: heavy, jagged
    [letters](#a-title-as-ascii-art) with spikes that drip and fade out, as on the bulletin
@@ -28,6 +28,17 @@ css = '''
 ```
 
 The front page, the privacy notice and the admin UI always look like Innby.
+
+## The Party look
+
+It has pictures behind the page, made of characters: a jellyfish on the left, a galaxy
+and balloons on the right, and stars around them that twinkle. They move a little, and
+stay where they are while the page scrolls. A window too narrow to have room for the
+pictures beside the page, as a phone's is, has the stars alone. Guests who've asked their
+device for less motion have it all at rest.
+
+It's dark on every device, unless a guest picks light with the switch at the top of the
+page.
 
 ## A title as ASCII art
 
@@ -85,8 +96,10 @@ For the rest, there are classes. The ones worth knowing are `.hero` (the title, 
 where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place of
 `.title`, in its `color` and, further down, its `--accent-text`), `.facts`,
 `.description`, `.card`, `.notice`, `.tabs`, `.answers` (the buttons to answer with),
-`.names` (the guest list) and `.confetti`. They may change with a new version of Innby,
-more than the tokens will, so an event with much CSS is worth a look after an upgrade.
+`.names` (the guest list), `.confetti`, and in the Party look `.scenery`, with
+`.jellyfish`, `.galaxy`, `.balloons`, `.stars` and `.shooting-star` in it. They may change
+with a new version of Innby, more than the tokens will, so an event with much CSS is
+worth a look after an upgrade.
 
 An event's CSS wins over Innby's, however specific Innby's rule is, so there's no need for
 `!important`.
@@ -113,7 +126,8 @@ reach another.
 
 1. Add it to `Look` in `src/style/mod.rs`: its code, and the emoji beside the title.
 2. Give it a block in section 2 of `static/style.css`, `[data-look="its-code"]`, that sets
-   tokens. The tests say if a colour has too little contrast in light or dark.
+   tokens. The tests say if a colour has too little contrast in light or dark. Something
+   behind the page, as *Party* has, is in `templates/_scenery.html` and section 6.
 3. Name it in `src/i18n/messages.rs` and `locales/`, and list it here and in the comment
    at the top of an event file (`src/admin/events/file.rs`).
 

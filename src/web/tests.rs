@@ -194,6 +194,23 @@ async fn serves_stylesheet() {
 }
 
 #[tokio::test]
+async fn serves_the_pictures_the_stylesheet_asks_for() {
+    let css = body(get(paths::STYLESHEET, None).await).await;
+    let asked = css.split("url(\"").skip(1);
+    let pictures: Vec<_> = asked.map(|url| url.split('"').next().unwrap()).collect();
+    assert_eq!(pictures.len(), 3, "{pictures:?}");
+    for picture in pictures {
+        // Beside the stylesheet, wherever that is.
+        let response = get(&format!("/static/{picture}"), None).await;
+        assert_eq!(response.status(), StatusCode::OK, "{picture}");
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "image/svg+xml");
+        assert!(body(response).await.starts_with("<svg "), "{picture}");
+    }
+    let missing = get("/static/art/whale.svg", None).await;
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
 async fn serves_the_icon_where_browsers_look() {
     let html = body(get("/", None).await).await;
     for (uri, content_type, file) in [

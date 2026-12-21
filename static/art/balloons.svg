@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 792" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600" xml:space="preserve">
+<!-- Three balloons in characters, for the Party look (src/http/art.rs). -->
+<radialGradient id="pink" gradientUnits="userSpaceOnUse" cx="158" cy="88" r="170"><stop stop-color="#ffd9ec"/><stop offset=".45" stop-color="#ff5fa8"/><stop offset="1" stop-color="#b03cff"/></radialGradient>
+<radialGradient id="gold" gradientUnits="userSpaceOnUse" cx="254" cy="190" r="150"><stop stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb84d"/><stop offset="1" stop-color="#ff6f61"/></radialGradient>
+<radialGradient id="cyan" gradientUnits="userSpaceOnUse" cx="70" cy="226" r="150"><stop stop-color="#e2ffff"/><stop offset=".45" stop-color="#2fe0e6"/><stop offset="1" stop-color="#3f7dff"/></radialGradient>
+<g fill="#8d92b8" opacity="0.8">
+<text x="180" y="261" textLength="6">|</text>
+<text x="180" y="273" textLength="6">|</text>
+<text x="180" y="285" textLength="6">|</text>
+<text x="180" y="297" textLength="6">|</text>
+<text x="180" y="309" textLength="6">|</text>
+<text x="180" y="321" textLength="6">|</text>
+<text x="180" y="333" textLength="6">|</text>
+<text x="180" y="345" textLength="84">|            |</text>
+<text x="180" y="357" textLength="84">|            |</text>
+<text x="180" y="369" textLength="84">|            |</text>
+<text x="114" y="381" textLength="150">|          |           ||</text>
+<text x="114" y="393" textLength="144">|          |           |</text>
+<text x="114" y="405" textLength="144">|          |           |</text>
+<text x="114" y="417" textLength="144">||          |          |</text>
+<text x="120" y="429" textLength="138">|          |          |</text>
+<text x="120" y="441" textLength="138">|          |         ||</text>
+<text x="120" y="453" textLength="132">\\         |         |</text>
+<text x="126" y="465" textLength="126">\         |         |</text>
+<text x="126" y="477" textLength="126">\\        ||       //</text>
+<text x="132" y="489" textLength="114">\         |       /</text>
+<text x="132" y="501" textLength="114">\\        |      //</text>
+<text x="138" y="513" textLength="102">\\      ||      /</text>
+<text x="144" y="525" textLength="96">\      |      //</text>
+<text x="144" y="537" textLength="90">\\     |     //</text>
+<text x="150" y="549" textLength="78">|     |     /</text>
+<text x="150" y="561" textLength="78">||    |    //</text>
+<text x="156" y="573" textLength="66">|    |    /</text>
+<text x="156" y="585" textLength="66">|   ||   |/</text>
+<text x="156" y="597" textLength="60">|   |    |</text>
+<text x="156" y="609" textLength="60">|   |    |</text>
+<text x="156" y="621" textLength="54">|   |   |</text>
+<text x="156" y="633" textLength="54">|   |   |</text>
+<text x="156" y="645" textLength="54">||  |   |</text>
+<text x="162" y="657" textLength="48">|  |   |</text>
+<text x="162" y="669" textLength="48">|  |   |</text>
+<text x="162" y="681" textLength="48">|  |   |</text>
+<text x="162" y="693" textLength="48">|\ |  ||</text>
+<text x="168" y="705" textLength="36">\ |  |</text>
+<text x="168" y="717" textLength="36">\\|| |</text>
+<text x="174" y="729" textLength="30">\ |||</text>
+<text x="174" y="741" textLength="24">\\|/</text>
+<text x="180" y="753" textLength="18">||/</text>
+<text x="180" y="765" textLength="12">||</text>
+<text x="186" y="777" textLength="6">|</text>
+</g>
+<g fill="url(#cyan)" opacity="0.55">
+<text x="132" y="225" textLength="6">=</text>
+<text x="126" y="237" textLength="30">=---:</text>
+<text x="126" y="249" textLength="48">-==-::--</text>
+<text x="126" y="261" textLength="48">=--:-::-</text>
+<text x="120" y="273" textLength="54">==-=-:::-</text>
+<text x="114" y="285" textLength="60">==---:-::-</text>
+<text x="102" y="297" textLength="72">===----.-::=</text>
+<text x="96" y="309" textLength="72">====-:--:::-</text>
+<text x="42" y="321" textLength="120">==    -=--------:---</text>
+<text x="48" y="333" textLength="108">====-------:-::-:-</text>
+<text x="60" y="345" textLength="90">----:--::-----=</text>
+<text x="72" y="357" textLength="60">=-:-:::--=</text>
+</g>
+<g fill="url(#cyan)" opacity="0.8">
+<text x="78" y="177" textLength="30">#***+</text>
+<text x="84" y="189" textLength="30">**+++</text>
+<text x="84" y="201" textLength="36">#***+=</text>
+<text x="90" y="213" textLength="36">*#**++</text>
+<text x="84" y="225" textLength="48">###**+++</text>
+<text x="78" y="237" textLength="48"># #**++=</text>
+<text x="78" y="249" textLength="48">#***++++</text>
+<text x="66" y="261" textLength="60">#****+++++</text>
+<text x="24" y="273" textLength="96">*#*  #***#*+++++</text>
+<text x="24" y="285" textLength="90">*##*#*#***+++==</text>
+<text x="24" y="297" textLength="78">**+*******+=+</text>
+<text x="30" y="309" textLength="66">+=+=+*++==+</text>
+<text x="36" y="321" textLength="42">+  +++=</text>
+</g>
+<g fill="url(#cyan)">
+<text x="54" y="189" textLength="30">%###*</text>
+<text x="42" y="201" textLength="42">%######</text>
+<text x="36" y="213" textLength="54">%%%@@%%##</text>
+<text x="30" y="225" textLength="54">%%%@@@@@#</text>
+<text x="24" y="237" textLength="66">%%#%%@@@@ #</text>
+<text x="24" y="249" textLength="54">#####%@@#</text>
+<text x="24" y="261" textLength="42">###%%##</text>
+<text x="42" y="273" textLength="12">##</text>
+<text x="108" y="369" textLength="18">%%#</text>
+</g>
+<g fill="url(#gold)" opacity="0.55">
+<text x="330" y="177" textLength="18">===</text>
+<text x="330" y="189" textLength="24">==-=</text>
+<text x="330" y="201" textLength="30">=---=</text>
+<text x="324" y="213" textLength="36">==--:-</text>
+<text x="318" y="225" textLength="42">=---::-</text>
+<text x="306" y="237" textLength="54">=--=--::-</text>
+<text x="300" y="249" textLength="60">=------::=</text>
+<text x="210" y="261" textLength="144">=           =-=----::::-</text>
+<text x="210" y="273" textLength="144">====    =- =--=-::-:::-=</text>
+<text x="216" y="285" textLength="126">----====-:--:-::-::--</text>
+<text x="222" y="297" textLength="114">=:---------:--:-::-</text>
+<text x="228" y="309" textLength="96">=::::::--:-::---</text>
+<text x="240" y="321" textLength="66">=---::::::-</text>
+</g>
+<g fill="url(#gold)" opacity="0.8">
+<text x="294" y="141" textLength="12">*#</text>
+<text x="282" y="153" textLength="48">##**+++*</text>
+<text x="294" y="165" textLength="48">**+++===</text>
+<text x="294" y="177" textLength="36">*#*++=</text>
+<text x="288" y="189" textLength="42">##***+=</text>
+<text x="282" y="201" textLength="48">****+===</text>
+<text x="258" y="213" textLength="66">#####**+++=</text>
+<text x="246" y="225" textLength="72">**#****+++==</text>
+<text x="216" y="237" textLength="90">+**#******+++=+</text>
+<text x="204" y="249" textLength="96">+=+*+*++**+=+===</text>
+<text x="204" y="261" textLength="78">+ =+++*=++===</text>
+<text x="234" y="273" textLength="42">++==  =</text>
+</g>
+<g fill="url(#gold)">
+<text x="276" y="141" textLength="18">###</text>
+<text x="270" y="153" textLength="12">##</text>
+<text x="270" y="165" textLength="24">####</text>
+<text x="264" y="177" textLength="30">@@%%#</text>
+<text x="258" y="189" textLength="30">@@@##</text>
+<text x="252" y="201" textLength="30">@@@##</text>
+<text x="240" y="213" textLength="18">###</text>
+<text x="228" y="225" textLength="18">###</text>
+<text x="258" y="333" textLength="18">%%%</text>
+<text x="264" y="345" textLength="12">%%</text>
+</g>
+<g fill="url(#pink)" opacity="0.55">
+<text x="234" y="57" textLength="12">==</text>
+<text x="234" y="69" textLength="24">==--</text>
+<text x="234" y="81" textLength="30">==---</text>
+<text x="234" y="93" textLength="36">---:-=</text>
+<text x="228" y="105" textLength="42">==---:-</text>
+<text x="222" y="117" textLength="54">-=---::-+</text>
+<text x="216" y="129" textLength="60">===--:-::=</text>
+<text x="210" y="141" textLength="66">=-==--::::=</text>
+<text x="204" y="153" textLength="66">-=-=-::::-:</text>
+<text x="186" y="165" textLength="84">====---:::::-=</text>
+<text x="120" y="177" textLength="144">=       =-=--=-----:::--</text>
+<text x="114" y="189" textLength="144">--=== ==-=------:-:::::-</text>
+<text x="120" y="201" textLength="132">==----=-=---::::--:::-</text>
+<text x="126" y="213" textLength="114">=-::---:-:::::-----</text>
+<text x="138" y="225" textLength="90">=-:::::::-::::-</text>
+<text x="156" y="237" textLength="60">=---------</text>
+</g>
+<g fill="url(#pink)" opacity="0.8">
+<text x="168" y="33" textLength="60">* **#+++++</text>
+<text x="180" y="45" textLength="60">##***+====</text>
+<text x="180" y="57" textLength="72">#*****+++  +</text>
+<text x="186" y="69" textLength="48">##**+++=</text>
+<text x="186" y="81" textLength="48">#****++=</text>
+<text x="180" y="93" textLength="54">#***+++==</text>
+<text x="162" y="105" textLength="66">##*****++==</text>
+<text x="102" y="117" textLength="120">##       **##**+*++=</text>
+<text x="96" y="129" textLength="120">#****#  *******+++++</text>
+<text x="96" y="141" textLength="114">*++*#*##*****+*+=+=</text>
+<text x="102" y="153" textLength="102">++**+****++*+====</text>
+<text x="102" y="165" textLength="84">+=++++++++==++</text>
+<text x="108" y="177" textLength="60">+= ++=+++=</text>
+<text x="144" y="189" textLength="6">=</text>
+</g>
+<g fill="url(#pink)">
+<text x="150" y="33" textLength="30">#%# #</text>
+<text x="132" y="45" textLength="48">##%#%%##</text>
+<text x="120" y="57" textLength="60">#%%%#@%%##</text>
+<text x="114" y="69" textLength="72">%%%%%@@@@%##</text>
+<text x="108" y="81" textLength="78">##%%%@@@@@%##</text>
+<text x="102" y="93" textLength="78">##%%#%%@@@@##</text>
+<text x="102" y="105" textLength="60">########%#</text>
+<text x="114" y="117" textLength="42">#######</text>
+<text x="132" y="129" textLength="12">##</text>
+<text x="174" y="249" textLength="18">%%#</text>
+</g>
+</svg>

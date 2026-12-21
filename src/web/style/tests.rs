@@ -77,6 +77,18 @@ async fn every_page_of_the_event_has_its_style(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn only_the_party_look_has_scenery(db: PgPool) {
+    let site = Site::new(db);
+    let (_, link) = site.invite("Kari", 2).await;
+    for look in Look::ALL {
+        style(&site, look, "").await;
+        let html = body(site.get(&format!("/r/{link}")).await).await;
+        let scenery = html.contains(r#"<div class="scenery" aria-hidden="true">"#);
+        assert_eq!(scenery, look == Look::Party, "{}: {html}", look.code());
+    }
+}
+
+#[sqlx::test]
 async fn an_events_title_can_be_ascii_art(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 2).await;

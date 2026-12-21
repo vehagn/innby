@@ -197,6 +197,7 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
         .route(paths::HEALTH, get(|| async { "ok" }))
         .route(paths::READY, get(http::ready))
         .route(paths::STYLESHEET, get(http::stylesheet))
+        .route(paths::ART, get(http::art::show))
         .route(paths::FAVICON, get(http::icon::svg))
         .route(paths::FAVICON_ICO, get(http::icon::ico))
         .route(paths::APPLE_TOUCH_ICON, get(http::icon::apple_touch))

@@ -455,6 +455,7 @@ pub struct AdminMessages {
     /// Over the ready-made looks.
     pub style_look: String,
     pub look_innby: String,
+    pub look_party: String,
     pub look_elegant: String,
     pub look_summer: String,
     pub look_garden: String,
@@ -731,6 +732,7 @@ impl AdminMessages {
     pub fn look_name(&self, look: impl Borrow<Look>) -> &str {
         match look.borrow() {
             Look::Innby => &self.look_innby,
+            Look::Party => &self.look_party,
             Look::Elegant => &self.look_elegant,
             Look::Summer => &self.look_summer,
             Look::Garden => &self.look_garden,

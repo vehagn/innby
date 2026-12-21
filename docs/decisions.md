@@ -135,5 +135,7 @@ main steps, oldest first:
     on top, which may load nothing.
 32. An event's title as ASCII art, for hosts who'd like it to look like the 1990s, and the
     emoji beside the title to do without.
+33. *Party*, a dark look with a jellyfish, a galaxy and balloons drawn in characters
+    beside the page.
 
 `git log` has the details.

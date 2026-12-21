@@ -1,0 +1,394 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 1104" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600" xml:space="preserve">
+<!-- A jellyfish in characters, for the Party look (src/http/art.rs). -->
+<radialGradient id="rim" gradientUnits="userSpaceOnUse" cx="184" cy="169" r="806"><stop offset=".07" stop-color="#d79cf0"/><stop offset=".13" stop-color="#5b9dff"/><stop offset=".2" stop-color="#2bcdf0"/><stop offset=".3" stop-color="#25e4e0"/><stop offset=".58" stop-color="#49b4ff"/><stop offset="1" stop-color="#d08bff"/></radialGradient>
+<linearGradient id="arms" gradientUnits="userSpaceOnUse" x1="184" y1="91" x2="353" y2="1065"><stop stop-color="#ffd08a"/><stop offset=".24" stop-color="#ffa56b"/><stop offset=".42" stop-color="#ff8fa8"/><stop offset=".62" stop-color="#d88bff"/><stop offset=".84" stop-color="#7f9dff"/><stop offset="1" stop-color="#4cc9ff"/></linearGradient>
+<g fill="url(#rim)" opacity="0.55">
+<text x="156" y="57" textLength="42">==   ==</text>
+<text x="114" y="69" textLength="108">=  ==     =-     =</text>
+<text x="108" y="81" textLength="174">=  ---=   ====    =-      ==-</text>
+<text x="96" y="93" textLength="204">--=  ----       =             =-==</text>
+<text x="90" y="105" textLength="222">=:-   ===                 ===    ====</text>
+<text x="90" y="117" textLength="228">==-                       ====      ==</text>
+<text x="90" y="129" textLength="240">-=                                   =-=</text>
+<text x="54" y="141" textLength="204">-=   --                          =</text>
+<text x="48" y="153" textLength="246">--=   ==                               ==</text>
+<text x="48" y="165" textLength="252">-=                                       =</text>
+<text x="42" y="177" textLength="264">=--                                       ==</text>
+<text x="84" y="189" textLength="276">=                              =-==        =-=</text>
+<text x="42" y="201" textLength="318">-=-                                     =-=       ===</text>
+<text x="42" y="213" textLength="264">---=                                    ====</text>
+<text x="42" y="225" textLength="192">===    =--=                    =</text>
+<text x="84" y="237" textLength="24">====</text>
+<text x="102" y="261" textLength="18">===</text>
+<text x="96" y="273" textLength="30">====-</text>
+<text x="390" y="585" textLength="6">=</text>
+<text x="390" y="597" textLength="6">-</text>
+<text x="390" y="609" textLength="12">--</text>
+<text x="396" y="621" textLength="12">==</text>
+<text x="408" y="657" textLength="12">==</text>
+<text x="414" y="669" textLength="12">-=</text>
+<text x="420" y="681" textLength="12">--</text>
+<text x="426" y="693" textLength="12">--</text>
+<text x="78" y="705" textLength="366">=                                               =          =-</text>
+<text x="78" y="717" textLength="378">==                                                           --</text>
+<text x="84" y="729" textLength="378">=                                               =            --</text>
+<text x="84" y="741" textLength="384">-                                               -=-           --</text>
+<text x="66" y="753" textLength="324">=  =                     =                          --</text>
+<text x="378" y="765" textLength="18">- -</text>
+<text x="378" y="777" textLength="78">-: :       ==</text>
+<text x="126" y="789" textLength="330">=                -                         : :--      =</text>
+<text x="126" y="801" textLength="336">--                                         .   --      =</text>
+<text x="132" y="813" textLength="294">-                                              --</text>
+<text x="132" y="825" textLength="300">==                                              --</text>
+<text x="138" y="837" textLength="342">==                                              --     ::</text>
+<text x="72" y="849" textLength="372">=           =                 -                             --</text>
+<text x="144" y="861" textLength="300">==         ==     :                              -</text>
+<text x="120" y="873" textLength="144">:    ==         -     ::</text>
+<text x="120" y="885" textLength="144">::    --              =:</text>
+<text x="78" y="897" textLength="180">:       :.    -              =</text>
+<text x="84" y="909" textLength="180">:       .    --              =</text>
+<text x="84" y="921" textLength="186">:             ::      :-     ==</text>
+<text x="90" y="933" textLength="180">:             ::      -      -</text>
+<text x="180" y="945" textLength="96">:      :      -=</text>
+<text x="186" y="957" textLength="96">.     -       --</text>
+<text x="222" y="969" textLength="66">--       --</text>
+<text x="228" y="981" textLength="60">-        -</text>
+<text x="228" y="993" textLength="66">:        --</text>
+<text x="228" y="1005" textLength="72">-         -:</text>
+<text x="228" y="1017" textLength="78">:          --</text>
+<text x="234" y="1029" textLength="72">-          :</text>
+<text x="234" y="1041" textLength="6">:</text>
+<text x="234" y="1053" textLength="6">:</text>
+<text x="234" y="1065" textLength="12">::</text>
+</g>
+<g fill="url(#rim)" opacity="0.8">
+<text x="168" y="45" textLength="54">#***  #*+</text>
+<text x="132" y="57" textLength="120">*+*+  =++  ===+*+++*</text>
+<text x="108" y="69" textLength="168">+ *=  +++==  =**+= =*##+==+#</text>
+<text x="90" y="81" textLength="216">* = ++    +*+    +**+  ==+**+   =* #</text>
+<text x="78" y="93" textLength="240">***   *+    =       =**+=+===++++    **#</text>
+<text x="72" y="105" textLength="258">+**   +*+   +          *#*+==   +*++    +**</text>
+<text x="60" y="117" textLength="282">*++#+   +*++               **++    +***+=  =*++</text>
+<text x="54" y="129" textLength="294">*==#*=  =+#*                  ++++=+++* #+=   +*+</text>
+<text x="48" y="141" textLength="312">*  +*+  ==**                    *+ ==++++**+====+**#</text>
+<text x="42" y="153" textLength="324">*   +*=  ==+*                     *==++=  +**+++++*#**</text>
+<text x="42" y="165" textLength="330">=  +#*+=++++                       **===== ++**++=+*#**</text>
+<text x="30" y="177" textLength="348">##   +**++++++*                      **+++==  +**+++==*#+#</text>
+<text x="30" y="189" textLength="348">**=+=+**+ =++++                      **+    ++++*+++   **=</text>
+<text x="24" y="201" textLength="354">**+   +**+==+==+                      +#**+   +++*#*+   +#*</text>
+<text x="24" y="213" textLength="342">+*+    +++=+++==*                   =+**  +    +#   **+++</text>
+<text x="24" y="225" textLength="288">=*=   ++*=    =+*##                ==+**  #++++#</text>
+<text x="24" y="237" textLength="336">+*+++++**+    =+*# *+                  *    **         #</text>
+<text x="24" y="249" textLength="144">* #*+++*  *+===++#  *+++</text>
+<text x="24" y="261" textLength="300">*  *+++*##*+=   =*                               *</text>
+<text x="30" y="273" textLength="294">* *+++***++      *                              *</text>
+<text x="30" y="285" textLength="108">*#*+=++*    ***+ *</text>
+<text x="36" y="297" textLength="360">+*+=+*                                                     #</text>
+<text x="60" y="309" textLength="336">#                                                      *</text>
+<text x="390" y="321" textLength="6">+</text>
+<text x="396" y="333" textLength="6">=</text>
+<text x="42" y="345" textLength="360">*     #                       *               *            *</text>
+<text x="42" y="357" textLength="360">*          #                  #               *            *</text>
+<text x="42" y="369" textLength="360">+          *                                               *</text>
+<text x="42" y="381" textLength="360">++         **                                           *  *</text>
+<text x="48" y="393" textLength="354">+                                     ##    *          +  +</text>
+<text x="48" y="405" textLength="354">*                                           *          *  *</text>
+<text x="48" y="417" textLength="360">#                 #                                    *   +</text>
+<text x="48" y="429" textLength="360">##                 *                    #              ++  +</text>
+<text x="54" y="441" textLength="354">*                                           *          +  =</text>
+<text x="54" y="453" textLength="354">*        *+       *                          #*        +  +</text>
+<text x="54" y="465" textLength="354">+        *        *                          +*        *  #</text>
+<text x="60" y="477" textLength="330">+       *         *                          *        *</text>
+<text x="60" y="489" textLength="330">*       *         *                           *       #</text>
+<text x="60" y="501" textLength="330">+       *         *                           *       *</text>
+<text x="60" y="513" textLength="330">+  *              *                        +* *       +</text>
+<text x="60" y="525" textLength="330">*  *    *                                      *      +</text>
+<text x="66" y="537" textLength="324">* *    +                                             +</text>
+<text x="66" y="549" textLength="348"># #    *            *                                =  ##</text>
+<text x="78" y="561" textLength="336">#    +            *#     #                         =   *</text>
+<text x="78" y="573" textLength="336">*    +             #     *                  *      =+  *</text>
+<text x="78" y="585" textLength="336">*    *           # #     *                  **         *</text>
+<text x="78" y="597" textLength="336">+    *             #     *                   *         +</text>
+<text x="108" y="609" textLength="306">*             *     *                   **        +</text>
+<text x="108" y="621" textLength="312">*                                                 ++</text>
+<text x="66" y="633" textLength="342">*      +                                                +</text>
+<text x="66" y="645" textLength="348">*                                              ++       =+</text>
+<text x="66" y="657" textLength="294">*                     +                         *</text>
+<text x="66" y="669" textLength="300">* *                   +                          +</text>
+<text x="66" y="681" textLength="306">* +                    +                         **</text>
+<text x="66" y="693" textLength="312">* =                    +                          ++</text>
+<text x="66" y="705" textLength="366">+      +                   *                       +        =</text>
+<text x="66" y="717" textLength="372">*       +               *  *                       ++       ==</text>
+<text x="66" y="729" textLength="372">+       =             *    +                        +        +</text>
+<text x="66" y="741" textLength="378">=       =             *    *                                 ==</text>
+<text x="114" y="753" textLength="330">++             *   +                                  +</text>
+<text x="66" y="765" textLength="384">=        +             +   +                                   =</text>
+<text x="66" y="777" textLength="174">+        +=            +   ++</text>
+<text x="66" y="789" textLength="174">+                      +    +</text>
+<text x="66" y="801" textLength="174">+                      ++   +</text>
+<text x="66" y="813" textLength="174">+                       =   +</text>
+<text x="66" y="825" textLength="180">==                      =   ++</text>
+<text x="72" y="837" textLength="174">+                      =    +</text>
+<text x="210" y="849" textLength="42">=    ++</text>
+<text x="246" y="861" textLength="6">=</text>
+<text x="246" y="873" textLength="6">=</text>
+</g>
+<g fill="url(#rim)">
+<text x="138" y="45" textLength="108">%@@@@    %%   %@@@</text>
+<text x="114" y="57" textLength="162">%#%                    %@%@</text>
+<text x="96" y="69" textLength="204">@%                            %#%@</text>
+<text x="78" y="81" textLength="234">@@ #                                # @</text>
+<text x="66" y="93" textLength="264">@@                                        %@</text>
+<text x="60" y="105" textLength="282">@#                                           #@</text>
+<text x="48" y="117" textLength="300">@@                                               %</text>
+<text x="42" y="129" textLength="318">@@                                       #         #@</text>
+<text x="36" y="141" textLength="330">@%                                                    @</text>
+<text x="30" y="153" textLength="342">@#                                                      @</text>
+<text x="24" y="165" textLength="354">@%#                                                       @</text>
+<text x="24" y="177" textLength="360">@                                                          @</text>
+<text x="18" y="189" textLength="372">@#                                                          %@</text>
+<text x="18" y="201" textLength="372">@                                                           %@</text>
+<text x="18" y="213" textLength="372">%                 #                      ##       @@@     #@@@</text>
+<text x="18" y="225" textLength="372">%                                        ##      %@@@@@%%%@@@#</text>
+<text x="18" y="237" textLength="372">%                  #                      ###  %@%       #   %</text>
+<text x="18" y="249" textLength="372">@ #      ##        #%                  @@@@@@@@@%       @    %</text>
+<text x="18" y="261" textLength="378">@ #%               #                      %@@@@         %    %%</text>
+<text x="18" y="273" textLength="378">@# %                             @@@         @          %%    %</text>
+<text x="24" y="285" textLength="372">%        %@%#      #%@@      %@@@@          %    #           #</text>
+<text x="24" y="297" textLength="300">@#      %@@@%%%@@%%@@@@                     ##   @</text>
+<text x="30" y="309" textLength="342">@@@@# #%@@      #%@@@                       #   @       @</text>
+<text x="36" y="321" textLength="336">@@@@@@%%    #      @                       #   @       @</text>
+<text x="42" y="333" textLength="336">#     %    #      @                 #     #%  %        @</text>
+<text x="108" y="345" textLength="270">#      @                        %           %</text>
+<text x="78" y="357" textLength="300">#           @    %                   @@          #</text>
+<text x="78" y="369" textLength="306">%           @    @                    @ #         #</text>
+<text x="78" y="381" textLength="246">@            %   @                    %#%</text>
+<text x="78" y="393" textLength="246">@     #      #   @      %               %</text>
+<text x="78" y="405" textLength="246">%     @      #   %@     %         #     #</text>
+<text x="78" y="417" textLength="246">#     @           #     @          #    %</text>
+<text x="78" y="429" textLength="252">#     %           %      @              %%</text>
+<text x="78" y="441" textLength="252">%     #                  @               %</text>
+<text x="78" y="453" textLength="156">%                        %</text>
+<text x="78" y="465" textLength="156">#                        %</text>
+<text x="78" y="477" textLength="330">%                        %                            #</text>
+<text x="78" y="489" textLength="330">%                        %                            %</text>
+<text x="78" y="501" textLength="330">#                        %                            #</text>
+<text x="174" y="513" textLength="234">#        %                            #</text>
+<text x="174" y="525" textLength="234">#        %                            #</text>
+<text x="174" y="537" textLength="234">#        #                            #</text>
+<text x="174" y="549" textLength="60">#        #</text>
+<text x="66" y="561" textLength="120">%                  #</text>
+<text x="66" y="573" textLength="120">%                  #</text>
+<text x="66" y="585" textLength="6">#</text>
+<text x="66" y="597" textLength="126">%                  ##</text>
+<text x="66" y="609" textLength="126">%                   #</text>
+<text x="66" y="621" textLength="126">#                   #</text>
+<text x="192" y="657" textLength="6">#</text>
+<text x="192" y="669" textLength="6">#</text>
+<text x="192" y="681" textLength="6">#</text>
+<text x="192" y="693" textLength="12">##</text>
+<text x="198" y="705" textLength="6">#</text>
+<text x="198" y="717" textLength="6">#</text>
+</g>
+<g fill="url(#arms)" opacity="0.55">
+<text x="156" y="93" textLength="36">---==-</text>
+<text x="150" y="105" textLength="60">=      =-=</text>
+<text x="132" y="117" textLength="90">-             =</text>
+<text x="126" y="129" textLength="108">==               =</text>
+<text x="120" y="141" textLength="12">-=</text>
+<text x="120" y="153" textLength="126">=                   =</text>
+<text x="114" y="165" textLength="138">-                     -</text>
+<text x="120" y="177" textLength="132">-                    =</text>
+<text x="120" y="189" textLength="132">-                    =</text>
+<text x="120" y="201" textLength="132">-                    =</text>
+<text x="132" y="213" textLength="108">-=              =-</text>
+<text x="138" y="225" textLength="90">--            =</text>
+<text x="150" y="237" textLength="78">-=-         -</text>
+<text x="174" y="249" textLength="30">-= ==</text>
+<text x="282" y="273" textLength="6">-</text>
+<text x="282" y="285" textLength="6">-</text>
+<text x="138" y="321" textLength="6">-</text>
+<text x="144" y="345" textLength="114">=                :-</text>
+<text x="246" y="357" textLength="12">=-</text>
+<text x="252" y="369" textLength="12">--</text>
+<text x="150" y="381" textLength="120">=                  -</text>
+<text x="150" y="393" textLength="126">=                   :</text>
+<text x="150" y="405" textLength="162">:                    =    =</text>
+<text x="150" y="417" textLength="168">-                    =     =</text>
+<text x="276" y="429" textLength="6">:</text>
+<text x="150" y="441" textLength="132">=                    -</text>
+<text x="282" y="465" textLength="60">-        :</text>
+<text x="342" y="477" textLength="6">:</text>
+<text x="276" y="489" textLength="72">=          =</text>
+<text x="282" y="501" textLength="72">=-=       -:</text>
+<text x="156" y="513" textLength="144">:=         =         ==:</text>
+<text x="234" y="525" textLength="126">:         :         =</text>
+<text x="216" y="537" textLength="144">=   -        -         -</text>
+<text x="168" y="549" textLength="192">-      =-   --      ==   :     :</text>
+<text x="168" y="561" textLength="192">-       ==          ==    =    -</text>
+<text x="174" y="573" textLength="186">-                  ==-   :    =</text>
+<text x="168" y="585" textLength="6">-</text>
+<text x="168" y="597" textLength="54">-       =</text>
+<text x="168" y="609" textLength="204">=          -           =         =</text>
+<text x="168" y="621" textLength="210">=            ==   =     =        -:</text>
+<text x="168" y="633" textLength="210">--=           -   =      -   =    =</text>
+<text x="168" y="645" textLength="222">:-             -  -      =:        =:</text>
+<text x="168" y="657" textLength="222">:-=             +  ==     =:  =    -:</text>
+<text x="174" y="669" textLength="222">=--               -        :  -     -</text>
+<text x="174" y="681" textLength="228">==-            =  =         =        -</text>
+<text x="180" y="693" textLength="228">:-             :  -==            ===--</text>
+<text x="180" y="705" textLength="228">-     -=     --:  ---      ==        -</text>
+<text x="186" y="717" textLength="228">-=         =--:  -      -==--    =  =-</text>
+<text x="246" y="729" textLength="174">=-===   - =    =  =    :=  =-</text>
+<text x="204" y="741" textLength="222">=  = == ===-     -=      =     =   =-</text>
+<text x="210" y="753" textLength="222">- - -=   -      --     ---      =   :</text>
+<text x="216" y="765" textLength="222">=  =--=  =     -:=     ::       -  ==</text>
+<text x="216" y="777" textLength="228">-=  :     :     ::-    -          := =</text>
+<text x="222" y="789" textLength="216">-  -     -     ::-=   -.           -</text>
+<text x="228" y="801" textLength="216">- :-    =-      -    -             :</text>
+<text x="228" y="813" textLength="246">- =-:            -=  :               ---:</text>
+<text x="246" y="825" textLength="234">===    -      :-  -                :---</text>
+<text x="246" y="837" textLength="120">==-  ===-      -  =-</text>
+<text x="258" y="849" textLength="108">:-====--     -=--=</text>
+<text x="264" y="861" textLength="108">:=  = ==     -==--</text>
+<text x="264" y="873" textLength="108">:-     =-    = = =</text>
+<text x="270" y="885" textLength="102">=      -    -   =</text>
+<text x="270" y="897" textLength="108">- ==   =-    - =-:</text>
+<text x="282" y="909" textLength="96">::--  =:    ---:</text>
+<text x="276" y="921" textLength="108">:-==-= =-   -= =--</text>
+<text x="282" y="933" textLength="102">--==-==:   - ==--</text>
+<text x="288" y="945" textLength="96">====---   - =--=</text>
+<text x="294" y="957" textLength="96">-=-= =-   ---=--</text>
+<text x="294" y="969" textLength="96">--- =-    :-  =-</text>
+<text x="300" y="981" textLength="90">--  -:    :====</text>
+<text x="306" y="993" textLength="84">:= =:     --=-</text>
+<text x="312" y="1005" textLength="78">: =-      -=:</text>
+<text x="312" y="1017" textLength="24">:-::</text>
+<text x="318" y="1029" textLength="18">--:</text>
+<text x="318" y="1041" textLength="18">:--</text>
+<text x="324" y="1053" textLength="18">:::</text>
+</g>
+<g fill="url(#arms)" opacity="0.8">
+<text x="156" y="105" textLength="36">+*#+++</text>
+<text x="138" y="117" textLength="78">+**      *=+=</text>
+<text x="138" y="129" textLength="90">+**      #+=+*+</text>
+<text x="132" y="141" textLength="108">=****      #+++**=</text>
+<text x="126" y="153" textLength="114">++***#           #*</text>
+<text x="120" y="165" textLength="126">++#                *=</text>
+<text x="126" y="177" textLength="120">*                 *+</text>
+<text x="126" y="189" textLength="120">+#    **        +++=</text>
+<text x="126" y="201" textLength="120">++****+*     *+*+++=</text>
+<text x="144" y="213" textLength="84">++**#     #*++</text>
+<text x="150" y="225" textLength="72">=++*     #**</text>
+<text x="168" y="237" textLength="72">+***##+++ *=</text>
+<text x="186" y="249" textLength="66">+     #  #*</text>
+<text x="168" y="261" textLength="90">++ +*  *++++***</text>
+<text x="126" y="273" textLength="156">+      ++++* #*      *   +</text>
+<text x="126" y="285" textLength="156">+       +*       *    * **</text>
+<text x="162" y="297" textLength="126">*        #      #** #</text>
+<text x="156" y="309" textLength="138">*          *         #*</text>
+<text x="156" y="321" textLength="138">*             ++*    **</text>
+<text x="144" y="333" textLength="150">+  #   *   #    #=+ *   +</text>
+<text x="186" y="345" textLength="114">*  *#    +  #    *+</text>
+<text x="156" y="357" textLength="144">*       **    *  =*** *+</text>
+<text x="156" y="369" textLength="144">*#       #     +  + ##*+</text>
+<text x="162" y="381" textLength="144">+*            *+    +**+</text>
+<text x="186" y="393" textLength="120">+  *#       *    *#*</text>
+<text x="162" y="405" textLength="144">#**    #**     *+=   +*+</text>
+<text x="162" y="417" textLength="150">*  * ###*+    #  ++ + +*#</text>
+<text x="156" y="429" textLength="162">+      +* *+ *#*  *= * #***</text>
+<text x="156" y="441" textLength="162">+*+*   ** **       * *#   *</text>
+<text x="150" y="453" textLength="174">++ *    *   #  *    #=++*  #+</text>
+<text x="156" y="465" textLength="168">*    * +  #* +*+  ##* *##  *</text>
+<text x="156" y="477" textLength="186">*+  ** #**#  #++*#+#*+=##*  # +</text>
+<text x="156" y="489" textLength="180">*+ *#*   ***  *#++++ ++*#*   *</text>
+<text x="156" y="501" textLength="180">== ##* ***** +   #*+=   ##* *+</text>
+<text x="180" y="513" textLength="174">***# #*  =**    +   +++  = *+</text>
+<text x="162" y="525" textLength="192">++ ****  +=  *# #  *#+  =++*## +</text>
+<text x="162" y="537" textLength="192">=* +*#  * +   #  **##*   ++   **</text>
+<text x="180" y="549" textLength="174">+ + *  +    =*  *+      =+++=</text>
+<text x="174" y="561" textLength="180">=   ===   +  =++*+=       ++**</text>
+<text x="186" y="573" textLength="168">* ***** =   +*+==       +* +</text>
+<text x="174" y="585" textLength="186">+ + ***** +*   +**+==+    =*  =</text>
+<text x="174" y="597" textLength="192">+   *++ = +*+  +**+==++    =* *+</text>
+<text x="174" y="609" textLength="192">*#  ***+*  +++  =** #*     =*  +</text>
+<text x="174" y="621" textLength="192">=+ **#*#  *+      +# *+     +**+</text>
+<text x="186" y="633" textLength="186">*+*#=   #*+     +*  ++     +**=</text>
+<text x="180" y="645" textLength="198">=**+**++** *+    +###*+       +=+</text>
+<text x="186" y="657" textLength="192">=  *#*##+++++     ++***      =+=</text>
+<text x="204" y="669" textLength="186">+*#*  *==+=   +++++*+=     ***+</text>
+<text x="198" y="681" textLength="198">= +**  #+*+    =+=+****+     +++=</text>
+<text x="210" y="693" textLength="138">+*=* ****+      +*#***=</text>
+<text x="186" y="705" textLength="216">+* *=   **++        ***+=+      +===</text>
+<text x="204" y="717" textLength="198">* ++ *+=       +=+*+=          =+</text>
+<text x="204" y="729" textLength="204">*+== +=         = ***= ++       ++</text>
+<text x="210" y="741" textLength="204">+=    =           ++*=*+       +==</text>
+<text x="246" y="753" textLength="180">===         *+*++          +++</text>
+<text x="222" y="765" textLength="204">+     ++         +++++          ==</text>
+<text x="246" y="777" textLength="192">+*+++         =+*+             =</text>
+<text x="246" y="789" textLength="204">=++++          +++              ==</text>
+<text x="252" y="801" textLength="204">=+++         =+*=               ==</text>
+<text x="258" y="813" textLength="96">=++++         *+</text>
+<text x="264" y="825" textLength="90">=+=+         *+</text>
+<text x="264" y="837" textLength="90">++           =+</text>
+<text x="276" y="861" textLength="24">== =</text>
+<text x="276" y="873" textLength="90">+=+=+       = =</text>
+<text x="276" y="885" textLength="90">+=++*=      ===</text>
+<text x="276" y="897" textLength="84">=  +++       =</text>
+<text x="306" y="909" textLength="12">*=</text>
+<text x="312" y="921" textLength="54">=       =</text>
+<text x="354" y="933" textLength="6">=</text>
+<text x="354" y="945" textLength="6">=</text>
+<text x="318" y="957" textLength="6">+</text>
+<text x="312" y="969" textLength="66">=        ==</text>
+<text x="312" y="981" textLength="12">==</text>
+<text x="318" y="993" textLength="6">=</text>
+<text x="318" y="1005" textLength="6">=</text>
+</g>
+<g fill="url(#arms)">
+<text x="156" y="117" textLength="36">#%@@%%</text>
+<text x="156" y="129" textLength="36">#@@@@@</text>
+<text x="162" y="141" textLength="36">@@@@%%</text>
+<text x="162" y="153" textLength="66">#%@@%##%%%#</text>
+<text x="138" y="165" textLength="96">%%@@@@%@#@@@@@%%</text>
+<text x="132" y="177" textLength="102">%@@@@@@@@#%%%@@@%</text>
+<text x="138" y="189" textLength="84">##@%  #@@@%%%#</text>
+<text x="174" y="201" textLength="30">#@@@@</text>
+<text x="174" y="213" textLength="30">%@@@%</text>
+<text x="174" y="225" textLength="30">#%%%#</text>
+<text x="240" y="237" textLength="30">#@# #</text>
+<text x="168" y="249" textLength="72">#     @@@ #%</text>
+<text x="138" y="261" textLength="132">#@@@@  #  ##        %%</text>
+<text x="138" y="273" textLength="138">#@@@@     %     %#% @@%</text>
+<text x="162" y="285" textLength="108">@@  %@      %%@# #</text>
+<text x="168" y="297" textLength="114">#%%%%#%% %@@%@%   #</text>
+<text x="162" y="309" textLength="120">#%%%@@%#@% @%###@@@#</text>
+<text x="144" y="321" textLength="138">#  #%@%%@%#@%#%#   %@@%</text>
+<text x="156" y="333" textLength="132"># %@@ %%% %@#%     %@#</text>
+<text x="156" y="345" textLength="132">##%@% %#  # #%    %##%</text>
+<text x="162" y="357" textLength="126">#%% %##  % #@       #</text>
+<text x="168" y="369" textLength="108">## @%## %@%%%    #</text>
+<text x="174" y="381" textLength="108">% @%@%%%@@@%    ##</text>
+<text x="162" y="393" textLength="96">#%#  %@  % #%%##</text>
+<text x="192" y="405" textLength="60">%@    #@%#</text>
+<text x="168" y="417" textLength="96">#%        #%# %#</text>
+<text x="168" y="429" textLength="96">### %  #      %#</text>
+<text x="180" y="441" textLength="132">%#@  %   %%####    %@%</text>
+<text x="174" y="453" textLength="138">#%%# #%#  # #%#%     *#</text>
+<text x="168" y="465" textLength="150">#%# % #%      %#       ##</text>
+<text x="174" y="477" textLength="150">%  #    #              ##</text>
+<text x="192" y="489" textLength="138">##%    %            ###</text>
+<text x="192" y="501" textLength="132">#       #%%          #</text>
+<text x="204" y="513" textLength="72">#       #%%%</text>
+<text x="204" y="525" textLength="72">##      # ##</text>
+<text x="198" y="537" textLength="144">##       ##          #%#</text>
+<text x="198" y="549" textLength="78">#          ##</text>
+<text x="288" y="609" textLength="6">#</text>
+<text x="222" y="621" textLength="78">##          #</text>
+<text x="216" y="633" textLength="90">*##          ##</text>
+<text x="240" y="645" textLength="6">#</text>
+<text x="228" y="669" textLength="12">##</text>
+<text x="228" y="681" textLength="12">##</text>
+<text x="234" y="693" textLength="6">#</text>
+</g>
+</svg>

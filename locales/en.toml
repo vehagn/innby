@@ -472,6 +472,7 @@ style_hint = "How the event looks to its guests, on their own pages and where th
 # Over the ready-made looks.
 style_look = "Look"
 look_innby = "Innby"
+look_party = "Party"
 look_elegant = "Elegant"
 look_summer = "Summer"
 look_garden = "Garden party"

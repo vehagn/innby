@@ -9,7 +9,8 @@
  *   4. Layout       header, main and footer
  *   5. Components   button, field, card, notice, disclosure, facts, table, tabs,
  *                   tiles, status, QR code, icon, header controls, board
- *   6. Guests       the event's title, confetti, the guest list, the front page
+ *   6. Guests       the event's title, confetti, a look's scenery, the guest list, the
+ *                   front page
  *   7. Admin        the QR style form, the event's looks to choose from
  *   8. Utilities    hint, muted, small, visually hidden, honeypot
  *   9. Kept         what an event's own CSS can't switch off
@@ -129,10 +130,41 @@
 /* 2. Looks */
 
 /* What an event's pages can look like (`style::Look`, a block here for each; Innby's
-   own is the tokens above). A look is its tokens, and the confetti at most, so every
-   page and component works in all of them. A test holds each to the contrast the
-   tokens above have, in light and dark. The fonts are ones devices have: nothing is
-   loaded. */
+   own is the tokens above). A look is its tokens, the confetti, and what's behind the
+   page at most, so every page and component works in all of them. A test holds each to
+   the contrast the tokens above have, in light and dark. The fonts are ones devices
+   have: none are loaded. */
+
+/* A party at night, among a jellyfish, a galaxy and balloons (.scenery), whose colours
+   these are. */
+[data-look="party"] {
+  --bg: color-mix(in srgb, #fbf8ff var(--light), #07080f);
+  --surface: color-mix(in srgb, #ffffff var(--light), #11131f);
+  --text: color-mix(in srgb, #1a1730 var(--light), #f1f3ff);
+  --text-muted: color-mix(in srgb, #5d5878 var(--light), #9aa0c3);
+  --border: color-mix(in srgb, #e4dcf5 var(--light), #262a42);
+  --border-field: color-mix(in srgb, #857da3 var(--light), #6b72a0);
+  --accent: #6b3fd4;
+  --accent-text: color-mix(in srgb, #7a2fb0 var(--light), #ffb27a);
+  --festive-1: #2fd8e0;
+  --festive-2: #ffb84d;
+  --festive-3: #ff5fa8;
+  --festive-4: #9f7bff;
+  --backdrop: radial-gradient(
+    46rem 24rem at 50% -8rem,
+    color-mix(in srgb, #eadcff var(--light), #251a50),
+    transparent
+  );
+  --glow: 0 0 1.75rem color-mix(in srgb, transparent var(--light), #7a5cff);
+  --weight-display: 700;
+}
+
+/* It's dark on a light device too, unless the switch on the page says light. */
+:root:not([data-theme="light"])[data-look="party"],
+:root:not([data-theme="light"]) [data-look="party"] {
+  --light: 0%;
+  color-scheme: dark;
+}
 
 /* A printed card: ivory, a serif, thin gold, square corners. */
 [data-look="elegant"] {
@@ -1534,9 +1566,11 @@ button.vote[aria-pressed="true"] {
 .confetti i:nth-child(15) { --x: 92%; --d: 0.75s; --s: -1; }
 .confetti i:nth-child(16) { --x: 97%; --d: 0.35s; --t: 2.5s; }
 
-/* Snow, and bats among the scraps of paper. The code point after the snowflake asks
-   for the drawn one, which takes the piece's colour, rather than the emoji. */
+/* Snow, characters, and bats among the scraps of paper. The code point after the
+   snowflake asks for the drawn one, which takes the piece's colour, rather than the
+   emoji. */
 [data-look="christmas"] .confetti i,
+[data-look="party"] .confetti i,
 [data-look="halloween"] .confetti i:nth-child(4n + 1) {
   background: none;
   color: var(--tone);
@@ -1546,6 +1580,14 @@ button.vote[aria-pressed="true"] {
 [data-look="christmas"] .confetti i::before {
   content: "❄\fe0e";
 }
+
+[data-look="party"] .confetti i::before {
+  content: "*";
+  font-family: var(--font-mono);
+}
+
+[data-look="party"] .confetti i:nth-child(3n)::before { content: "@"; }
+[data-look="party"] .confetti i:nth-child(3n + 1)::before { content: "+"; }
 
 [data-look="halloween"] .confetti i:nth-child(4n + 1)::before {
   content: "🦇";
@@ -1557,6 +1599,168 @@ button.vote[aria-pressed="true"] {
   50% { transform: translate(calc(var(--s, 1) * -1rem), 50vh) rotate(calc(var(--s, 1) * 400deg)); }
   85% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(var(--s, 1) * 1rem), 100vh) rotate(calc(var(--s, 1) * 720deg)); }
+}
+
+/* What's behind the page in the Party look (_scenery.html). It stays where it is while
+   the page scrolls. --side is the room beside the page: on a phone only the margin,
+   where the stars still fit, but no picture does. */
+.scenery {
+  --side: max(var(--space-4), (100vw - var(--page)) / 2);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The smallest stars are dots, repeated at so many distances that no pattern shows.
+   They're fainter behind the text, where one could be taken for a full stop. */
+.scenery::before {
+  --star: color-mix(in srgb, #b3a2da var(--light), #868fc0);
+  --faint: rgb(0 0 0 / 0.3);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--star) 0.7px, transparent 1.4px),
+    radial-gradient(circle at 71% 38%, var(--star) 0.5px, transparent 1.2px),
+    radial-gradient(circle at 36% 82%, var(--star) 0.9px, transparent 1.6px),
+    radial-gradient(circle at 88% 63%, var(--star) 0.6px, transparent 1.3px),
+    radial-gradient(circle at 53% 7%, var(--star) 0.8px, transparent 1.5px);
+  background-size: 23rem 17rem, 13rem 29rem, 31rem 19rem, 19rem 23rem, 37rem 31rem;
+  mask-image: linear-gradient(
+    90deg,
+    #000 var(--side),
+    var(--faint) calc(var(--side) + var(--space-4)),
+    var(--faint) calc(100% - var(--side) - var(--space-4)),
+    #000 calc(100% - var(--side))
+  );
+}
+
+.jellyfish,
+.galaxy,
+.balloons {
+  position: absolute;
+  display: none;
+  width: calc(var(--side) - var(--space-7));
+  background: center / contain no-repeat;
+}
+
+/* A picture of so many small characters says little when it's much smaller than this. */
+@media (min-width: 62rem) {
+  .jellyfish,
+  .galaxy,
+  .balloons {
+    display: block;
+  }
+}
+
+.jellyfish {
+  inset: 9vh auto 3vh var(--space-4);
+  background-image: url("art/jellyfish.svg");
+  animation: swim 9s ease-in-out infinite alternate;
+}
+
+.galaxy {
+  inset: 6vh var(--space-4) auto auto;
+  height: 36vh;
+  background-image: url("art/galaxy.svg");
+  animation: turn 24s ease-in-out infinite alternate;
+}
+
+.balloons {
+  inset: auto var(--space-4) 2vh auto;
+  height: 52vh;
+  background-image: url("art/balloons.svg");
+  transform-origin: 50% 100%;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+
+/* Their colours are for the dark. In light they're turned about, each keeping its hue. */
+:root[data-theme="light"] :is(.jellyfish, .galaxy, .balloons) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@keyframes swim {
+  from { transform: translateY(1rem) rotate(-1.5deg); }
+  to { transform: translateY(-1rem) rotate(1.5deg); }
+}
+
+@keyframes turn {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+
+@keyframes sway {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+/* Every other star is on the right. Each has its place in the room at its side (--x) and
+   down the page (--y), and twinkles in its own time (--t, --d). */
+.stars i {
+  position: absolute;
+  top: var(--y);
+  left: calc((var(--side) - var(--space-4)) * var(--x) + var(--space-1));
+  font: normal var(--text-xs) / 1 var(--font-mono);
+  color: var(--tone, var(--text));
+  animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate;
+}
+
+.stars i:nth-child(even) {
+  right: calc((var(--side) - var(--space-4)) * var(--x) + var(--space-1));
+  left: auto;
+}
+
+.stars i::before { content: "+"; }
+.stars i:nth-child(3n)::before { content: "*"; }
+.stars i:nth-child(5n + 1)::before { content: "."; }
+.stars i:nth-child(4n + 1) { --tone: var(--festive-1); }
+.stars i:nth-child(6n + 2) { --tone: var(--festive-2); }
+.stars i:nth-child(7n) { --tone: var(--festive-3); }
+.stars i:nth-child(1) { --x: 0.06; --y: 9%; --d: -1.2s; }
+.stars i:nth-child(2) { --x: 0.9; --y: 5%; --t: 4.1s; }
+.stars i:nth-child(3) { --x: 0.93; --y: 13%; --t: 2.3s; --d: -0.7s; }
+.stars i:nth-child(4) { --x: 0.04; --y: 21%; --t: 3.7s; --d: -2.9s; }
+.stars i:nth-child(5) { --x: 0.02; --y: 33%; --t: 5.3s; --d: -1.9s; }
+.stars i:nth-child(6) { --x: 0.97; --y: 30%; --t: 2.9s; --d: -0.3s; }
+.stars i:nth-child(7) { --x: 0.96; --y: 47%; --t: 4.7s; --d: -3.1s; }
+.stars i:nth-child(8) { --x: 0.05; --y: 44%; --t: 2.6s; --d: -1.4s; }
+.stars i:nth-child(9) { --x: 0.1; --y: 58%; --t: 3.3s; --d: -2.2s; }
+.stars i:nth-child(10) { --x: 0.62; --y: 45%; --t: 5.9s; --d: -4.4s; }
+.stars i:nth-child(11) { --x: 0.88; --y: 71%; --t: 2.1s; --d: -0.9s; }
+.stars i:nth-child(12) { --x: 0.02; --y: 66%; --t: 4.3s; --d: -2.5s; }
+.stars i:nth-child(13) { --x: 0.03; --y: 83%; --t: 3.9s; --d: -0.5s; }
+.stars i:nth-child(14) { --x: 0.95; --y: 79%; --t: 2.7s; --d: -1.7s; }
+.stars i:nth-child(15) { --x: 0.55; --y: 94%; --t: 4.9s; --d: -3.6s; }
+.stars i:nth-child(16) { --x: 0.12; --y: 91%; --t: 3.1s; --d: -2.7s; }
+
+@keyframes twinkle {
+  from { opacity: 0.9; }
+  to { opacity: 0.1; }
+}
+
+/* It's there for a second in every twenty or so. */
+.shooting-star {
+  position: absolute;
+  top: 16%;
+  left: 100%;
+  font: normal var(--text-s) / 1 var(--font-mono);
+  color: var(--text);
+  opacity: 0;
+  animation: shoot 23s linear 5s infinite;
+}
+
+.shooting-star::before {
+  content: "*~=---- - -  -";
+  white-space: pre;
+}
+
+@keyframes shoot {
+  0% { opacity: 0; transform: rotate(-22deg); }
+  1% { opacity: 0.8; }
+  5% { opacity: 0; transform: rotate(-22deg) translateX(-75vw); }
+  100% { opacity: 0; transform: rotate(-22deg) translateX(-75vw); }
 }
 
 /* The guest list: a name a line, each after a star. */

@@ -1,8 +1,9 @@
 //! What both listeners share, the public site's and the admin UI's: serving with
 //! timeouts and graceful shutdown, security headers, CSRF protection, rate limits,
-//! cookies, rendering templates and the stylesheet, the icon, gzip where it's safe, the
-//! request's language, and counting requests for the metrics.
+//! cookies, rendering templates and the stylesheet, its pictures, the icon, gzip where
+//! it's safe, the request's language, and counting requests for the metrics.
 
+pub mod art;
 mod compress;
 pub mod cookie;
 mod csrf;

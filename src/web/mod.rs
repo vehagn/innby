@@ -182,6 +182,7 @@ pub(crate) fn routers(config: Config, db: PgPool) -> (Router, Option<Router>) {
             languages::scope,
         ))
         .route(paths::STYLESHEET, get(http::stylesheet))
+        .route(paths::ART, get(http::art::show))
         .route(paths::EVENT_STYLESHEET, get(style::show))
         .route(paths::FAVICON, get(http::icon::svg))
         .route(paths::FAVICON_ICO, get(http::icon::ico))

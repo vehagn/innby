@@ -1,5 +1,5 @@
-//! Gzip, for the responses that are safe to compress: the stylesheet and the privacy
-//! notice, which hold no secret and nothing a visitor put there.
+//! Gzip, for the responses that are safe to compress: the stylesheet, its pictures and
+//! the privacy notice, which hold no secret and nothing a visitor put there.
 //!
 //! Every other page holds a link, which is a guest's or a group's key, and many also show
 //! what someone typed, such as a name signed up through a group link. Compressing both

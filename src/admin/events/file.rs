@@ -266,9 +266,9 @@ const HEADER: &str = "\
 # question to guests, by language, and choices its choices, a list by language;
 # open_questions are those guests answer in their own words, a list by language. qr is
 # the style of the QR codes: shape (square, rounded, dots), color, and icon (none, heart,
-# star, emoji). style is how the pages look to guests: look (innby, elegant, summer, garden,
-# christmas, halloween, neon), title_emoji, whether the look's emoji stand beside the
-# title, ascii_title, whether the title is drawn as ASCII art, and css, the host's own,
+# star, emoji). style is how the pages look to guests: look (innby, party, elegant, summer,
+# garden, christmas, halloween, neon), title_emoji, whether the look's emoji stand beside
+# the title, ascii_title, whether the title is drawn as ASCII art, and css, the host's own,
 # which may not load anything.
 
 ";
