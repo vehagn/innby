@@ -1512,7 +1512,7 @@ button.vote[aria-pressed="true"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-4);
   margin: 0 0 var(--space-7);
 }
 
@@ -1528,15 +1528,15 @@ button.vote[aria-pressed="true"] {
   filter: drop-shadow(var(--glow));
 }
 
-/* A phone has no room beside it, so the emoji go above. */
+/* On a phone every pixel the emoji take is one the letters lose, so they're smaller and
+   closer. */
 @container (max-width: 30rem) {
   .title-art {
-    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
-  .title-art svg {
-    flex: 1 0 100%;
-    order: 1;
+  .title-art .title-emoji {
+    font-size: 1.25rem;
   }
 }
 

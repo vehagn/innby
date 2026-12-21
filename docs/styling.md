@@ -70,7 +70,7 @@ It's light or dark as the guest's device is, unless you say otherwise.
 It takes the place of the title at the top of the event's page and of a group's sign-up
 page, in the colours of the look: the text's, and further down the accent's. The Style
 tab shows the event's own title in each kind of letters, to pick from. The look's emoji
-stand on either side of it, or above it on a phone, unless you've unticked theirs.
+stand on either side of it, unless you've unticked theirs.
 
 | With serifs | Code | |
 |---|---|---|
