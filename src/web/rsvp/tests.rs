@@ -45,7 +45,7 @@ async fn guest_answers_through_their_link(db: PgPool) {
 
     let html = body(site.get(&format!("/r/{link}?lang=en&notice=saved")).await).await;
     assert!(html.contains(&escape(&en().saved)));
-    assert!(html.contains(&en().answer(rsvp::Response::Attending, 2)));
+    assert!(html.contains(&escape(&en().answer(rsvp::Response::Attending, 2, 3))));
     assert!(!html.contains("You're invited!"));
     // The button that's their answer says so, on Update answer, where it's changed now.
     let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
@@ -89,7 +89,7 @@ async fn the_answer_gives_way_to_a_line_once_given(db: PgPool) {
     for shown in [format!("{page}&notice=saved"), page.clone()] {
         let html = body(site.get(&shown).await).await;
         assert!(
-            html.contains(&t.answer(rsvp::Response::Declined, 1)),
+            html.contains(&escape(&t.answer(rsvp::Response::Declined, 1, 1))),
             "{html}"
         );
         assert!(!shows_the_form(&html, &link), "{html}");
@@ -100,7 +100,7 @@ async fn the_answer_gives_way_to_a_line_once_given(db: PgPool) {
     site.close_answers().await;
     let html = body(site.get(&page).await).await;
     assert!(
-        html.contains(&t.answer(rsvp::Response::Declined, 1)),
+        html.contains(&escape(&t.answer(rsvp::Response::Declined, 1, 1))),
         "{html}"
     );
     assert!(html.contains(&escape(&t.answers_closed)), "{html}");

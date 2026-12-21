@@ -140,7 +140,7 @@ pub(super) struct RsvpPage<'a> {
     event: EventView<'a>,
     links: GuestLinks,
     rsvp: &'a Rsvp,
-    /// The guest's current answer, e.g. "Coming · 2 people".
+    /// The guest's current answer, e.g. "I'm coming · 3 people".
     status: String,
     /// Whether they're coming, and so are offered the event for their calendar.
     attending: bool,
@@ -189,7 +189,7 @@ impl<'a> RsvpPage<'a> {
             event: EventView::new(event, lang),
             links,
             rsvp,
-            status: t.answer(rsvp.response, rsvp.party_size),
+            status: t.answer(rsvp.response, rsvp.party_size, rsvp.max_party_size),
             attending: rsvp.response == rsvp::Response::Attending,
             declined: rsvp.response == rsvp::Response::Declined,
             answer_on: None,

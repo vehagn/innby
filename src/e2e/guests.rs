@@ -38,7 +38,7 @@ async fn an_invited_household_answers_and_shows_on_the_guest_list(db: PgPool) {
     kari.press(&t.attend)
         .await
         .expect(&t.saved)
-        .expect(&t.answer(Response::Attending, 3))
+        .expect(&t.answer(Response::Attending, 3, 3))
         .expect_not(&t.how_many);
     // Once answered, the Event tab leads to the form on Update answer.
     kari.click(&t.change_answer)
@@ -102,12 +102,12 @@ async fn a_guest_hides_their_name_then_declines(db: PgPool) {
     // her answer, with a link to change it on Update answer.
     kari.click(&t.tab_event)
         .await
-        .expect(&t.answer(Response::Attending, 1))
+        .expect(&t.answer(Response::Attending, 1, 2))
         .expect_not(&t.decline);
     kari.click(&t.change_answer).await;
     kari.press(&t.decline)
         .await
-        .expect(&t.answer(Response::Declined, 1));
+        .expect(&t.answer(Response::Declined, 1, 2));
     kari.click(&t.tab_guests)
         .await
         .expect_not(&t.more_guests(1));
@@ -389,5 +389,5 @@ async fn a_guest_answers_and_writes_on_the_board_from_one_page(db: PgPool) {
         .await
         .expect(&t.board_posted)
         .expect("Who brings cake?")
-        .expect(&t.answer(Response::Attending, 1));
+        .expect(&t.answer(Response::Attending, 1, 2));
 }

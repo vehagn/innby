@@ -117,7 +117,7 @@ async fn guest_joins_and_gets_their_link(db: PgPool) {
     assert!(html.contains(&escape(&t.save_link_title)));
     let path = target.split('?').next().unwrap();
     assert!(html.contains(&format!(r#"value="https://fest.example.com{path}""#)));
-    assert!(html.contains(&t.answer(rsvp::Response::Attending, 1)));
+    assert!(html.contains(&escape(&t.answer(rsvp::Response::Attending, 1, 2))));
     // The sign-up asked for a name alone, so the answer's form is left open below, to
     // say how many are coming.
     assert!(html.contains(r#"value="attending_plus_one""#), "{html}");

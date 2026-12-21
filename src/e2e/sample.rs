@@ -38,7 +38,7 @@ async fn the_sample_shows_on_the_pages(db: PgPool) {
     let mut kari = world.browser();
     kari.open(&kari_link)
         .await
-        .expect(&t.answer(Response::Attending, 2));
+        .expect(&t.answer(Response::Attending, 2, 2));
     kari.click(&t.tab_guests)
         .await
         .expect("Mari Bakke")

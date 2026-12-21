@@ -90,7 +90,7 @@ pub fn compose(
     }
     let (when, answer) = (
         lang.format_when(&event.starts_at, event.ends_at.as_ref()),
-        t.answer(rsvp.response, rsvp.party_size),
+        t.answer(rsvp.response, rsvp.party_size, rsvp.max_party_size),
     );
     // What the event is now, read as the mail goes out.
     let about_event = matches!(kind, Kind::Reminder | Kind::EventChanged);

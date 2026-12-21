@@ -39,7 +39,7 @@ struct Welcome {
     title: String,
     when: String,
     name: String,
-    /// Their answer, e.g. "Coming · 2 people".
+    /// Their answer, e.g. "I'm coming · 3 people".
     status: String,
     page: String,
     /// For forgetting it again.
@@ -101,7 +101,11 @@ pub async fn index(State(state): State<AppState>, lang: Lang, headers: HeaderMap
             title: event.title(lang).to_owned(),
             when: lang.format_date(&event.starts_at),
             name: guest.rsvp.name.clone(),
-            status: t.answer(guest.rsvp.response, guest.rsvp.party_size),
+            status: t.answer(
+                guest.rsvp.response,
+                guest.rsvp.party_size,
+                guest.rsvp.max_party_size,
+            ),
             page: paths::localized(&paths::path(paths::RSVP, &guest.link), lang),
             invitation: guest.rsvp.id,
             shared: guests

@@ -45,7 +45,7 @@ pub(super) struct YouPage<'a> {
     rsvp: &'a Rsvp,
     /// Whether the answer may still change: not after the event's answers close.
     accepts_answers: bool,
-    /// The guest's current answer, e.g. "Coming · 2 people".
+    /// The guest's current answer, e.g. "I'm coming · 3 people".
     status: String,
     /// Whether they're coming, or have said they aren't: the answer's button shows
     /// which is theirs.
@@ -89,7 +89,7 @@ impl<'a> YouPage<'a> {
             links,
             rsvp,
             accepts_answers,
-            status: t.answer(rsvp.response, rsvp.party_size),
+            status: t.answer(rsvp.response, rsvp.party_size, rsvp.max_party_size),
             attending: rsvp.response == Answer::Attending,
             declined: rsvp.response == Answer::Declined,
             answer_on: Some(ON),

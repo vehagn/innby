@@ -34,7 +34,7 @@ async fn someone_signs_up_through_a_group_link_and_keeps_their_own(db: PgPool) {
     per.press(&t.join_button)
         .await
         .expect(&t.save_link_title)
-        .expect(&t.answer(Response::Attending, 1));
+        .expect(&t.answer(Response::Attending, 1, 2));
     let own_link = per.page().url.split('?').next().unwrap().to_owned();
     assert!(own_link.starts_with(&world.site("/r/")), "{own_link}");
     // Then says on his own page, where the answer's form is left open, that he brings
@@ -43,7 +43,7 @@ async fn someone_signs_up_through_a_group_link_and_keeps_their_own(db: PgPool) {
     per.press(&t.attend_plus_one)
         .await
         .expect(&t.saved)
-        .expect(&t.answer(Response::Attending, 2));
+        .expect(&t.answer(Response::Attending, 2, 2));
 
     // His own link works on another device; the group's link only signs people up.
     let mut laptop = world.browser();

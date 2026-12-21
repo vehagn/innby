@@ -66,7 +66,7 @@ async fn the_host_creates_an_event_invites_to_it_and_deletes_it(db: PgPool) {
         .expect(&t.when);
     kari.press(&t.attend)
         .await
-        .expect(&t.answer(Response::Attending, 1));
+        .expect(&t.answer(Response::Attending, 1, 2));
 
     // The host moves it, to a time between the quarter hours, which the Details tab's
     // form sends too and keeps as typed; Kari's page follows.

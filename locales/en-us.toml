@@ -46,10 +46,9 @@ changed_notice = "The time or place changed after you RSVPed. Check it above, an
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = "A file with the time and place for your phone or computer calendar. If plans change, add it again."
 saved = "Saved!"
-answer_attending = "Going"
-answer_declined = "Not going"
 how_many = "How many?"
 attend = "I'm going"
+attend_plus_one = "I'm going, plus one"
 decline = "Can't go"
 reply_by = "RSVP by {deadline}"
 answers_closed = "RSVPs are closed. Ask the host if something changed."

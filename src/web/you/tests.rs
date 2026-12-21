@@ -153,7 +153,7 @@ async fn a_guest_changes_their_whole_answer_here(db: PgPool) {
     assert_eq!(saved.answers, ["Vi kjører"]);
     let html = body(site.get(&page).await).await;
     assert!(html.contains("Vi kjører</textarea>"), "{html}");
-    assert!(html.contains(&en().answer(rsvp::Response::Attending, 2)));
+    assert!(html.contains(&escape(&en().answer(rsvp::Response::Attending, 2, 3))));
 }
 
 #[sqlx::test]

@@ -82,9 +82,8 @@ pub struct Messages {
     pub add_to_calendar: String,
     pub saved: String,
     pub your_answer: String,
+    /// For one who hasn't answered; one who has is shown the button they pressed.
     pub answer_pending: String,
-    pub answer_attending: String,
-    pub answer_declined: String,
     pub how_many: String,
     /// "{n} person".
     pub people_one: String,
@@ -746,18 +745,17 @@ impl Messages {
         }
     }
 
-    /// A guest's answer, e.g. "Coming · 2 people".
-    pub fn answer(&self, response: Response, party_size: i32) -> String {
-        match response {
-            Response::Pending => self.answer_pending.clone(),
-            Response::Attending => {
-                format!(
-                    "{} · {}",
-                    self.answer_attending,
-                    self.people_count(party_size)
-                )
+    /// A guest's answer in the words of the button they pressed, e.g. "I'm coming, plus
+    /// one", with how many where the form has a list to say it: "I'm coming · 3 people".
+    pub fn answer(&self, response: Response, party_size: i32, max_party_size: i32) -> String {
+        match (response, party_size, max_party_size) {
+            (Response::Pending, ..) => self.answer_pending.clone(),
+            (Response::Declined, ..) => self.decline.clone(),
+            (Response::Attending, _, 1) | (Response::Attending, 1, 2) => self.attend.clone(),
+            (Response::Attending, _, 2) => self.attend_plus_one.clone(),
+            (Response::Attending, ..) => {
+                format!("{} · {}", self.attend, self.people_count(party_size))
             }
-            Response::Declined => self.answer_declined.clone(),
         }
     }
 }
@@ -813,20 +811,29 @@ mod tests {
     }
 
     #[test]
+    fn says_an_answer_as_its_button_does() {
+        let (nb, zh) = (Lang::NB.messages(), Lang::ZH_HANS.messages());
+        let coming = |size, max| nb.answer(Response::Attending, size, max);
+        assert_eq!(coming(1, 1), "Jeg kommer");
+        assert_eq!(coming(1, 2), "Jeg kommer");
+        assert_eq!(coming(2, 2), "Jeg kommer og tar med +1");
+        // More than two are picked from a list, which the button doesn't repeat.
+        assert_eq!(coming(1, 3), "Jeg kommer · 1 person");
+        assert_eq!(coming(3, 4), "Jeg kommer · 3 personer");
+        assert_eq!(zh.answer(Response::Attending, 3, 3), "我会参加 · 3 人");
+        assert_eq!(nb.answer(Response::Declined, 2, 2), "Jeg kan ikke");
+        assert_eq!(nb.answer(Response::Pending, 1, 2), "Ikke svart ennå");
+    }
+
+    #[test]
     fn counts_people() {
-        let [nb, nn, en, us, zh] =
-            [Lang::NB, Lang::NN, Lang::EN, Lang::EN_US, Lang::ZH_HANS].map(Lang::messages);
+        let [nb, nn, en, us] = [Lang::NB, Lang::NN, Lang::EN, Lang::EN_US].map(Lang::messages);
         let gb = Lang::EN_GB.messages();
         assert_eq!(en.people_count(1), "1 person");
         assert_eq!(gb.people_count(1), "1 guest");
         assert_eq!(nb.people_count(3), "3 personer");
         assert_eq!(nn.people_count(3), "3 personar");
         assert_eq!(us.people_count(2), "2 people");
-        assert_eq!(zh.answer(Response::Attending, 3), "参加 · 3 人");
-        assert_eq!(en.answer(Response::Attending, 2), "Coming · 2 people");
-        assert_eq!(gb.answer(Response::Attending, 2), "Attending · 2 guests");
-        assert_eq!(us.answer(Response::Attending, 2), "Going · 2 people");
-        assert_eq!(nb.answer(Response::Declined, 2), "Kommer ikke");
         assert_eq!(en.more_guests(3), "+ 3 more");
         assert_eq!(en.invitation_count(1), "1 invitation");
         assert_eq!(nn.invitation_count(4), "4 invitasjonar");
