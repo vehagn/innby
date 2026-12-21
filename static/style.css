@@ -1419,9 +1419,28 @@ button.vote[aria-pressed="true"] {
   container-type: inline-size;
 }
 
+/* As wide as when and where need to stay on a line each, if the page has the room. */
 .hero .facts {
+  width: fit-content;
+  min-width: min(26rem, 100%);
+  max-width: 100%;
   margin: 0 auto;
   text-align: left;
+}
+
+/* On a phone the labels give up room, so the day mostly fits on a line and the time on
+   the next. */
+@container (max-width: 26rem) {
+  .hero .facts div {
+    grid-template-columns: 3.5rem 1fr;
+    gap: var(--space-3);
+  }
+}
+
+/* Words kept on one line if they fit on one: the event's day, and its time, so a narrow
+   page breaks the line between the two, not in the middle of either. */
+.together {
+  display: inline-block;
 }
 
 /* The hero's width sizes the title (cqi), so its longest word fits on a line between

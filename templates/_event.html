@@ -15,14 +15,14 @@
           `calendar` is set by the page that includes this one. #}
       {% if let Some(calendar) = calendar %}
       <dd class="with-action">
-        <time datetime="{{ event.starts_at_iso }}">{{ event.when }}</time>
+        <time datetime="{{ event.starts_at_iso }}"><span class="together">{{ event.day }}</span>{% if !event.time.is_empty() %} <span class="together">{{ event.time }}</span>{% endif %}</time>
         <a class="icon-link" href="{{ calendar }}" rel="nofollow" aria-label="{{ t.add_to_calendar }}" aria-describedby="calendar-hint">
           {{ crate::icons::CALENDAR_PLUS|safe }}
           <span class="tooltip" id="calendar-hint"><strong>{{ t.add_to_calendar }}</strong> {{ t.calendar_hint }}</span>
         </a>
       </dd>
       {% else %}
-      <dd><time datetime="{{ event.starts_at_iso }}">{{ event.when }}</time></dd>
+      <dd><time datetime="{{ event.starts_at_iso }}"><span class="together">{{ event.day }}</span>{% if !event.time.is_empty() %} <span class="together">{{ event.time }}</span>{% endif %}</time></dd>
       {% endif %}
     </div>
     {% if !event.location.is_empty() %}

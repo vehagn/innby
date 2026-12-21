@@ -42,8 +42,11 @@ pub struct EventView<'a> {
     pub title_size: &'static str,
     pub description: &'a str,
     pub location: &'a str,
-    /// When it starts, and ends if it has a set end.
-    pub when: String,
+    /// When it starts, and ends if it has a set end: the day, then the time.
+    pub day: String,
+    /// Apart from the day, so a line that's too short breaks between them. Empty in a
+    /// language that writes the two as one.
+    pub time: String,
     pub starts_at_iso: String,
     pub rsvp_deadline: Option<String>,
 }
@@ -51,12 +54,17 @@ pub struct EventView<'a> {
 impl<'a> EventView<'a> {
     pub fn new(event: &'a Details, lang: Lang) -> Self {
         let title = event.title(lang);
+        let (day, time) = day_and_time(
+            &lang.format_when(&event.starts_at, event.ends_at.as_ref()),
+            event.starts_at.year(),
+        );
         Self {
             title,
             title_size: title_size(title),
             description: event.description(lang),
             location: &event.location,
-            when: lang.format_when(&event.starts_at, event.ends_at.as_ref()),
+            day,
+            time,
             // As RFC 3339 has it, for `<time datetime>`.
             starts_at_iso: event.starts_at.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string(),
             rsvp_deadline: event
@@ -65,6 +73,21 @@ impl<'a> EventView<'a> {
                 .map(|deadline| lang.format_date(deadline)),
         }
     }
+}
+
+/// When an event is, parted after the starting day's year, where every language that puts
+/// a space between a day and a time has it.
+fn day_and_time(when: &str, year: i16) -> (String, String) {
+    let year = year.to_string();
+    when.find(&year)
+        .and_then(|at| {
+            let after = at + year.len();
+            when[after..].find(' ').map(|space| after + space)
+        })
+        .map_or_else(
+            || (when.to_owned(), String::new()),
+            |space| (when[..space].to_owned(), when[space + 1..].to_owned()),
+        )
 }
 
 /// The class that sizes a title by its longest word, so that word fits on a line
@@ -381,6 +404,27 @@ pub fn guest_tabs(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parts_the_day_from_the_time() {
+        let parts = |when, year| {
+            let (day, time) = day_and_time(when, year);
+            format!("{day}|{time}")
+        };
+        assert_eq!(
+            parts("lørdag 30. januar 2027 kl. 18:00 til 23:00", 2027),
+            "lørdag 30. januar 2027|kl. 18:00 til 23:00"
+        );
+        assert_eq!(
+            parts("Mon, Jan 25, 2027, 7:00 PM – 1:00 AM", 2027),
+            "Mon, Jan 25, 2027,|7:00 PM – 1:00 AM"
+        );
+        // Without a space, it stays whole.
+        assert_eq!(
+            parts("2027年1月30日（星期六）18:00至23:00", 2027),
+            "2027年1月30日（星期六）18:00至23:00|"
+        );
+    }
 
     #[test]
     fn sizes_a_title_by_its_longest_word() {
