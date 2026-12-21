@@ -185,6 +185,7 @@ mod tests {
         let pages = Style {
             look: Look::Garden,
             color_scheme: Some(Theme::Auto),
+            ascii_art: false,
             title_emoji: false,
             ascii_title: Some(Lettering::Arcade),
             css: ".title {\n  color: green;\n}".into(),

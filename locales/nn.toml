@@ -470,6 +470,8 @@ style_scheme = "Lyst eller mørkt"
 style_scheme_look = "Det som passar utsjånaden"
 style_scheme_device = "Det eininga til gjesten føretrekkjer"
 style_scheme_hint = "Slik er sidene når ein gjest opnar dei første gong. Gjesten kan alltid byte, øvst på sida. Fest er laga for mørkt, og dei andre utsjånadene følgjer eininga til gjesten."
+style_ascii_art = "Vis ASCII-kunsten til utsjånaden"
+style_ascii_art_hint = "Bilete laga av teikn, ved sida av innhaldet på sida. På ein telefon står dei fleste under det."
 style_title_emoji = "Vis emojiar ved sida av tittelen"
 # Over the letters the title can be drawn in, and no such letters.
 style_ascii_title = "Tittelen som ASCII-kunst"

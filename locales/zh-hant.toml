@@ -426,6 +426,8 @@ style_scheme = "淺色或深色"
 style_scheme_look = "適合該外觀的配色"
 style_scheme_device = "跟隨賓客的裝置"
 style_scheme_hint = "賓客首次開啟頁面時的配色。賓客隨時可以在頁面頂端切換。「派對」外觀專為深色設計，其他外觀則跟隨賓客的裝置。"
+style_ascii_art = "顯示該外觀的 ASCII 藝術畫"
+style_ascii_art_hint = "由字元拼成的圖畫，位於頁面內容兩側；在手機上則大多位於內容下方。"
 style_title_emoji = "在標題兩側顯示表情符號"
 # Over the letters the title can be drawn in, and no such letters.
 style_ascii_title = "以 ASCII 藝術字顯示標題"

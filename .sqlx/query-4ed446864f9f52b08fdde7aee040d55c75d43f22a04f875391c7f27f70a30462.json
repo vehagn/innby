@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "update event set look = $2, color_scheme = $3, title_emoji = $4, ascii_title = $5,\n             css = $6\n         where id = $1",
+  "query": "update event set look = $2, color_scheme = $3, ascii_art = $4, title_emoji = $5,\n             ascii_title = $6, css = $7\n         where id = $1",
   "describe": {
     "columns": [],
     "parameters": {
@@ -20,11 +20,12 @@
           }
         },
         "Bool",
+        "Bool",
         "Text",
         "Text"
       ]
     },
     "nullable": []
   },
-  "hash": "4f98fc3078d895a7d86b8cd211318b8a0be8b854d3a0710555090a508f45ecab"
+  "hash": "4ed446864f9f52b08fdde7aee040d55c75d43f22a04f875391c7f27f70a30462"
 }

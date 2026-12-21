@@ -1,6 +1,7 @@
 //! How an event's pages look to its guests: one of the looks the stylesheet has
-//! (`Look`), light or dark to start with, the title as ASCII art if the host picks letters
-//! for it (`ascii`), and the host's own CSS on top, if they write any, which `css` checks.
+//! (`Look`), with or without its pictures, light or dark to start with, the title as ASCII
+//! art if the host picks letters for it (`ascii`), and the host's own CSS on top, if they
+//! write any, which `css` checks.
 //!
 //! An event's pages find out whose they are from the link in their address, so its style
 //! is installed for the request then (`PageStyle`), as its languages are, and the base
@@ -111,6 +112,8 @@ pub struct Style {
     /// Whether the pages start light, dark or as the guest's device is; none for what
     /// suits the look. A guest who picks another with the switch has that instead.
     pub color_scheme: Option<Theme>,
+    /// Whether the look's pictures, in ASCII art, are around the page.
+    pub ascii_art: bool,
     /// Whether the look's emoji stand beside the event's title.
     pub title_emoji: bool,
     /// The letters the event's title is drawn in as ASCII art, where it can be; none for
@@ -125,6 +128,7 @@ impl Default for Style {
         Self {
             look: Look::default(),
             color_scheme: None,
+            ascii_art: true,
             title_emoji: true,
             ascii_title: None,
             css: String::new(),
@@ -145,6 +149,7 @@ pub struct PageStyle {
     pub look: Look,
     /// The colour scheme it's in unless the guest picks another (`Theme::current`).
     pub theme: Theme,
+    pub ascii_art: bool,
     pub title_emoji: bool,
     pub ascii_title: Option<Lettering>,
     /// The address of the event's own CSS, if it has any. A stylesheet of its own rather
@@ -156,8 +161,12 @@ pub struct PageStyle {
 }
 
 impl Default for PageStyle {
+    /// For the pages that are no event's: plain, without any pictures.
     fn default() -> Self {
-        Style::default().into()
+        Self {
+            ascii_art: false,
+            ..Style::default().into()
+        }
     }
 }
 
@@ -167,6 +176,7 @@ impl From<Style> for PageStyle {
         Self {
             look: style.look,
             theme: style.theme(),
+            ascii_art: style.ascii_art,
             title_emoji: style.title_emoji,
             ascii_title: style.ascii_title,
             css: None,
@@ -207,6 +217,12 @@ impl PageStyle {
     /// The emoji on either side of the event's title, unless its host does without.
     pub fn emoji(&self) -> Option<(&'static str, &'static str)> {
         self.title_emoji.then(|| self.look.emoji())
+    }
+
+    /// Whether pictures stand below the page where there's no room beside it, and the page
+    /// has one of its own above when and where. Party's go away there, all but its stars.
+    pub fn pictured(&self) -> bool {
+        self.ascii_art && self.look == Look::Housewarming
     }
 
     /// The event's title as ASCII art, if its host wants it so and it can be drawn.

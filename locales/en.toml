@@ -490,6 +490,8 @@ style_scheme = "Light or dark"
 style_scheme_look = "What suits the look"
 style_scheme_device = "What the guest's device prefers"
 style_scheme_hint = "How a guest first gets the pages. They can always switch, at the top of the page. Party is made for the dark, and the other looks go by the guest's device."
+style_ascii_art = "Show the look's ASCII art"
+style_ascii_art_hint = "Pictures made of characters, beside the page. On a phone most of them stand below it."
 style_title_emoji = "Show emoji beside the title"
 # Over the letters the title can be drawn in, and no such letters.
 style_ascii_title = "The title as ASCII art"

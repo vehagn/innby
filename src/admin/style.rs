@@ -1,7 +1,7 @@
-//! An event's Style tab (`admin/style.html`): the look its pages have for guests, light
-//! or dark to start with, the letters its title is drawn in as ASCII art, if any, its
-//! host's own CSS on top, and one of those pages with a made-up guest to see it on. The
-//! CSS reaches that page alone, never the admin UI's own.
+//! An event's Style tab (`admin/style.html`): the look its pages have for guests, with its
+//! pictures or without, light or dark to start with, the letters its title is drawn in as
+//! ASCII art, if any, its host's own CSS on top, and one of those pages with a made-up
+//! guest to see it on. The CSS reaches that page alone, never the admin UI's own.
 
 use askama::Template;
 use axum::{
@@ -101,7 +101,8 @@ pub(super) struct StyleForm {
     /// Empty for what suits the look.
     #[serde(default)]
     color_scheme: String,
-    /// A ticked box.
+    /// Ticked boxes.
+    ascii_art: Option<String>,
     title_emoji: Option<String>,
     /// Empty for a title in plain text.
     #[serde(default)]
@@ -120,6 +121,7 @@ pub(super) async fn edit(
     let sent = Style {
         look: form.look,
         color_scheme: Theme::from_code(&form.color_scheme),
+        ascii_art: form.ascii_art.is_some(),
         title_emoji: form.title_emoji.is_some(),
         ascii_title: Lettering::from_code(&form.ascii_title),
         // As `css::check` counts its lines, so the one it names is the one shown.
@@ -144,10 +146,11 @@ pub(super) async fn edit(
         style.theme().code(),
         !style.css.is_empty(),
     );
-    let title_emoji = style.title_emoji;
+    let (ascii_art, title_emoji) = (style.ascii_art, style.title_emoji);
     let ascii_title = style.ascii_title.map(Lettering::code);
     tracing::info!(
-        event = %id, look, theme, title_emoji, ascii_title, own_css, "event style saved"
+        event = %id, look, theme, ascii_art, title_emoji, ascii_title, own_css,
+        "event style saved"
     );
     Ok(saved(paths::EVENT_STYLE, id))
 }

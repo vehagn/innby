@@ -2,7 +2,7 @@
 
 Each event can look its own to its guests: on their personal pages, and on the pages
 where a group signs up. A host sets it on the event's **Style** tab, under *Settings*,
-in five parts:
+in six parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
    another), *Party*, *Housewarming*, *Elegant*, *Summer*, *Garden party*, *Christmas*,
@@ -12,11 +12,13 @@ in five parts:
 2. **Light or dark**, which the pages start in. Unless you say, it's what suits the look:
    dark for *Party*, and for the others whichever the guest's device prefers. A guest can
    always switch, at the top of the page.
-3. **The emoji beside the title**, unless you untick the box.
-4. **The title as ASCII art**, unless you leave it in plain text: letters put together
+3. **The look's ASCII art**, the pictures made of characters around the page, unless you
+   untick the box. The rest of the look stays without them.
+4. **The emoji beside the title**, unless you untick that one.
+5. **The title as ASCII art**, unless you leave it in plain text: letters put together
    from characters, as on the bulletin boards and in the text files of the 1990s, of any
    of [14 kinds](#a-title-as-ascii-art) from *Elegant* to *Scary*.
-5. **Your own CSS**, if you want more. It goes on top of the look.
+6. **Your own CSS**, if you want more. It goes on top of the look.
 
 *See the saved style* shows the event's page as a guest who hasn't answered yet sees it,
 light or dark as they'd first get it. A style goes along when an event is copied, and into
@@ -26,6 +28,7 @@ its file:
 [style]
 look = "christmas"
 color_scheme = "dark"
+ascii_art = true
 title_emoji = true
 ascii_title = "calligraphy"
 css = '''

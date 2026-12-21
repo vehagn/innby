@@ -18,7 +18,11 @@ fn form(look: &str, css: &str) -> String {
             })
             .collect()
     };
-    format!("look={}&title_emoji=yes&css={}", encode(look), encode(css))
+    format!(
+        "look={}&ascii_art=yes&title_emoji=yes&css={}",
+        encode(look),
+        encode(css)
+    )
 }
 
 #[sqlx::test]
@@ -135,6 +139,27 @@ async fn the_page_to_see_it_on_has_a_guests_colour_scheme(db: PgPool) {
             );
             assert!(html.contains(&choice), "{choice}: {html}");
         }
+    }
+}
+
+#[sqlx::test]
+async fn leaves_out_the_looks_pictures(db: PgPool) {
+    let admin = Admin::new(db);
+    let page = format!("{}/style", admin.event().await);
+    let preview = format!("{page}/preview");
+    let ticked = r#"name="ascii_art" value="yes" aria-describedby="art-hint" checked"#;
+    for (sent, shown) in [
+        (form("party", ""), true),
+        (form("party", "").replace("&ascii_art=yes", ""), false),
+    ] {
+        let response = admin.post(&page, &sent).await;
+        assert_eq!(location(&response), format!("{page}?saved"));
+        let html = body(admin.get(&page).await).await;
+        assert_eq!(html.contains(ticked), shown, "{html}");
+        let html = body(admin.get(&preview).await).await;
+        assert_eq!(html.contains("jellyfish"), shown, "{html}");
+        // The rest of the look stays.
+        assert!(html.contains(r#"data-look="party""#), "{html}");
     }
 }
 

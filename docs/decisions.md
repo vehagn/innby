@@ -145,5 +145,6 @@ main steps, oldest first:
     from *Elegant* to *Scary*.
 36. *Housewarming*, a look with the party on one floor of a block of flats and a cat among
     the moving boxes, by night in the dark and by day in light.
+37. A switch for a look's pictures, for hosts who like its colours and want a quiet page.
 
 `git log` has the details.

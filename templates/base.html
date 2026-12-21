@@ -14,7 +14,7 @@
   {% if let Some(css) = style.css %}<link rel="stylesheet" href="{{ css }}">{% endif %}
   {% include "_icons.html" %}
 </head>
-<body>
+<body{% if style.pictured() %} class="pictured"{% endif %}>
   <header>
     <a class="brand" href="{{ prefix }}{{ lang.home() }}">Innby</a>
     {% include "_header_controls.html" %}

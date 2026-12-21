@@ -476,6 +476,9 @@ pub struct AdminMessages {
     pub style_scheme_look: String,
     pub style_scheme_device: String,
     pub style_scheme_hint: String,
+    /// The look's pictures around the page, and where that is.
+    pub style_ascii_art: String,
+    pub style_ascii_art_hint: String,
     pub style_title_emoji: String,
     /// Over the letters the title can be drawn in, and no such letters.
     pub style_ascii_title: String,

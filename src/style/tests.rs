@@ -137,6 +137,7 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
     let neon = Style {
         look: Look::stored("neon"),
         color_scheme: Some(Theme::Dark),
+        ascii_art: false,
         title_emoji: false,
         ascii_title: Some(Lettering::Elegant),
         css: String::new(),
@@ -144,6 +145,7 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
     let style = PageStyle::of_event(event, neon, Some("abc123"));
     assert_eq!((style.look, style.theme), (Look::Neon, Theme::Dark));
     assert_eq!(style.emoji(), None);
+    assert!(!style.ascii_art);
     assert!(style.title_art("Fest").is_some());
     let path = paths::path(paths::EVENT_STYLESHEET, event);
     assert_eq!(style.css, Some(format!("{path}?v=abc123")));
@@ -156,7 +158,9 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
     assert_eq!(PageStyle::current(), PageStyle::default());
 
     let plain = PageStyle::of_event(event, Style::default(), None);
-    assert_eq!(plain, PageStyle::default());
+    assert_eq!(plain, Style::default().into());
+    // The front page and the privacy notice are plainer still.
+    assert!(plain.ascii_art && !PageStyle::default().ascii_art);
     assert_eq!(plain.emoji(), Some(Look::stored("no-such-look").emoji()));
     assert_eq!(plain.title_art("Fest"), None);
 }

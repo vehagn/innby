@@ -1,6 +1,7 @@
 {#- What's behind the page in a look with more to it than colours: pictures at its sides,
-    and what moves among them. The stylesheet draws it all, and there's nothing in it to
-    read. #}
+    and what moves among them, unless the host does without. The stylesheet draws it all,
+    and there's nothing in it to read. #}
+{% if style.ascii_art %}
 {% match style.look %}
 {% when crate::style::Look::Party %}
 <div class="scenery" aria-hidden="true">
@@ -16,3 +17,4 @@
 <div class="lights" aria-hidden="true"></div>
 {% when _ %}
 {% endmatch %}
+{% endif %}

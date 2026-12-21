@@ -22,6 +22,7 @@
 //! [style]
 //! look = "christmas"
 //! color_scheme = "dark"
+//! ascii_art = true
 //! title_emoji = true
 //! ascii_title = "calligraphy"
 //! css = ".title { letter-spacing: 0.05em }"
@@ -156,6 +157,9 @@ pub struct StyleEntry {
     /// Light, dark or as the guest's device is; left out for what suits the look.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color_scheme: Option<Theme>,
+    /// Whether the look's pictures are around the page.
+    #[serde(default = "with_ascii_art")]
+    pub ascii_art: bool,
     /// Whether the look's emoji stand beside the title.
     #[serde(default = "with_emoji")]
     pub title_emoji: bool,
@@ -165,6 +169,11 @@ pub struct StyleEntry {
     /// The host's own CSS, which may load nothing.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub css: String,
+}
+
+/// As every look with pictures did before there was a choice, unless the file says otherwise.
+fn with_ascii_art() -> bool {
+    Style::default().ascii_art
 }
 
 /// As every title is, unless the file says otherwise.
@@ -274,11 +283,12 @@ const HEADER: &str = "\
 # star, emoji). style is how the pages look to guests: look (innby, party, housewarming,
 # elegant, summer, garden, christmas, halloween, neon), color_scheme, what they start in:
 # light, dark, or auto for what the guest's device prefers; without it, what suits the
-# look, which is dark for party and auto for the others. title_emoji is whether the look's
-# emoji stand beside the title. ascii_title is the letters the title is drawn in as ASCII
-# art (elegant, calligraphy, engraved, poster, pearls, typewriter, scary, modern, slanted,
-# fine-line, shadow, light-bulbs, dollar-signs, arcade); without it, it's in plain text.
-# css is the host's own, which may not load anything.
+# look, which is dark for party and auto for the others. ascii_art is whether the look's
+# pictures are around the page, and title_emoji whether its emoji stand beside the title.
+# ascii_title is the letters the title is drawn in as ASCII art (elegant, calligraphy,
+# engraved, poster, pearls, typewriter, scary, modern, slanted, fine-line, shadow,
+# light-bulbs, dollar-signs, arcade); without it, it's in plain text. css is the host's
+# own, which may not load anything.
 
 ";
 
@@ -332,6 +342,7 @@ impl EventFile {
             style: Some(StyleEntry {
                 look: style.look,
                 color_scheme: style.color_scheme,
+                ascii_art: style.ascii_art,
                 title_emoji: style.title_emoji,
                 ascii_title: style.ascii_title,
                 css: style.css.clone(),
@@ -426,6 +437,7 @@ impl EventFile {
             pages: self.style.map(|style| Style {
                 look: style.look,
                 color_scheme: style.color_scheme,
+                ascii_art: style.ascii_art,
                 title_emoji: style.title_emoji,
                 ascii_title: style.ascii_title,
                 css: style.css,
@@ -515,6 +527,7 @@ mod tests {
         let style = Style {
             look: Look::Christmas,
             color_scheme: Some(Theme::Dark),
+            ascii_art: false,
             title_emoji: false,
             ascii_title: Some(Lettering::FineLine),
             css: ".title {\n  content: \"\\2014 ''' \";\n}".into(),
@@ -560,20 +573,21 @@ mod tests {
         assert!(
             toml.contains(
                 "[style]\nlook = \"christmas\"\ncolor_scheme = \"dark\"\n\
-                 title_emoji = false\nascii_title = \"fine-line\"\ncss = "
+                 ascii_art = false\ntitle_emoji = false\nascii_title = \"fine-line\"\ncss = "
             ),
             "{toml}"
         );
         assert_eq!(EventFile::parse(&toml).unwrap(), file);
-        // A file that says nothing of the emoji has them, one that says nothing of light or
+        // A file that says nothing of the pictures or the emoji has them, one that says nothing of light or
         // dark has what suits the look, and one that names no letters has a plain title.
         let silent = toml
+            .replace("ascii_art = false\n", "")
             .replace("title_emoji = false\n", "")
             .replace("color_scheme = \"dark\"\n", "")
             .replace("ascii_title = \"fine-line\"\n", "");
         let read = EventFile::parse(&silent).unwrap();
         let style_read = read.style.as_ref().unwrap();
-        assert!(style_read.title_emoji);
+        assert!(style_read.ascii_art && style_read.title_emoji);
         assert_eq!(style_read.color_scheme, None);
         assert_eq!(style_read.ascii_title, None);
         for unset in ["color_scheme =", "ascii_title ="] {

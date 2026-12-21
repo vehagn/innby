@@ -173,6 +173,26 @@ async fn some_looks_have_scenery_and_each_its_own(db: PgPool) {
 }
 
 #[sqlx::test]
+async fn a_look_can_do_without_its_pictures(db: PgPool) {
+    let site = Site::new(db);
+    let (_, link) = site.invite("Kari", 2).await;
+    let event = site.event().await.id;
+    for look in Look::ALL {
+        let style = Style {
+            look,
+            ascii_art: false,
+            ..Style::default()
+        };
+        db::style::save(&site.db, event, &style).await.unwrap();
+        let html = body(site.get(&format!("/r/{link}")).await).await;
+        assert!(html.contains(&format!(r#"data-look="{}""#, look.code())));
+        for part in ["scenery", "lights", "pictured"] {
+            assert!(!html.contains(part), "{}: {html}", look.code());
+        }
+    }
+}
+
+#[sqlx::test]
 async fn an_events_title_can_be_ascii_art(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 2).await;

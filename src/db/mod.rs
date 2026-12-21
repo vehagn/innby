@@ -120,6 +120,10 @@ mod tests {
             9,
             "ecb651b7e9c4ab23ec04b99800ae266e4d0895af648deeb161a478d15438196c851dd4cbe6a445a68f4db967e406da4e",
         ),
+        (
+            10,
+            "136251db7248efa852a6ad12e80579a32a8caa4b62354a55f4383852df5f38b7ffcbdca3ca7ae6acc81b49d100247275",
+        ),
     ];
 
     #[test]

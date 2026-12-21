@@ -560,6 +560,7 @@ erDiagram
         board_state board "off, hidden, hosts, open"
         text look "how its pages look"
         color_scheme color_scheme "null for what suits the look"
+        boolean ascii_art
         boolean title_emoji
         text ascii_title "its letters, or null"
         text css "the host's own"

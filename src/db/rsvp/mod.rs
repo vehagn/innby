@@ -321,8 +321,8 @@ pub async fn find_with_events(
             array(select g.game from event_game g where g.event_id = e.id order by g.game)
                 as "games!",
             e.board as "board: BoardState",
-            e.look, e.color_scheme as "color_scheme: Theme", e.title_emoji, e.ascii_title,
-            e.css_version
+            e.look, e.color_scheme as "color_scheme: Theme", e.ascii_art, e.title_emoji,
+            e.ascii_title, e.css_version
         from rsvp r join event e on e.id = r.event_id
         where r.id = any($1)
         "#,
@@ -336,6 +336,7 @@ pub async fn find_with_events(
             let style = Style {
                 look: Look::stored(&row.look),
                 color_scheme: row.color_scheme,
+                ascii_art: row.ascii_art,
                 title_emoji: row.title_emoji,
                 ascii_title: Lettering::stored(row.ascii_title.as_deref()),
                 css: String::new(),

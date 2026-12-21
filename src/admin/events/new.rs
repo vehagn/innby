@@ -190,6 +190,7 @@ fn carried_looks(fields: &HashMap<String, String>) -> Looks {
         Some(Style {
             look: Look::from_code(get("look")?)?,
             color_scheme: get("color_scheme").and_then(Theme::from_code),
+            ascii_art: get("ascii_art").is_some(),
             title_emoji: get("title_emoji").is_some(),
             ascii_title: get("ascii_title").and_then(Lettering::from_code),
             css: get("css").unwrap_or_default().to_owned(),
