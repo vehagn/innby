@@ -1,0 +1,340 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 1440" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A mirror ball and its beams (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<radialGradient id="glow0g0"><stop stop-color="#9b5cff" stop-opacity="0.35"/><stop offset="1" stop-color="#9b5cff" stop-opacity="0"/></radialGradient>
+<g id="a">
+<text xml:space="preserve" x="192" y="9" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="21" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="33" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="45" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="57" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="69" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="81" textLength="6">|</text>
+<text xml:space="preserve" x="192" y="93" textLength="6">|</text>
+<text xml:space="preserve" x="180" y="105" textLength="18">[=]</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="270" y="189" textLength="12">++</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="222" y="225" textLength="6">#</text>
+<text xml:space="preserve" x="192" y="285" textLength="12">**</text>
+<text xml:space="preserve" x="186" y="297" textLength="6">*</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="162" y="129" textLength="6">@</text>
+<text xml:space="preserve" x="246" y="153" textLength="6">#</text>
+<text xml:space="preserve" x="234" y="165" textLength="12">%%</text>
+<text xml:space="preserve" x="120" y="189" textLength="90">@           @@@</text>
+<text xml:space="preserve" x="132" y="225" textLength="90">@@            #</text>
+<text xml:space="preserve" x="114" y="249" textLength="6">%</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="276" y="213" textLength="6">+</text>
+<text xml:space="preserve" x="204" y="297" textLength="6">+</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="264" y="165" textLength="6">*</text>
+<text xml:space="preserve" x="168" y="285" textLength="6">#</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="144" y="129" textLength="6">@</text>
+<text xml:space="preserve" x="228" y="141" textLength="6">%</text>
+<text xml:space="preserve" x="192" y="165" textLength="12">@@</text>
+<text xml:space="preserve" x="192" y="213" textLength="18">%%%</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="174" y="117" textLength="48">||||||||</text>
+<text xml:space="preserve" x="150" y="129" textLength="96">|| | | | | | |||</text>
+<text xml:space="preserve" x="138" y="141" textLength="114">|| |  | |  |  | | |</text>
+<text xml:space="preserve" x="120" y="153" textLength="150">|| | |  |  |  |  |  | | |</text>
+<text xml:space="preserve" x="114" y="165" textLength="162">|| |  |  |  |  |   |  | | |</text>
+<text xml:space="preserve" x="108" y="177" textLength="174">|| |  |  |   |  |   |  |  | |</text>
+<text xml:space="preserve" x="114" y="189" textLength="174">| |  |  |   |   |  |   | |  :</text>
+<text xml:space="preserve" x="102" y="201" textLength="186">|   |  |  |   |   |  |   |  |:|</text>
+<text xml:space="preserve" x="102" y="213" textLength="186">|   |  |  |   |   |  |   |  | |</text>
+<text xml:space="preserve" x="102" y="225" textLength="186">| | |  |  |   |   |  |   |:||:|</text>
+<text xml:space="preserve" x="108" y="237" textLength="174">|| |  |  |   |   |  |  |  |:|</text>
+<text xml:space="preserve" x="120" y="249" textLength="162">| | |      |  |   | -|.:|::</text>
+<text xml:space="preserve" x="126" y="261" textLength="150">| | |  |  |  |  | +|..|:.</text>
+<text xml:space="preserve" x="126" y="273" textLength="138">|| | | |  |  |  |:|.:||</text>
+<text xml:space="preserve" x="138" y="285" textLength="114">||| | | |  |+|+| ||</text>
+<text xml:space="preserve" x="162" y="297" textLength="72">|||| || ||||</text>
+</g>
+<g id="i">
+<text xml:space="preserve" x="252" y="141" textLength="6">#</text>
+<text xml:space="preserve" x="258" y="153" textLength="6">-</text>
+<text xml:space="preserve" x="252" y="165" textLength="6">=</text>
+<text xml:space="preserve" x="252" y="177" textLength="24">## *</text>
+<text xml:space="preserve" x="246" y="189" textLength="18">= -</text>
+<text xml:space="preserve" x="240" y="201" textLength="30">## --</text>
+<text xml:space="preserve" x="234" y="213" textLength="18">=--</text>
+<text xml:space="preserve" x="234" y="225" textLength="18">---</text>
+<text xml:space="preserve" x="234" y="237" textLength="12">--</text>
+<text xml:space="preserve" x="210" y="249" textLength="30">=-- :</text>
+<text xml:space="preserve" x="120" y="261" textLength="114">=           =- #* *</text>
+<text xml:space="preserve" x="180" y="273" textLength="42">= =- -:</text>
+<text xml:space="preserve" x="180" y="285" textLength="6">=</text>
+</g>
+<g id="j">
+<text xml:space="preserve" x="174" y="129" textLength="42">@ % @ #</text>
+<text xml:space="preserve" x="150" y="141" textLength="96">@ %%   ##      +</text>
+<text xml:space="preserve" x="132" y="153" textLength="108">@ %    @@    ** %%</text>
+<text xml:space="preserve" x="126" y="165" textLength="102"># ## @@ ##    **+</text>
+<text xml:space="preserve" x="120" y="177" textLength="126">* @@    @@@ @@ **+ +=</text>
+<text xml:space="preserve" x="108" y="189" textLength="138">*      #*         @% +=</text>
+<text xml:space="preserve" x="108" y="201" textLength="132">*** ** ** @@@ *++ %% #</text>
+<text xml:space="preserve" x="114" y="213" textLength="72">@@ @@ ** ***</text>
+<text xml:space="preserve" x="108" y="225" textLength="78">%         +*+</text>
+<text xml:space="preserve" x="120" y="237" textLength="90">+    ++ +++ +==</text>
+<text xml:space="preserve" x="126" y="249" textLength="78">+ + %%%%%% ==</text>
+<text xml:space="preserve" x="132" y="261" textLength="54">= % %% ==</text>
+<text xml:space="preserve" x="138" y="273" textLength="42"># = = =</text>
+</g>
+<g id="k">
+<text xml:space="preserve" x="252" y="237" textLength="12">*+</text>
+<text xml:space="preserve" x="234" y="285" textLength="6">+</text>
+</g>
+<g id="l">
+<text xml:space="preserve" x="132" y="141" textLength="54">@       @</text>
+<text xml:space="preserve" x="156" y="153" textLength="12">@@</text>
+<text xml:space="preserve" x="168" y="189" textLength="18">@@@</text>
+<text xml:space="preserve" x="216" y="213" textLength="12">%%</text>
+<text xml:space="preserve" x="120" y="225" textLength="90">@           %%%</text>
+</g>
+<g id="m">
+<text xml:space="preserve" x="264" y="213" textLength="6">+</text>
+</g>
+<g id="n">
+<text xml:space="preserve" x="258" y="213" textLength="6">+</text>
+<text xml:space="preserve" x="216" y="237" textLength="12">##</text>
+<text xml:space="preserve" x="156" y="285" textLength="6">#</text>
+</g>
+<g id="o">
+<text xml:space="preserve" x="222" y="129" textLength="6">@</text>
+<text xml:space="preserve" x="210" y="141" textLength="12">@@</text>
+<text xml:space="preserve" x="192" y="153" textLength="12">@@</text>
+<text xml:space="preserve" x="150" y="177" textLength="12">@@</text>
+<text xml:space="preserve" x="132" y="189" textLength="12">@@</text>
+<text xml:space="preserve" x="108" y="213" textLength="6">%</text>
+<text xml:space="preserve" x="150" y="225" textLength="12">@%</text>
+<text xml:space="preserve" x="132" y="237" textLength="12">%%</text>
+</g>
+<g id="p">
+<text xml:space="preserve" x="366" y="93" textLength="6">'</text>
+<text xml:space="preserve" x="336" y="117" textLength="36">::: :'</text>
+<text xml:space="preserve" x="330" y="129" textLength="24">::::</text>
+<text xml:space="preserve" x="306" y="141" textLength="18">+:+</text>
+</g>
+<g id="q">
+<text xml:space="preserve" x="288" y="153" textLength="6">+</text>
+</g>
+<g id="r">
+<text xml:space="preserve" x="306" y="417" textLength="12">..</text>
+<text xml:space="preserve" x="288" y="429" textLength="42">. ... .</text>
+<text xml:space="preserve" x="300" y="441" textLength="30">..  .</text>
+<text xml:space="preserve" x="294" y="453" textLength="6">.</text>
+<text xml:space="preserve" x="294" y="465" textLength="6">.</text>
+</g>
+<g id="s">
+<text xml:space="preserve" y="129" textLength="18">' '</text>
+<text xml:space="preserve" y="141" textLength="36">' ' ::</text>
+<text xml:space="preserve" x="6" y="153" textLength="54">: '::::::</text>
+<text xml:space="preserve" x="54" y="165" textLength="18">:++</text>
+<text xml:space="preserve" x="258" y="333" textLength="6">+</text>
+<text xml:space="preserve" x="258" y="345" textLength="6">+</text>
+<text xml:space="preserve" x="258" y="357" textLength="24">:: :</text>
+<text xml:space="preserve" x="264" y="381" textLength="30">:' ''</text>
+<text xml:space="preserve" x="270" y="393" textLength="30">'' ''</text>
+<text xml:space="preserve" x="300" y="405" textLength="6">'</text>
+<text xml:space="preserve" x="276" y="417" textLength="30">.'. .</text>
+</g>
+<g id="t">
+<text xml:space="preserve" x="72" y="165" textLength="6">+</text>
+<text xml:space="preserve" x="246" y="321" textLength="6">+</text>
+</g>
+<g id="u">
+<text xml:space="preserve" x="6" y="369" textLength="12">..</text>
+<text xml:space="preserve" x="18" y="405" textLength="6">.</text>
+</g>
+<g id="v">
+<text xml:space="preserve" x="90" y="309" textLength="12">+:</text>
+<text xml:space="preserve" x="66" y="321" textLength="24">:  :</text>
+<text xml:space="preserve" x="54" y="333" textLength="30">:':::</text>
+<text xml:space="preserve" x="42" y="345" textLength="24">'' '</text>
+<text xml:space="preserve" x="18" y="357" textLength="42">.. '' '</text>
+<text xml:space="preserve" x="24" y="369" textLength="18">..'</text>
+<text xml:space="preserve" x="36" y="381" textLength="6">.</text>
+</g>
+<g id="w">
+<text xml:space="preserve" x="114" y="285" textLength="6">+</text>
+<text xml:space="preserve" x="96" y="297" textLength="12">++</text>
+</g>
+<g id="x">
+<text xml:space="preserve" x="222" y="129" textLength="6">@</text>
+<text xml:space="preserve" x="132" y="141" textLength="90">@  |    @    @@</text>
+<text xml:space="preserve" x="144" y="153" textLength="60">-*-@    @@</text>
+<text xml:space="preserve" x="150" y="165" textLength="6">|</text>
+<text xml:space="preserve" x="150" y="177" textLength="108">@@               |</text>
+<text xml:space="preserve" x="168" y="189" textLength="96">@@@          -*-</text>
+<text xml:space="preserve" x="252" y="201" textLength="6">|</text>
+<text xml:space="preserve" x="108" y="213" textLength="162">@                 @@     @@</text>
+<text xml:space="preserve" x="120" y="225" textLength="90">@           @@@</text>
+<text xml:space="preserve" x="132" y="237" textLength="96">@@            @@</text>
+<text xml:space="preserve" x="156" y="285" textLength="84">@            @</text>
+</g>
+<g id="y">
+<text xml:space="preserve" x="132" y="441" textLength="12">..</text>
+<text xml:space="preserve" x="132" y="453" textLength="36">.. ...</text>
+<text xml:space="preserve" x="126" y="465" textLength="48">..     .</text>
+<text xml:space="preserve" x="162" y="477" textLength="6">.</text>
+</g>
+<g id="z">
+<text xml:space="preserve" x="168" y="345" textLength="12">+:</text>
+<text xml:space="preserve" x="168" y="357" textLength="6">:</text>
+<text xml:space="preserve" x="156" y="369" textLength="18">: :</text>
+<text xml:space="preserve" x="156" y="381" textLength="6">:</text>
+<text xml:space="preserve" x="144" y="405" textLength="30">' ':'</text>
+<text xml:space="preserve" x="144" y="417" textLength="30">'''''</text>
+<text xml:space="preserve" x="138" y="429" textLength="24">.. '</text>
+<text xml:space="preserve" x="162" y="441" textLength="6">.</text>
+</g>
+<g id="aa">
+<text xml:space="preserve" x="174" y="321" textLength="6">*</text>
+<text xml:space="preserve" x="168" y="333" textLength="12">++</text>
+</g>
+<g id="ab">
+<text xml:space="preserve" x="6" y="237" textLength="60">:: ::  :++</text>
+<text xml:space="preserve" x="12" y="249" textLength="30">: ::+</text>
+<text xml:space="preserve" y="261" textLength="12">''</text>
+<text xml:space="preserve" x="312" y="273" textLength="18">+ :</text>
+<text xml:space="preserve" x="330" y="285" textLength="36">+::: :</text>
+<text xml:space="preserve" x="348" y="297" textLength="24">: :'</text>
+<text xml:space="preserve" x="360" y="309" textLength="12">::</text>
+</g>
+<g id="ac">
+<text xml:space="preserve" x="66" y="237" textLength="12">++</text>
+<text xml:space="preserve" x="294" y="261" textLength="6">*</text>
+<text xml:space="preserve" x="306" y="273" textLength="6">+</text>
+</g>
+<g id="ad">
+<text xml:space="preserve" x="48" y="9" textLength="6">.</text>
+<text xml:space="preserve" x="48" y="21" textLength="6">.</text>
+</g>
+<g id="ae">
+<text xml:space="preserve" x="72" y="9" textLength="6">.</text>
+<text xml:space="preserve" x="54" y="21" textLength="36">'   '.</text>
+<text xml:space="preserve" x="54" y="33" textLength="36">.''.''</text>
+<text xml:space="preserve" x="66" y="45" textLength="6">'</text>
+<text xml:space="preserve" x="78" y="57" textLength="30">: : :</text>
+<text xml:space="preserve" x="90" y="69" textLength="18">:::</text>
+<text xml:space="preserve" x="102" y="81" textLength="18">: :</text>
+<text xml:space="preserve" x="108" y="93" textLength="12">+:</text>
+</g>
+<g id="af">
+<text xml:space="preserve" x="120" y="105" textLength="12">+*</text>
+<text xml:space="preserve" x="132" y="117" textLength="6">*</text>
+</g>
+<g id="ag">
+<text xml:space="preserve" x="210" y="117" textLength="6">|</text>
+<text xml:space="preserve" x="162" y="129" textLength="60">@      -*-</text>
+<text xml:space="preserve" x="210" y="141" textLength="24">|  @</text>
+<text xml:space="preserve" x="246" y="153" textLength="6">@</text>
+<text xml:space="preserve" x="264" y="165" textLength="6">@</text>
+<text xml:space="preserve" x="120" y="189" textLength="162">@           @@@          @@</text>
+<text xml:space="preserve" x="192" y="213" textLength="90">@@@           @</text>
+<text xml:space="preserve" x="132" y="225" textLength="12">@@</text>
+<text xml:space="preserve" x="168" y="237" textLength="6">|</text>
+<text xml:space="preserve" x="114" y="249" textLength="66">@       -*-</text>
+<text xml:space="preserve" x="168" y="261" textLength="6">|</text>
+<text xml:space="preserve" x="168" y="285" textLength="36">@   @@</text>
+<text xml:space="preserve" x="186" y="297" textLength="6">@</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="372" height="480" viewBox="0 0 372 480">
+<circle cx="196" cy="206" r="176" fill="url(#glow0g0)"/>
+<path d="M292 206L291 221L287 236L282 250L274 262L264 274L252 284L240 292L226 297L211 301L196 302L181 301L166 297L152 292L140 284L128 274L118 262L110 250L105 236L101 221L100 206L101 191L105 176L110 162L118 150L128 138L140 128L152 120L166 115L181 111L196 110L211 111L226 115L240 120L252 128L264 138L274 150L282 162L287 176L291 191z" fill="#3c4470"/>
+<use href="#a" fill="#948dc1"/>
+<use href="#b" fill="#7be6ff" opacity="0.4"/>
+<use href="#c" fill="#7be6ff" opacity="0.7"/>
+<use href="#d" fill="#7be6ff"/>
+<use href="#e" fill="#d2ff85" opacity="0.4"/>
+<use href="#f" fill="#d2ff85" opacity="0.7"/>
+<use href="#g" fill="#d2ff85"/>
+<use href="#h" fill="#e6f3ff" opacity="0.4"/>
+<use href="#i" fill="#e6f3ff" opacity="0.7"/>
+<use href="#j" fill="#e6f3ff"/>
+<use href="#k" fill="#ff7cc3" opacity="0.4"/>
+<use href="#l" fill="#ff7cc3"/>
+<use href="#m" fill="#c3a0ff" opacity="0.4"/>
+<use href="#n" fill="#c3a0ff" opacity="0.7"/>
+<use href="#o" fill="#c3a0ff"/>
+</svg>
+<svg x="0" y="480" width="372" height="480" viewBox="0 0 372 480">
+<use href="#p" fill="#7be6ff" opacity="0.7"/>
+<use href="#q" fill="#7be6ff"/>
+<use href="#r" fill="#ff7cc3" opacity="0.4"/>
+<use href="#s" fill="#ff7cc3" opacity="0.7"/>
+<use href="#t" fill="#ff7cc3"/>
+<use href="#u" fill="#c3a0ff" opacity="0.4"/>
+<use href="#v" fill="#c3a0ff" opacity="0.7"/>
+<use href="#w" fill="#c3a0ff"/>
+<use href="#x" fill="#ffffff"/>
+</svg>
+<svg x="0" y="960" width="372" height="480" viewBox="0 0 372 480">
+<use href="#y" fill="#7be6ff" opacity="0.4"/>
+<use href="#z" fill="#7be6ff" opacity="0.7"/>
+<use href="#aa" fill="#7be6ff"/>
+<use href="#ab" fill="#d2ff85" opacity="0.7"/>
+<use href="#ac" fill="#d2ff85"/>
+<use href="#ad" fill="#c3a0ff" opacity="0.4"/>
+<use href="#ae" fill="#c3a0ff" opacity="0.7"/>
+<use href="#af" fill="#c3a0ff"/>
+<use href="#ag" fill="#ffffff"/>
+</svg>
+</g>
+<g>
+<svg x="372" y="0" width="372" height="480" viewBox="0 0 372 480">
+<path d="M292 206L291 221L287 236L282 250L274 262L264 274L252 284L240 292L226 297L211 301L196 302L181 301L166 297L152 292L140 284L128 274L118 262L110 250L105 236L101 221L100 206L101 191L105 176L110 162L118 150L128 138L140 128L152 120L166 115L181 111L196 110L211 111L226 115L240 120L252 128L264 138L274 150L282 162L287 176L291 191z" fill="#dfe6fa"/>
+<use href="#a" fill="#a79ec4"/>
+<use href="#b" fill="#0a7fa3" opacity="0.4"/>
+<use href="#c" fill="#0a7fa3" opacity="0.7"/>
+<use href="#d" fill="#0a7fa3"/>
+<use href="#e" fill="#5a8a08" opacity="0.4"/>
+<use href="#f" fill="#5a8a08" opacity="0.7"/>
+<use href="#g" fill="#5a8a08"/>
+<use href="#h" fill="#6b74a8" opacity="0.4"/>
+<use href="#i" fill="#6b74a8" opacity="0.7"/>
+<use href="#j" fill="#6b74a8"/>
+<use href="#k" fill="#b80f70" opacity="0.4"/>
+<use href="#l" fill="#b80f70"/>
+<use href="#m" fill="#6328c9" opacity="0.4"/>
+<use href="#n" fill="#6328c9" opacity="0.7"/>
+<use href="#o" fill="#6328c9"/>
+</svg>
+<svg x="372" y="480" width="372" height="480" viewBox="0 0 372 480">
+<use href="#p" fill="#0a7fa3" opacity="0.7"/>
+<use href="#q" fill="#0a7fa3"/>
+<use href="#r" fill="#b80f70" opacity="0.4"/>
+<use href="#s" fill="#b80f70" opacity="0.7"/>
+<use href="#t" fill="#b80f70"/>
+<use href="#u" fill="#6328c9" opacity="0.4"/>
+<use href="#v" fill="#6328c9" opacity="0.7"/>
+<use href="#w" fill="#6328c9"/>
+<use href="#x" fill="#8f86b8"/>
+</svg>
+<svg x="372" y="960" width="372" height="480" viewBox="0 0 372 480">
+<use href="#y" fill="#0a7fa3" opacity="0.4"/>
+<use href="#z" fill="#0a7fa3" opacity="0.7"/>
+<use href="#aa" fill="#0a7fa3"/>
+<use href="#ab" fill="#5a8a08" opacity="0.7"/>
+<use href="#ac" fill="#5a8a08"/>
+<use href="#ad" fill="#6328c9" opacity="0.4"/>
+<use href="#ae" fill="#6328c9" opacity="0.7"/>
+<use href="#af" fill="#6328c9"/>
+<use href="#ag" fill="#8f86b8"/>
+</svg>
+</g>
+</svg>

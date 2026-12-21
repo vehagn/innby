@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A hedgehog, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="108" y="21" textLength="6">@</text>
+</g>
+<g id="b">
+<text xml:space="preserve" y="33" textLength="42">&lt;(_o__)</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="30" y="9" textLength="54">.|/|/|/|.</text>
+<text xml:space="preserve" x="12" y="21" textLength="84">_.'|/|/|/|/|'.</text>
+<text xml:space="preserve" x="42" y="33" textLength="60">_uu___uu_)</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="102" y="33" textLength="18">-|-</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="108" y="9" textLength="6">@</text>
+</g>
+<g id="f">
+<text xml:space="preserve" y="33" textLength="42">-(_-__)</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="30" y="9" textLength="54">.|/|/|/|.</text>
+<text xml:space="preserve" x="12" y="21" textLength="84">_.'|/|/|/|/|'.</text>
+<text xml:space="preserve" x="42" y="33" textLength="60">_uu___uu_)</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="108" y="21" textLength="6">|</text>
+<text xml:space="preserve" x="102" y="33" textLength="18">-|-</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M26 36L24 18L38 6L60 1L82 5L96 18L100 36z" fill="#3f3022"/>
+<path d="M2 29L14 20L28 18L40 34L36 36L8 36z" fill="#6a553c"/>
+<use href="#a" fill="#f3b3cd"/>
+<use href="#b" fill="#ffe9c9"/>
+<use href="#c" fill="#d9b48a"/>
+<use href="#d" fill="#8fcf78"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M26 36L24 18L38 6L60 1L82 5L96 18L100 36z" fill="#3f3022"/>
+<path d="M2 29L14 20L28 18L40 34L36 36L8 36z" fill="#6a553c"/>
+<use href="#e" fill="#f3b3cd"/>
+<use href="#f" fill="#ffe9c9"/>
+<use href="#g" fill="#d9b48a"/>
+<use href="#h" fill="#8fcf78"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M26 36L24 18L38 6L60 1L82 5L96 18L100 36z" fill="#b08f68"/>
+<path d="M2 29L14 20L28 18L40 34L36 36L8 36z" fill="#f3dfc2"/>
+<use href="#a" fill="#a03d6c"/>
+<use href="#b" fill="#7a5a34"/>
+<use href="#c" fill="#5e4326"/>
+<use href="#d" fill="#33691f"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M26 36L24 18L38 6L60 1L82 5L96 18L100 36z" fill="#b08f68"/>
+<path d="M2 29L14 20L28 18L40 34L36 36L8 36z" fill="#f3dfc2"/>
+<use href="#e" fill="#a03d6c"/>
+<use href="#f" fill="#7a5a34"/>
+<use href="#g" fill="#5e4326"/>
+<use href="#h" fill="#33691f"/>
+</svg>
+</g>
+</svg>

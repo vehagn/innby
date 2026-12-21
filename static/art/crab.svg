@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A crab, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="12" y="9" textLength="96">(\/)  o  o  (\/)</text>
+<text xml:space="preserve" x="24" y="21" textLength="72">\\.-'--'-.//</text>
+<text xml:space="preserve" x="30" y="33" textLength="60">(________)</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="12" y="9" textLength="96">(||)  o  o  (||)</text>
+<text xml:space="preserve" x="24" y="21" textLength="72">\\.-'--'-.//</text>
+<text xml:space="preserve" x="24" y="33" textLength="72">/(________)\</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="60" cy="24" rx="30" ry="12" fill="#8a4418"/>
+<ellipse cx="24" cy="6" rx="11" ry="6" fill="#8a4418"/>
+<ellipse cx="96" cy="6" rx="11" ry="6" fill="#8a4418"/>
+<use href="#a" fill="#ffb27d"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="60" cy="24" rx="30" ry="12" fill="#8a4418"/>
+<ellipse cx="24" cy="6" rx="11" ry="6" fill="#8a4418"/>
+<ellipse cx="96" cy="6" rx="11" ry="6" fill="#8a4418"/>
+<use href="#b" fill="#ffb27d"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="60" cy="24" rx="30" ry="12" fill="#ffab70"/>
+<ellipse cx="24" cy="6" rx="11" ry="6" fill="#ffab70"/>
+<ellipse cx="96" cy="6" rx="11" ry="6" fill="#ffab70"/>
+<use href="#a" fill="#a84a0c"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="60" cy="24" rx="30" ry="12" fill="#ffab70"/>
+<ellipse cx="24" cy="6" rx="11" ry="6" fill="#ffab70"/>
+<ellipse cx="96" cy="6" rx="11" ry="6" fill="#ffab70"/>
+<use href="#b" fill="#a84a0c"/>
+</svg>
+</g>
+</svg>

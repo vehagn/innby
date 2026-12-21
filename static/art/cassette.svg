@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A cassette, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="18" y="9" textLength="84">.------------.</text>
+<text xml:space="preserve" x="18" y="21" textLength="84">|            |</text>
+<text xml:space="preserve" x="18" y="33" textLength="84">|___ ____ ___|</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="48" y="21" textLength="24">====</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="30" y="21" textLength="60">(+)    (+)</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="42" y="33" textLength="36">/    \</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="18" y="9" textLength="84">.------------.</text>
+<text xml:space="preserve" x="18" y="21" textLength="84">|            |</text>
+<text xml:space="preserve" x="18" y="33" textLength="84">|___ ____ ___|</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="48" y="21" textLength="24">====</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="30" y="21" textLength="60">(x)    (x)</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="42" y="33" textLength="36">/    \</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#0f3d55"/>
+<path d="M28 13L92 13L92 25L28 25z" fill="#0f0c24"/>
+<use href="#a" fill="#7be6ff"/>
+<use href="#b" fill="#d2ff85"/>
+<use href="#c" fill="#ff7cc3"/>
+<use href="#d" fill="#c3a0ff"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#0f3d55"/>
+<path d="M28 13L92 13L92 25L28 25z" fill="#0f0c24"/>
+<use href="#e" fill="#7be6ff"/>
+<use href="#f" fill="#d2ff85"/>
+<use href="#g" fill="#ff7cc3"/>
+<use href="#h" fill="#c3a0ff"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#9be6fa"/>
+<path d="M28 13L92 13L92 25L28 25z" fill="#8f84b8"/>
+<use href="#a" fill="#0a7fa3"/>
+<use href="#b" fill="#5a8a08"/>
+<use href="#c" fill="#b80f70"/>
+<use href="#d" fill="#6328c9"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#9be6fa"/>
+<path d="M28 13L92 13L92 25L28 25z" fill="#8f84b8"/>
+<use href="#e" fill="#0a7fa3"/>
+<use href="#f" fill="#5a8a08"/>
+<use href="#g" fill="#b80f70"/>
+<use href="#h" fill="#6328c9"/>
+</svg>
+</g>
+</svg>

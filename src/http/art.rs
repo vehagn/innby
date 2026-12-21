@@ -1,15 +1,15 @@
-//! The pictures behind the pages of some looks, drawn in characters (`static/art/`): a
-//! jellyfish, a galaxy, balloons and small stars for Party, and for Housewarming a block of
-//! flats, its guests and its lift, a lamp, moving boxes and a cat, and a string of lights.
-//! Only the stylesheet names them, by paths beside its own, so both sites answer there, and
-//! only a page in one of those looks asks.
+//! The pictures around the pages of each look, drawn in characters (`static/art/`): for
+//! most a tall one, one that hangs or shines, one beneath that and a small one that sits
+//! above when and where, and a few more for Party and Housewarming. Only the stylesheet
+//! names them, by paths beside its own, so both sites answer there, and only a page in one
+//! of those looks asks.
 //!
 //! They're text in an SVG, a line of it to each row, which takes a few kilobytes gzipped
 //! and is sharp on any screen. Unlike the blocks of an ASCII title (`style::ascii`), every
 //! device has these characters, all as wide as each other. In Party's the rows are a mask,
-//! and their colours a shape behind it. Housewarming's have a colour to each group of
-//! rows, and are there twice in the file, by night and by day: the same rows (`<use>`) in
-//! other colours, of which the stylesheet shows the ones for the dark or for light.
+//! and their colours a shape behind it. The others' have a colour to each group of rows,
+//! and are there twice in the file, by night and by day: the same rows (`<use>`) in other
+//! colours, of which the stylesheet shows the ones for the dark or for light.
 
 use std::sync::LazyLock;
 
@@ -21,27 +21,27 @@ use axum::{
 
 use super::compress;
 
-static PICTURES: [(&str, &str); 14] = [
-    (
-        "jellyfish.svg",
-        include_str!("../../static/art/jellyfish.svg"),
-    ),
-    ("galaxy.svg", include_str!("../../static/art/galaxy.svg")),
-    (
-        "balloons.svg",
-        include_str!("../../static/art/balloons.svg"),
-    ),
-    ("stars.svg", include_str!("../../static/art/stars.svg")),
-    ("flats.svg", include_str!("../../static/art/flats.svg")),
-    ("guests.svg", include_str!("../../static/art/guests.svg")),
-    ("lift.svg", include_str!("../../static/art/lift.svg")),
-    ("lamp.svg", include_str!("../../static/art/lamp.svg")),
-    ("boxes.svg", include_str!("../../static/art/boxes.svg")),
-    ("blink.svg", include_str!("../../static/art/blink.svg")),
-    ("nap.svg", include_str!("../../static/art/nap.svg")),
-    ("tail.svg", include_str!("../../static/art/tail.svg")),
-    ("lights.svg", include_str!("../../static/art/lights.svg")),
-    ("glow.svg", include_str!("../../static/art/glow.svg")),
+/// Each by its file's name, with what's in it.
+macro_rules! pictures {
+    ($($name:literal)*) => {
+        [$((
+            concat!($name, ".svg"),
+            include_str!(concat!("../../static/art/", $name, ".svg")),
+        )),*]
+    };
+}
+
+/// Look by look.
+static PICTURES: [(&str, &str); 42] = pictures![
+    "jellyfish" "galaxy" "balloons" "stars"
+    "flats" "guests" "lift" "lamp" "boxes" "blink" "nap" "tail" "lights" "glow"
+    "door" "plane" "letterbox" "letter"
+    "coupes" "chandelier" "candelabra" "rose"
+    "palms" "sun" "beach" "crab"
+    "flowers" "lanterns" "tea" "hedgehog"
+    "tree" "baubles" "hearth" "robin"
+    "haunted" "moon" "pumpkins" "crow"
+    "speakers" "mirrorball" "boombox" "cassette"
 ];
 
 /// Each picture, gzipped once.
@@ -96,7 +96,11 @@ mod tests {
             let Some((_, drawn)) = svg.split_once("</defs>") else {
                 continue;
             };
-            let Some((night, day)) = drawn.split_once(r#"<g transform="translate("#) else {
+            // Beside or below the one by night, or each half in a group of its own.
+            let halves = drawn
+                .split_once(r#"<g transform="translate("#)
+                .or_else(|| drawn.split_once("</g>\n<g>"));
+            let Some((night, day)) = halves else {
                 continue;
             };
             let rows = |half: &str| {
@@ -111,6 +115,6 @@ mod tests {
             }
             both += 1;
         }
-        assert_eq!(both, 9);
+        assert_eq!(both, 37);
     }
 }

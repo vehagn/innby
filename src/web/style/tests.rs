@@ -139,36 +139,43 @@ async fn an_events_pages_start_light_or_dark_until_the_guest_picks(db: PgPool) {
 }
 
 #[sqlx::test]
-async fn some_looks_have_scenery_and_each_its_own(db: PgPool) {
+async fn an_events_look_has_its_pictures(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 2).await;
+    let party = ["jellyfish", "galaxy", "balloons"].as_slice();
+    let housewarming = ["flats", "lamp", "boxes", "lights"].as_slice();
+    let others = ["standing", "overhead", "beneath"].as_slice();
     for look in Look::ALL {
         style(&site, look, "").await;
         let html = body(site.get(&format!("/r/{link}")).await).await;
-        let pictures: &[&str] = match look {
-            Look::Party => &["jellyfish", "galaxy", "balloons"],
-            Look::Housewarming => &["flats", "lamp", "boxes", "lights"],
-            _ => &[],
-        };
         // Nobody who has the page read out to them hears of it.
-        let scenery = html.contains(r#"<div class="scenery" aria-hidden="true">"#);
-        assert_eq!(scenery, !pictures.is_empty(), "{}: {html}", look.code());
-        for picture in [
-            "jellyfish",
-            "galaxy",
-            "balloons",
-            "flats",
-            "lamp",
-            "boxes",
-            "lights",
-        ] {
+        let scenery = r#"<div class="scenery" aria-hidden="true">"#;
+        assert!(html.contains(scenery), "{}: {html}", look.code());
+        let its_own = match look {
+            Look::Party => party,
+            Look::Housewarming => housewarming,
+            _ => others,
+        };
+        for picture in [party, housewarming, others].concat() {
             assert_eq!(
                 html.contains(&format!(r#"class="{picture}""#)),
-                pictures.contains(&picture),
+                its_own.contains(&picture),
                 "{}: {picture}",
                 look.code()
             );
         }
+        // Party's go in a narrow window, and the others' stand below the page.
+        let below = html.contains(r#"<body class="pictured">"#);
+        assert_eq!(below, look != Look::Party, "{}", look.code());
+    }
+    // The pages that are no event's look like Innby, without the pictures of its look.
+    for page in ["/", "/privacy"] {
+        let html = body(site.get(page).await).await;
+        assert!(html.contains(r#"data-look="innby""#), "{page}: {html}");
+        assert!(
+            !html.contains("scenery") && html.contains("<body>"),
+            "{page}"
+        );
     }
 }
 

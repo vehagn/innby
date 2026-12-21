@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A rose, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="102" y="21" textLength="6">.</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="66" y="21" textLength="6">_</text>
+<text xml:space="preserve" x="30" y="33" textLength="84">>--,--'---'---</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="18" y="9" textLength="6">_</text>
+<text xml:space="preserve" x="6" y="21" textLength="24">_/@)</text>
+<text xml:space="preserve" y="33" textLength="30">(_@_)</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="42" y="9" textLength="6">.</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="66" y="21" textLength="6">_</text>
+<text xml:space="preserve" x="30" y="33" textLength="84">>--,--'---'---</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="18" y="9" textLength="6">_</text>
+<text xml:space="preserve" x="6" y="21" textLength="24">_/@)</text>
+<text xml:space="preserve" y="33" textLength="30">(_@_)</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="16" cy="24" rx="14" ry="11" fill="#5a453c"/>
+<ellipse cx="22" cy="14" rx="9" ry="9" fill="#5a453c"/>
+<use href="#a" fill="#fff3d4"/>
+<use href="#b" fill="#a8b58c"/>
+<use href="#c" fill="#f3dccf"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="16" cy="24" rx="14" ry="11" fill="#5a453c"/>
+<ellipse cx="22" cy="14" rx="9" ry="9" fill="#5a453c"/>
+<use href="#d" fill="#fff3d4"/>
+<use href="#e" fill="#a8b58c"/>
+<use href="#f" fill="#f3dccf"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="16" cy="24" rx="14" ry="11" fill="#f7e6dc"/>
+<ellipse cx="22" cy="14" rx="9" ry="9" fill="#f7e6dc"/>
+<use href="#a" fill="#a8843a"/>
+<use href="#b" fill="#66734c"/>
+<use href="#c" fill="#b08674"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="16" cy="24" rx="14" ry="11" fill="#f7e6dc"/>
+<ellipse cx="22" cy="14" rx="9" ry="9" fill="#f7e6dc"/>
+<use href="#d" fill="#a8843a"/>
+<use href="#e" fill="#66734c"/>
+<use href="#f" fill="#b08674"/>
+</svg>
+</g>
+</svg>

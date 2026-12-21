@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A letter, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="18" y="9" textLength="84">.------------.</text>
+<text xml:space="preserve" x="18" y="21" textLength="84">|`-..    ..-'|</text>
+<text xml:space="preserve" x="18" y="33" textLength="84">|____`   ____|</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="54" y="33" textLength="18">(@)</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="18" y="9" textLength="84">.------------.</text>
+<text xml:space="preserve" x="18" y="21" textLength="84">|`-..    ..-'|</text>
+<text xml:space="preserve" x="18" y="33" textLength="84">|____`   ____|</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="54" y="33" textLength="18">(*)</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#5a5a5a"/>
+<ellipse cx="63" cy="29" rx="9" ry="7" fill="#5e2f2f"/>
+<use href="#a" fill="#ffffff"/>
+<use href="#b" fill="#ff9e9e"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#5a5a5a"/>
+<ellipse cx="63" cy="29" rx="9" ry="7" fill="#5e2f2f"/>
+<use href="#c" fill="#ffffff"/>
+<use href="#d" fill="#ff9e9e"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#ffffff"/>
+<ellipse cx="63" cy="29" rx="9" ry="7" fill="#f2a3a3"/>
+<use href="#a" fill="#9e9e9e"/>
+<use href="#b" fill="#c62828"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M20 5L100 5L100 36L20 36z" fill="#ffffff"/>
+<ellipse cx="63" cy="29" rx="9" ry="7" fill="#f2a3a3"/>
+<use href="#c" fill="#9e9e9e"/>
+<use href="#d" fill="#c62828"/>
+</svg>
+</g>
+</svg>

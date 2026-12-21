@@ -6,14 +6,13 @@ in six parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
    another), *Party*, *Housewarming*, *Elegant*, *Summer*, *Garden party*, *Christmas*,
-   *Halloween* and *Neon*. Each has colours for light and dark, letters, corners, confetti
-   and the emoji beside the title. [*Party*](#the-party-look) and
-   [*Housewarming*](#the-housewarming-look) have pictures as well.
+   *Halloween* and *Neon*. Each has colours for light and dark, letters, corners, confetti,
+   the emoji beside the title, and [pictures](#the-pictures) in ASCII art.
 2. **Light or dark**, which the pages start in. Unless you say, it's what suits the look:
    dark for *Party*, and for the others whichever the guest's device prefers. A guest can
    always switch, at the top of the page.
-3. **The look's ASCII art**, the pictures made of characters around the page, unless you
-   untick the box. The rest of the look stays without them.
+3. **The look's ASCII art**, unless you untick the box. The rest of the look stays without
+   the pictures.
 4. **The emoji beside the title**, unless you untick that one.
 5. **The title as ASCII art**, unless you leave it in plain text: letters put together
    from characters, as on the bulletin boards and in the text files of the 1990s, of any
@@ -42,29 +41,49 @@ leave it out for what suits the look. `ascii_title` is the kind of letters, by i
 
 The front page, the privacy notice and the admin UI always look like Innby.
 
+## The pictures
+
+Each look has some around the page, made of characters:
+
+| Look | On the left | On the right | Above when and where |
+|---|---|---|---|
+| *Innby* | a door ajar, with a party behind it | a paper plane, and a letterbox full of invitations | a letter |
+| *Party* | a jellyfish | a galaxy, and balloons | |
+| *Housewarming* | a block of flats | a lamp over the moving boxes | a cat |
+| *Elegant* | a tower of champagne glasses | a chandelier, and a candelabra | a rose |
+| *Summer* | palms, and a crab beneath them | the sun, and a beach | another crab |
+| *Garden party* | sunflowers, foxgloves and butterflies | paper lanterns, and cake and tea | a hedgehog |
+| *Christmas* | a tree with presents | baubles, and a fire with stockings | a robin |
+| *Halloween* | a haunted house, and its ghost | the moon with bats, and pumpkins | a crow |
+| *Neon* | a stack of speakers | a mirror ball, and a boombox | a cassette |
+
+They stay where they are while the page scrolls, and move a little: flames flicker, lights
+come and go, and butterflies flap. For guests who've asked their device for less motion
+they're at rest. In the dark it's night in them, and in light it's day.
+
+In a window too narrow to have room beside the page, as a phone's is, the one on the left
+and the lower one on the right stand below the page instead, just above the footer.
+*Party* has its stars alone there.
+
+Unticked, they all go. So do the small ones above when and where, *Party*'s stars, and
+*Housewarming*'s string of lights.
+
 ## The Party look
 
-It has pictures behind the page, made of characters: a jellyfish on the left, a galaxy
-and balloons on the right, and stars around them that twinkle. They move a little, and
-stay where they are while the page scrolls. A window too narrow to have room for the
-pictures beside the page, as a phone's is, has the stars alone. Guests who've asked their
-device for less motion have it all at rest.
+Around its jellyfish, galaxy and balloons are stars that twinkle, on a phone too. In light
+the pictures have their colours turned about, since they're made for the dark.
 
 It's dark on every device, unless you say otherwise or a guest picks light with the
 switch at the top of the page.
 
 ## The Housewarming look
 
-It has pictures made of characters too. On the left is a block of flats with the party on
-one of its floors, and neighbours who sleep, cook or watch a film on the others. On the
-right is a lamp over the moving boxes, one with a cat in it. In the dark it's the evening
-of the party, and in light the same place by day. The guests dance, the lift brings more
-of them up, the lamp swings a little and the cat blinks.
+The block of flats has the party on one of its floors, and neighbours who sleep, cook or
+watch a film on the others. One of the moving boxes has a cat in it. In the dark it's the
+evening of the party, and in light the same place by day. The guests dance, the lift
+brings more of them up, the lamp swings a little and the cat blinks.
 
-A string of lights hangs over every page, and goes when the page scrolls. The cat lies on
-the line above when and where as well. In a window too narrow to have room beside the
-page, as a phone's is, the flats and the boxes stand below it instead, just above the
-footer. Guests who've asked their device for less motion have it all at rest.
+A string of lights hangs over every page, and goes when the page scrolls.
 
 It's light or dark as the guest's device is, unless you say otherwise.
 
@@ -145,11 +164,11 @@ For the rest, there are classes. The ones worth knowing are `.hero` (the title, 
 where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place of
 `.title`, in its `color` and, further down, its `--accent-text`), `.facts`,
 `.description`, `.card`, `.notice`, `.tabs`, `.answers` (the buttons to answer with),
-`.names` (the guest list), `.confetti`, and in the looks with pictures `.scenery`. In
-Party it has `.jellyfish`, `.galaxy`, `.balloons`, `.stars` and `.shooting-star` in it,
-and in Housewarming `.flats`, `.lamp` and `.boxes`, with `.lights` after it. They may
-change with a new version of Innby, more than the tokens will, so an event with much CSS
-is worth a look after an upgrade.
+`.names` (the guest list), `.confetti`, and `.scenery` with the pictures in it: `.standing`
+on the left, `.overhead` and `.beneath` on the right. Party has `.jellyfish`, `.galaxy`,
+`.balloons`, `.stars` and `.shooting-star` instead, and Housewarming `.flats`, `.lamp` and
+`.boxes`, with `.lights` after it. They may change with a new version of Innby, more than
+the tokens will, so an event with much CSS is worth a look after an upgrade.
 
 An event's CSS wins over Innby's, however specific Innby's rule is, so there's no need for
 `!important`.
@@ -177,10 +196,13 @@ reach another.
 1. Add it to `Look` in `src/style/mod.rs`: its code, the emoji beside the title, and if
    it's made for the dark, that it starts in it.
 2. Give it a block in section 2 of `static/style.css`, `[data-look="its-code"]`, that sets
-   tokens. The tests say if a colour has too little contrast in light or dark. Something
-   behind the page, as *Party* and *Housewarming* have, is in `templates/_scenery.html`
-   and section 6, and its pictures in `static/art/` and `src/http/art.rs`.
-3. Name it in `src/i18n/messages.rs` and `locales/`, and list it here and in the comment
+   tokens. The tests say if a colour has too little contrast in light or dark.
+3. Give it pictures in `static/art/` and `src/http/art.rs`, and name them in section 6 of
+   the stylesheet, with how many rows of characters each has. The big ones are 62
+   characters wide, and what's always there, and the two that come and go, are below each
+   other in the file. The small one is 20 by 3, in two poses. All have what's there by
+   night on the left, and by day on the right.
+4. Name it in `src/i18n/messages.rs` and `locales/`, and list it here and in the comment
    at the top of an event file (`src/admin/events/file.rs`).
 
 Events keep the look's code, so one that's been released keeps its name.

@@ -1701,8 +1701,9 @@ button.vote[aria-pressed="true"] {
    behind it, where one could be taken for a full stop. It's a picture since gradients
    behind a mask are much more work, and Firefox does it again whenever something moves in
    front of them: without a graphics card it managed eight frames a second. */
-.scenery::before,
-.scenery::after,
+[data-look="party"] .scenery::before,
+[data-look="party"] .scenery::after,
+[data-look="housewarming"] .scenery::before,
 .stars::before {
   content: "";
   position: absolute;
@@ -1711,7 +1712,7 @@ button.vote[aria-pressed="true"] {
   background: url("art/stars.svg");
 }
 
-.scenery::after {
+[data-look="party"] .scenery::after {
   inset: 0 0 0 calc(100% - var(--side));
   background-position: -25rem -20rem;
 }
@@ -2013,13 +2014,169 @@ button.vote[aria-pressed="true"] {
   translate: calc(-1 * var(--light)) 0;
 }
 
-[data-look="housewarming"] .scenery::after {
-  display: none;
+/* The other looks have a tall picture on the left, one that hangs or shines on the right,
+   and one beneath it. Each is 62 characters wide and --rows of them high. By night and by
+   day are beside each other in its file, as Housewarming's are, and below them are two
+   more of each: what comes and goes on top, a flame leaning this way and then that. */
+.overhead,
+.standing,
+.beneath,
+.overhead::before,
+.standing::before,
+.beneath::before,
+.overhead::after,
+.standing::after,
+.beneath::after {
+  position: absolute;
+  background: var(--light) 0 / 200% 300% no-repeat;
 }
 
-/* Where there's no room beside the page, the flats and the boxes stand below it, with
-   only the footer under them, at the foot of the screen if the page is short. They're as
-   wide together as a phone. */
+.overhead,
+.standing,
+.beneath {
+  --tall: calc(var(--wide) * 2 * var(--rows) / 62);
+  aspect-ratio: 62 / calc(2 * var(--rows));
+}
+
+.overhead::before,
+.standing::before,
+.beneath::before,
+.overhead::after,
+.standing::after,
+.beneath::after {
+  content: "";
+  inset: 0;
+  background-image: inherit;
+  background-position-y: 50%;
+  animation: dance var(--beat, 1.6s) steps(1) infinite;
+}
+
+.overhead::after,
+.standing::after,
+.beneath::after {
+  background-position-y: 100%;
+  opacity: 0;
+  animation-delay: calc(var(--beat, 1.6s) / -2);
+}
+
+.standing {
+  bottom: 0;
+  left: calc(var(--side) / 2);
+  translate: -50% 0;
+  height: min(100vh - var(--space-4), var(--tall));
+}
+
+.overhead {
+  top: 0;
+  right: calc(var(--side) / 2);
+  translate: 50% 0;
+  height: min(40vh, var(--tall));
+  transform-origin: 50% 0;
+}
+
+.beneath {
+  right: calc(var(--side) / 2);
+  bottom: 0;
+  translate: 50% 0;
+  height: min(58vh, var(--tall));
+}
+
+/* What fades from one to the other instead: lights, and glints of them. */
+[data-look="innby"] :is(.standing, .beneath)::before,
+[data-look="innby"] :is(.standing, .beneath)::after,
+[data-look="summer"] :is(.overhead, .beneath)::before,
+[data-look="summer"] :is(.overhead, .beneath)::after,
+[data-look="garden"] .beneath::before,
+[data-look="garden"] .beneath::after,
+[data-look="christmas"] .standing::before,
+[data-look="christmas"] .standing::after,
+[data-look="neon"] .overhead::before,
+[data-look="neon"] .overhead::after {
+  animation: fade 2.6s ease-in-out infinite alternate;
+}
+
+[data-look="innby"] :is(.standing, .beneath)::after,
+[data-look="summer"] :is(.overhead, .beneath)::after,
+[data-look="garden"] .beneath::after,
+[data-look="christmas"] .standing::after,
+[data-look="neon"] .overhead::after {
+  animation-delay: -2.6s;
+}
+
+@keyframes fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* A door ajar, as in the icon, a paper plane and a letterbox. */
+[data-look="innby"] .standing { --rows: 61; background-image: url("art/door.svg"); }
+[data-look="innby"] .beneath { --rows: 51; background-image: url("art/letterbox.svg"); }
+
+[data-look="innby"] .overhead {
+  --rows: 29;
+  background-image: url("art/plane.svg");
+  animation: glide 9s ease-in-out infinite alternate;
+}
+
+@keyframes glide {
+  from { transform: translate(-0.5rem, 0.5rem) rotate(1deg); }
+  to { transform: translate(0.5rem, -0.25rem) rotate(-2deg); }
+}
+
+/* Champagne, a chandelier and a candelabra. */
+[data-look="elegant"] .standing { --rows: 59; --beat: 2.4s; background-image: url("art/coupes.svg"); }
+[data-look="elegant"] .overhead { --rows: 30; --beat: 2s; background-image: url("art/chandelier.svg"); }
+[data-look="elegant"] .beneath { --rows: 57; --beat: 1.8s; background-image: url("art/candelabra.svg"); }
+
+/* Palms, the sun, and the beach beneath it. */
+[data-look="summer"] .standing { --rows: 61; --beat: 1.8s; background-image: url("art/palms.svg"); }
+[data-look="summer"] .overhead { --rows: 33; background-image: url("art/sun.svg"); }
+[data-look="summer"] .beneath { --rows: 47; background-image: url("art/beach.svg"); }
+
+/* Flowers with butterflies, paper lanterns, and cake and tea on a table. */
+[data-look="garden"] .standing { --rows: 61; --beat: 0.9s; background-image: url("art/flowers.svg"); }
+[data-look="garden"] .beneath { --rows: 44; background-image: url("art/tea.svg"); }
+
+[data-look="garden"] .overhead {
+  --rows: 34;
+  background-image: url("art/lanterns.svg");
+  animation: swing 7s ease-in-out infinite alternate;
+}
+
+/* A tree with its lights, baubles, and a fire with stockings over it. */
+[data-look="christmas"] .standing { --rows: 70; background-image: url("art/tree.svg"); }
+[data-look="christmas"] .beneath { --rows: 57; --beat: 1s; background-image: url("art/hearth.svg"); }
+
+[data-look="christmas"] .overhead {
+  --rows: 37;
+  background-image: url("art/baubles.svg");
+  animation: swing 8s ease-in-out infinite alternate;
+}
+
+/* A house on a hill with a ghost about it, bats before the moon, and pumpkins. */
+[data-look="halloween"] .standing { --rows: 66; background-image: url("art/haunted.svg"); }
+[data-look="halloween"] .overhead { --rows: 31; --beat: 1s; background-image: url("art/moon.svg"); }
+[data-look="halloween"] .beneath { --rows: 44; --beat: 1.4s; background-image: url("art/pumpkins.svg"); }
+
+[data-look="halloween"] .standing::before {
+  opacity: 0.9;
+  animation: haunt 15s ease-in-out infinite;
+}
+
+@keyframes haunt {
+  from, 30% { opacity: 0; transform: translateX(8%); }
+  45%, 65% { opacity: 0.9; transform: none; }
+  80%, to { opacity: 0; transform: translate(-6%, -4%); }
+}
+
+/* Speakers that beat, a mirror ball and a boombox. */
+[data-look="neon"] .standing { --rows: 70; --beat: 1s; background-image: url("art/speakers.svg"); }
+[data-look="neon"] .overhead { --rows: 40; background-image: url("art/mirrorball.svg"); }
+[data-look="neon"] .beneath { --rows: 43; --beat: 1s; background-image: url("art/boombox.svg"); }
+
+/* Where there's no room beside the page, the pictures stand below it, with only the
+   footer under them, at the foot of the screen if the page is short: two of them, as wide
+   together as a phone. */
 @media (max-width: 61.99rem) {
   .pictured {
     --foot: min(27rem, 96vw, 92svh);
@@ -2061,20 +2218,33 @@ button.vote[aria-pressed="true"] {
     height: calc(0.885 * var(--foot));
   }
 
-  .lamp {
+  .standing {
+    left: calc(50% - 0.5 * var(--foot));
+    translate: none;
+    height: var(--foot);
+  }
+
+  .beneath {
+    right: calc(50% - 0.5 * var(--foot));
+    width: calc(0.5 * var(--foot));
+    translate: none;
+    height: auto;
+  }
+
+  .lamp,
+  .overhead {
     display: none;
   }
 }
 
-/* The cat lies on the line above when and where too: on a phone the other one is further
-   down than a guest sees at first. Its tail hangs over the edge, where no text comes:
-   between the label and the day. */
+/* Someone sits on the line above when and where, on a phone too, where the pictures are
+   further down than a guest sees at first: each look has its own, in two poses, one of
+   them now and then. */
 .pictured .hero .facts {
   position: relative;
 }
 
 .pictured .hero .facts::before,
-.pictured .hero .facts::after,
 .pictured .hero .facts div:first-child::before {
   content: "";
   position: absolute;
@@ -2082,16 +2252,79 @@ button.vote[aria-pressed="true"] {
   left: 2.5rem;
   width: 6.25rem;
   height: 1.875rem;
-  background: url("art/nap.svg") var(--light) 0 / 200% 200%;
+  background: var(--light) 0 / 200% 200%;
+  animation: settle 6s steps(1) infinite;
 }
 
 .pictured .hero .facts div:first-child::before {
   background-position-y: 100%;
   opacity: 0;
+  animation-name: stir;
+}
+
+@keyframes settle {
+  from { opacity: 1; }
+  70%, to { opacity: 0; }
+}
+
+@keyframes stir {
+  from { opacity: 0; }
+  70%, to { opacity: 1; }
+}
+
+[data-look="housewarming"] .pictured .hero .facts::before,
+[data-look="housewarming"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/nap.svg");
+}
+
+[data-look="innby"] .pictured .hero .facts::before,
+[data-look="innby"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/letter.svg");
+}
+
+[data-look="elegant"] .pictured .hero .facts::before,
+[data-look="elegant"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/rose.svg");
+}
+
+[data-look="summer"] .pictured .hero .facts::before,
+[data-look="summer"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/crab.svg");
+}
+
+[data-look="garden"] .pictured .hero .facts::before,
+[data-look="garden"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/hedgehog.svg");
+}
+
+[data-look="christmas"] .pictured .hero .facts::before,
+[data-look="christmas"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/robin.svg");
+}
+
+[data-look="halloween"] .pictured .hero .facts::before,
+[data-look="halloween"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/crow.svg");
+}
+
+[data-look="neon"] .pictured .hero .facts::before,
+[data-look="neon"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/cassette.svg");
+}
+
+/* The cat's face alone changes, when it blinks. Its tail hangs over the edge, where no
+   text comes: between the label and the day. */
+[data-look="housewarming"] .pictured .hero .facts::before {
+  animation: none;
+}
+
+[data-look="housewarming"] .pictured .hero .facts div:first-child::before {
   animation: blink 7s steps(1) -3s infinite;
 }
 
-.pictured .hero .facts::after {
+[data-look="housewarming"] .pictured .hero .facts::after {
+  content: "";
+  position: absolute;
   top: 0;
   left: 2.7rem;
   width: 1.25rem;

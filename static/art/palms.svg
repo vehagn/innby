@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 2196" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- Palms on a beach, and a crab (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="174" y="261" textLength="6">=</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="168" y="261" textLength="6">*</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="162" y="249" textLength="42">/..\ __</text>
+<text xml:space="preserve" x="162" y="261" textLength="48">-  __#'\</text>
+<text xml:space="preserve" x="162" y="273" textLength="48">\-/@'\./</text>
+<text xml:space="preserve" x="174" y="285" textLength="24">\../</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="252" y="225" textLength="6">:</text>
+<text xml:space="preserve" x="126" y="285" textLength="12">::</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="192" y="189" textLength="6">+</text>
+<text xml:space="preserve" x="162" y="201" textLength="6">;</text>
+<text xml:space="preserve" x="156" y="213" textLength="6">;</text>
+<text xml:space="preserve" x="132" y="225" textLength="114">+  +   ;        + +</text>
+<text xml:space="preserve" x="204" y="249" textLength="36">+ ++ +</text>
+<text xml:space="preserve" x="246" y="261" textLength="18">+ +</text>
+<text xml:space="preserve" x="144" y="273" textLength="18">* +</text>
+<text xml:space="preserve" x="306" y="285" textLength="6">+</text>
+<text xml:space="preserve" x="252" y="297" textLength="6">;</text>
+<text xml:space="preserve" x="252" y="309" textLength="6">+</text>
+<text xml:space="preserve" x="306" y="465" textLength="6">;</text>
+<text xml:space="preserve" x="318" y="489" textLength="6">;</text>
+<text xml:space="preserve" x="282" y="501" textLength="6">+</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="180" y="129" textLength="54">._/-_-\__</text>
+<text xml:space="preserve" x="144" y="141" textLength="102">/-__....__'''--._</text>
+<text xml:space="preserve" x="132" y="153" textLength="120">//-'*--'-'''/'    ''</text>
+<text xml:space="preserve" x="120" y="165" textLength="72">\'/..\'/_\-\</text>
+<text xml:space="preserve" x="114" y="177" textLength="132">.'/-.-.|_--' \./----..</text>
+<text xml:space="preserve" x="114" y="189" textLength="150">------_\_---\ \-/./-'--..</text>
+<text xml:space="preserve" x="108" y="201" textLength="186">'-.|----| .-_'.\'.-.'/'.'./-_-\</text>
+<text xml:space="preserve" x="114" y="213" textLength="204">.-_\-'/ \_...\//-/_.---'''---._\__</text>
+<text xml:space="preserve" x="126" y="225" textLength="204">/ \. |.\ /_/__-/_ _ / /\ \*\_'-.-\</text>
+<text xml:space="preserve" x="126" y="237" textLength="216">''\_'-..___________\-\_-\  ' \'\.\-\</text>
+<text xml:space="preserve" x="126" y="249" textLength="216">\ \'\\    \   /  \ ''--._'\__    \-\</text>
+<text xml:space="preserve" x="114" y="261" textLength="234">\.\'\_-'        -\*\ | \ /*'-.|..     \</text>
+<text xml:space="preserve" x="108" y="273" textLength="216">\.\*/- \         */*\/-/\ |-/_/'\|./</text>
+<text xml:space="preserve" x="102" y="285" textLength="228">\-\/  \'\         /+/_*\'/_    /-/ \/.</text>
+<text xml:space="preserve" x="96" y="297" textLength="240">\--/.-\             /'/-/\ /_     ''/_\_</text>
+<text xml:space="preserve" x="90" y="309" textLength="246">--'/-\                  --/ \-_       |.\</text>
+<text xml:space="preserve" x="90" y="321" textLength="24">-//-</text>
+<text xml:space="preserve" x="240" y="321" textLength="102">'--_\-          \</text>
+<text xml:space="preserve" x="84" y="333" textLength="24">--/'</text>
+<text xml:space="preserve" x="258" y="333" textLength="24">-.\_</text>
+<text xml:space="preserve" x="90" y="345" textLength="12">/'</text>
+<text xml:space="preserve" x="264" y="345" textLength="18">'\-</text>
+<text xml:space="preserve" x="270" y="357" textLength="12">'|</text>
+<text xml:space="preserve" x="288" y="405" textLength="60">._.___--._</text>
+<text xml:space="preserve" x="270" y="417" textLength="84">_\/-''-'''''''</text>
+<text xml:space="preserve" x="264" y="429" textLength="84">.-/.-'.-\ /___</text>
+<text xml:space="preserve" x="264" y="441" textLength="96">.-\.----\_.---.\</text>
+<text xml:space="preserve" x="264" y="453" textLength="108">.-\-/\--/./.--._\_</text>
+<text xml:space="preserve" x="276" y="465" textLength="96">/\-_\ _.--'''--_</text>
+<text xml:space="preserve" x="282" y="477" textLength="84">\'-''/-\ /-/ /</text>
+<text xml:space="preserve" x="264" y="489" textLength="90">_\ */'% / *\/._</text>
+<text xml:space="preserve" x="258" y="501" textLength="102">---/ \     /-\-._</text>
+<text xml:space="preserve" x="252" y="513" textLength="108">.-'/-'      '--.\-</text>
+<text xml:space="preserve" x="252" y="525" textLength="108">--/'          '-\\</text>
+<text xml:space="preserve" x="252" y="537" textLength="108">\/'             /|</text>
+<text xml:space="preserve" x="258" y="717" textLength="24">\|//</text>
+<text xml:space="preserve" x="120" y="729" textLength="18">\|/</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="288" y="789" textLength="30">(\|/)</text>
+<text xml:space="preserve" x="294" y="801" textLength="18">`-'</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="66" y="765" textLength="6">.</text>
+<text xml:space="preserve" x="54" y="777" textLength="30">-&lt;*>-</text>
+<text xml:space="preserve" x="60" y="789" textLength="18">/ \</text>
+</g>
+<g id="i">
+<text xml:space="preserve" x="186" y="705" textLength="54">...,.....</text>
+<text xml:space="preserve" x="90" y="717" textLength="210">..........      .........       ...</text>
+<text xml:space="preserve" x="60" y="729" textLength="258">..........   ..        ......      ........</text>
+<text xml:space="preserve" x="48" y="741" textLength="288">. ..........  ....        ....      . ..........</text>
+<text xml:space="preserve" x="84" y="753" textLength="258">... . .  .          .            ... .. ...</text>
+<text xml:space="preserve" x="156" y="765" textLength="114">..            ..  .</text>
+<text xml:space="preserve" x="18" y="777" textLength="6">.</text>
+<text xml:space="preserve" x="252" y="777" textLength="12">..</text>
+<text xml:space="preserve" x="180" y="801" textLength="24">.  .</text>
+<text xml:space="preserve" x="84" y="813" textLength="6">.</text>
+<text xml:space="preserve" x="324" y="813" textLength="42">.     .</text>
+<text xml:space="preserve" x="18" y="825" textLength="48">.    . .</text>
+<text xml:space="preserve" x="300" y="837" textLength="6">.</text>
+</g>
+<g id="j">
+<text xml:space="preserve" x="216" y="813" textLength="36">~ ~  ~</text>
+</g>
+<g id="k">
+<text xml:space="preserve" x="150" y="321" textLength="18">---</text>
+<text xml:space="preserve" x="144" y="357" textLength="6">=</text>
+<text xml:space="preserve" x="138" y="369" textLength="6">=</text>
+<text xml:space="preserve" x="144" y="381" textLength="12">--</text>
+<text xml:space="preserve" x="132" y="393" textLength="6">=</text>
+<text xml:space="preserve" x="132" y="405" textLength="18">==-</text>
+<text xml:space="preserve" x="138" y="417" textLength="12">-=</text>
+<text xml:space="preserve" x="126" y="441" textLength="18">---</text>
+<text xml:space="preserve" x="126" y="453" textLength="18">=--</text>
+<text xml:space="preserve" x="126" y="465" textLength="18">=--</text>
+<text xml:space="preserve" x="126" y="489" textLength="18">=-=</text>
+<text xml:space="preserve" x="126" y="501" textLength="18">=-=</text>
+<text xml:space="preserve" x="294" y="513" textLength="12">==</text>
+<text xml:space="preserve" x="144" y="525" textLength="6">=</text>
+<text xml:space="preserve" x="132" y="549" textLength="12">-=</text>
+<text xml:space="preserve" x="132" y="573" textLength="18">---</text>
+<text xml:space="preserve" x="132" y="585" textLength="12">-=</text>
+<text xml:space="preserve" x="270" y="597" textLength="12">--</text>
+<text xml:space="preserve" x="138" y="609" textLength="24">--=-</text>
+<text xml:space="preserve" x="138" y="621" textLength="24">----</text>
+<text xml:space="preserve" x="252" y="645" textLength="18">--=</text>
+<text xml:space="preserve" x="252" y="657" textLength="18">--=</text>
+<text xml:space="preserve" x="150" y="681" textLength="114">=-=             =--</text>
+<text xml:space="preserve" x="150" y="693" textLength="24">---=</text>
+<text xml:space="preserve" x="168" y="717" textLength="84">==           =</text>
+<text xml:space="preserve" x="156" y="729" textLength="18">--=</text>
+</g>
+<g id="l">
+<text xml:space="preserve" x="156" y="297" textLength="18">++=</text>
+<text xml:space="preserve" x="150" y="333" textLength="18">+++</text>
+<text xml:space="preserve" x="150" y="357" textLength="12">==</text>
+<text xml:space="preserve" x="144" y="369" textLength="18">===</text>
+<text xml:space="preserve" x="138" y="381" textLength="6">=</text>
+<text xml:space="preserve" x="132" y="417" textLength="6">=</text>
+<text xml:space="preserve" x="120" y="477" textLength="6">=</text>
+<text xml:space="preserve" x="120" y="489" textLength="6">=</text>
+<text xml:space="preserve" x="126" y="525" textLength="18">===</text>
+<text xml:space="preserve" x="294" y="525" textLength="12">==</text>
+<text xml:space="preserve" x="126" y="537" textLength="24">==+=</text>
+<text xml:space="preserve" x="288" y="537" textLength="6">+</text>
+<text xml:space="preserve" x="126" y="549" textLength="24">=  =</text>
+<text xml:space="preserve" x="288" y="549" textLength="12">=+</text>
+<text xml:space="preserve" x="150" y="573" textLength="6">+</text>
+<text xml:space="preserve" x="276" y="573" textLength="18">===</text>
+<text xml:space="preserve" x="144" y="585" textLength="12">==</text>
+<text xml:space="preserve" x="258" y="621" textLength="18">===</text>
+<text xml:space="preserve" x="144" y="645" textLength="24">=+++</text>
+<text xml:space="preserve" x="144" y="657" textLength="24">===+</text>
+<text xml:space="preserve" x="168" y="681" textLength="6">=</text>
+<text xml:space="preserve" x="246" y="693" textLength="18">=++</text>
+<text xml:space="preserve" x="156" y="717" textLength="102">==              +</text>
+<text xml:space="preserve" x="174" y="729" textLength="12">==</text>
+</g>
+<g id="m">
+<text xml:space="preserve" x="156" y="285" textLength="18">/--</text>
+<text xml:space="preserve" x="150" y="297" textLength="30">|   |</text>
+<text xml:space="preserve" x="150" y="309" textLength="30">|____</text>
+<text xml:space="preserve" x="144" y="321" textLength="30">|   |</text>
+<text xml:space="preserve" x="144" y="333" textLength="30">|   |</text>
+<text xml:space="preserve" x="138" y="345" textLength="30">|----</text>
+<text xml:space="preserve" x="138" y="357" textLength="30">|   |</text>
+<text xml:space="preserve" x="132" y="369" textLength="36">|    |</text>
+<text xml:space="preserve" x="132" y="381" textLength="30">|   |</text>
+<text xml:space="preserve" x="126" y="393" textLength="36">| ____</text>
+<text xml:space="preserve" x="126" y="405" textLength="30">|   |</text>
+<text xml:space="preserve" x="126" y="417" textLength="30">|   |</text>
+<text xml:space="preserve" x="120" y="429" textLength="36">|-----</text>
+<text xml:space="preserve" x="120" y="441" textLength="30">|   |</text>
+<text xml:space="preserve" x="120" y="453" textLength="30">|   |</text>
+<text xml:space="preserve" x="120" y="465" textLength="30">|   |</text>
+<text xml:space="preserve" x="114" y="477" textLength="36">| ____</text>
+<text xml:space="preserve" x="114" y="489" textLength="36">|    |</text>
+<text xml:space="preserve" x="306" y="489" textLength="6">_</text>
+<text xml:space="preserve" x="120" y="501" textLength="30">|   |</text>
+<text xml:space="preserve" x="294" y="501" textLength="24">|---</text>
+<text xml:space="preserve" x="120" y="513" textLength="30">|----</text>
+<text xml:space="preserve" x="288" y="513" textLength="24">|  |</text>
+<text xml:space="preserve" x="120" y="525" textLength="36">|    |</text>
+<text xml:space="preserve" x="288" y="525" textLength="24">|  |</text>
+<text xml:space="preserve" x="120" y="537" textLength="36">|    |</text>
+<text xml:space="preserve" x="282" y="537" textLength="30">/ ___</text>
+<text xml:space="preserve" x="120" y="549" textLength="36">|    |</text>
+<text xml:space="preserve" x="282" y="549" textLength="24">/  |</text>
+<text xml:space="preserve" x="120" y="561" textLength="36">|_____</text>
+<text xml:space="preserve" x="276" y="561" textLength="24">/---</text>
+<text xml:space="preserve" x="126" y="573" textLength="174">|    |                  /   /</text>
+<text xml:space="preserve" x="126" y="585" textLength="168">|    |                  /___</text>
+<text xml:space="preserve" x="126" y="597" textLength="162">|-----                 /  /</text>
+<text xml:space="preserve" x="132" y="609" textLength="156">|    |               /----</text>
+<text xml:space="preserve" x="132" y="621" textLength="150">|    |              /   /</text>
+<text xml:space="preserve" x="132" y="633" textLength="144">|_____              |___</text>
+<text xml:space="preserve" x="132" y="645" textLength="144">||    |            |   |</text>
+<text xml:space="preserve" x="138" y="657" textLength="138">|    |            |   |</text>
+<text xml:space="preserve" x="138" y="669" textLength="132">|------           |---</text>
+<text xml:space="preserve" x="144" y="681" textLength="126">|    |          |   |</text>
+<text xml:space="preserve" x="144" y="693" textLength="126">|    |          |   |</text>
+<text xml:space="preserve" x="144" y="705" textLength="126">|______         |____</text>
+<text xml:space="preserve" x="150" y="717" textLength="96">|    |         |</text>
+<text xml:space="preserve" x="150" y="729" textLength="114">|     |       |----</text>
+<text xml:space="preserve" x="156" y="741" textLength="108">------       |___/</text>
+<text xml:space="preserve" x="156" y="753" textLength="42">\-----\</text>
+</g>
+<g id="n">
+<text xml:space="preserve" y="825" textLength="372">~-             -~-~-~-~-~-~-~-~-~              -~-~-~-~-~-~-~-</text>
+<text xml:space="preserve" x="12" y="837" textLength="270">~-~-~-~-~-~-~                  -~-~-~-~-~-~-~</text>
+</g>
+<g id="o">
+<text xml:space="preserve" x="156" y="777" textLength="54">(\/) (\/)</text>
+<text xml:space="preserve" x="162" y="789" textLength="48">\_(oo)_/</text>
+<text xml:space="preserve" x="162" y="801" textLength="42">/'''''\</text>
+</g>
+<g id="p">
+<text xml:space="preserve" x="42" y="825" textLength="294">~-~-~-~-~-~-~-~-~-              ~-~-~-~-~-~-~-~-~</text>
+<text xml:space="preserve" y="837" textLength="372">-~-~-~-                  ~-~-~-~-~-~-~-                 -~-~-~</text>
+</g>
+<g id="q">
+<text xml:space="preserve" x="168" y="777" textLength="54">(|)   (|)</text>
+<text xml:space="preserve" x="174" y="789" textLength="48">\_(oo)_/</text>
+<text xml:space="preserve" x="180" y="801" textLength="30">/'''\</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="372" height="732" viewBox="0 108 372 732">
+<path d="M0 839L1 835L2 831L2 825L3 819L5 812L6 805L8 798L10 791L13 784L16 778L20 772L23 766L27 760L32 754L37 748L42 742L48 736L55 731L62 726L70 722L79 718L89 715L100 711L112 708L124 706L137 703L149 701L162 700L174 699L186 698L198 698L210 698L222 699L235 700L247 701L259 703L270 705L281 708L291 711L300 714L308 718L315 722L322 727L328 732L333 738L338 743L342 749L347 756L350 762L354 768L357 775L360 782L362 790L364 799L366 807L367 815L368 822L369 829L370 835L371 839z" fill="#4a4433"/>
+<path d="M262 742L262 738L263 733L263 727L264 720L264 713L265 705L265 697L266 688L267 680L268 671L269 663L270 655L271 647L273 640L274 633L276 626L278 619L280 613L282 606L284 599L287 592L289 586L291 579L293 573L296 567L298 560L300 554L301 548L303 542L305 535L306 529L308 522L310 516L311 509L313 503L314 497L315 492L317 486L318 481L319 477L319 473L320 470L304 470L303 473L302 477L301 481L300 486L298 492L297 497L295 503L293 509L292 516L290 522L288 529L286 535L284 542L283 548L281 554L279 560L276 567L274 573L271 579L269 586L266 592L264 599L262 606L259 613L257 619L255 626L253 633L251 640L250 647L248 655L247 663L246 671L245 680L244 688L243 697L242 705L241 713L240 720L240 727L239 733L239 738L238 742z" fill="#3f3226"/>
+<path d="M313 470L320 467L315 465L324 464L317 460L327 461L319 456L329 459L321 452L331 457L324 449L332 456L327 446L333 454L331 444L335 452L335 442L337 450L339 442L340 449L344 442L344 447L349 443L349 447L354 445L355 447L358 447L359 447L358 444L355 443L354 438L351 439L349 434L345 436L343 431L340 435L337 429L334 435L329 429L328 436L322 431L322 439L315 435L317 442L309 440L313 447L305 447L311 453L304 454L310 459L304 461L310 464L307 467L311 470z" fill="#17402f"/>
+<path d="M312 471L310 478L315 476L312 485L319 481L315 490L323 485L318 495L327 489L321 499L331 494L325 503L335 498L329 506L339 502L333 510L342 507L337 513L346 512L341 517L349 517L345 522L352 522L349 526L354 528L354 531L357 533L358 533L358 530L357 527L359 523L355 521L358 517L354 515L357 510L352 509L355 503L349 503L353 497L346 498L350 491L342 492L346 485L338 487L342 480L334 483L337 475L329 478L331 471L324 475L325 469L318 472L318 467L312 470z" fill="#17402f"/>
+<path d="M312 469L305 465L304 471L296 465L298 474L289 468L292 478L282 472L286 482L276 477L281 487L270 483L276 493L266 489L272 499L262 496L268 505L259 504L265 511L257 512L262 518L256 519L260 525L256 527L259 532L257 535L258 539L259 539L261 536L261 533L265 531L264 527L269 525L267 520L274 520L271 515L278 515L275 509L282 510L279 504L286 505L283 499L291 501L287 494L295 497L292 489L299 492L297 485L304 488L302 480L308 483L307 476L312 476L312 471z" fill="#17402f"/>
+<path d="M312 471L319 475L319 469L326 476L325 468L332 476L331 466L336 475L336 465L341 475L342 464L345 475L348 464L349 474L353 465L353 474L359 466L358 474L364 468L363 475L370 471L368 477L375 475L374 479L379 479L380 482L384 483L384 483L384 479L381 477L382 473L378 472L378 466L373 467L373 460L368 462L368 455L362 459L361 451L355 456L353 449L349 455L345 447L342 455L337 447L335 456L329 449L328 458L322 453L322 460L316 457L316 464L312 464L312 470z" fill="#17402f"/>
+<path d="M313 469L314 461L308 462L312 453L303 454L310 446L300 447L309 441L299 439L309 436L299 432L310 431L301 424L311 426L304 418L313 422L310 412L317 418L317 408L322 414L324 406L328 411L333 405L336 410L341 407L345 410L350 410L350 410L347 406L342 405L339 400L333 401L329 397L324 400L318 396L314 402L307 398L305 406L297 404L298 412L289 413L292 421L283 423L289 430L281 435L289 441L283 447L292 450L288 458L297 459L296 466L303 466L305 471L312 470z" fill="#17402f"/>
+<path d="M312 469L309 462L304 465L303 456L297 461L299 451L291 456L296 446L286 450L294 442L283 443L293 439L282 436L292 434L283 429L293 430L286 422L294 425L292 416L298 420L299 412L303 416L307 410L310 414L315 410L319 413L324 412L324 411L321 408L316 408L311 404L307 406L301 402L297 407L290 404L288 411L280 409L280 417L272 418L275 426L266 429L273 436L265 442L274 446L269 454L278 455L276 464L285 463L285 471L293 468L296 475L302 471L307 475L312 471z" fill="#17402f"/>
+<path d="M193 748L192 744L191 738L189 732L188 726L186 719L184 711L182 703L180 694L178 685L176 676L174 667L172 657L170 648L168 638L167 629L165 620L164 611L162 602L161 592L159 582L157 572L156 562L154 552L153 542L151 532L150 521L149 511L148 501L148 490L147 480L147 470L148 460L148 450L149 439L150 429L152 418L154 407L156 395L158 384L160 374L163 363L165 352L168 342L170 333L172 324L174 315L176 307L178 300L179 294L181 288L182 282L184 277L185 273L186 269L188 265L189 262L190 259L191 256L192 254L193 252L194 250L195 248L196 246L196 244L176 244L175 246L174 248L173 250L172 252L171 254L170 256L168 259L167 262L166 265L164 269L163 273L161 277L159 282L158 288L156 294L154 300L152 307L150 315L148 324L145 333L143 342L140 352L138 363L135 374L133 384L130 395L128 407L126 418L124 429L122 439L121 450L120 460L120 470L120 480L120 490L120 501L121 511L122 521L123 532L124 542L125 552L127 562L128 572L129 582L131 592L132 602L133 611L135 620L136 629L137 638L139 648L141 657L142 667L144 676L146 685L148 694L150 703L151 711L153 719L155 726L156 732L157 738L158 744L159 748z" fill="#3f3226"/>
+<path d="M187 240L195 234L189 230L201 226L191 222L204 220L193 214L207 215L196 207L210 211L200 201L212 208L205 195L215 204L211 191L219 201L218 187L223 198L226 186L229 195L234 186L236 193L243 187L244 193L251 190L253 194L259 195L259 194L257 189L253 188L251 181L245 182L242 175L236 178L232 171L226 177L220 169L216 177L208 170L206 180L196 174L197 185L186 182L190 193L178 192L184 202L173 203L181 211L171 215L180 221L173 226L181 231L178 237L185 240z" fill="#17402f"/>
+<path d="M187 240L197 239L194 232L206 233L199 225L213 229L205 218L218 224L211 212L223 221L218 207L228 218L226 203L233 215L234 200L239 212L243 199L246 210L252 200L253 210L261 202L262 210L269 205L271 212L278 210L280 215L286 216L286 216L285 210L280 208L279 201L273 201L271 193L264 195L261 186L254 191L250 182L243 189L238 180L233 189L225 181L222 191L212 184L212 196L201 191L203 202L192 199L196 210L185 210L190 219L181 221L186 229L181 233L185 240z" fill="#17402f"/>
+<path d="M185 241L186 252L194 250L192 263L202 257L199 271L211 264L207 279L220 271L214 286L228 279L221 292L236 286L229 299L243 295L236 306L250 303L243 313L256 312L251 321L262 322L258 330L268 332L265 339L273 342L273 348L277 353L278 352L279 346L276 341L278 334L273 330L276 322L269 319L273 310L264 308L268 299L259 297L263 287L252 288L256 277L245 278L248 267L237 269L239 258L228 261L229 250L218 254L219 244L208 248L207 239L198 243L195 236L186 239z" fill="#17402f"/>
+<path d="M186 239L176 233L173 241L163 233L162 245L150 237L152 251L139 242L142 257L128 250L132 265L118 259L124 274L110 269L116 283L103 280L109 293L97 292L104 303L93 304L99 314L90 317L95 326L88 329L92 337L88 342L90 348L91 349L95 344L95 338L101 334L100 328L107 325L105 318L114 316L111 308L121 308L118 299L129 300L125 290L136 293L133 282L144 286L141 275L152 279L149 267L160 272L158 261L168 265L168 254L176 258L177 248L184 249L186 241z" fill="#17402f"/>
+<path d="M187 241L198 243L200 235L212 240L212 228L224 236L224 222L235 233L237 218L246 231L250 215L257 229L263 214L268 228L276 215L279 228L289 218L291 230L302 222L303 233L314 229L314 238L325 237L326 245L335 246L338 253L345 257L345 257L343 249L338 244L336 236L329 233L327 224L318 223L316 213L306 214L302 204L292 208L288 197L278 204L271 193L263 202L255 192L248 203L238 194L233 206L223 199L219 211L208 207L206 219L196 217L195 228L187 230L185 239z" fill="#17402f"/>
+<path d="M187 239L188 228L179 227L184 215L172 216L181 204L167 204L180 194L165 191L179 186L165 179L180 177L169 167L183 169L175 157L188 161L184 148L194 154L195 142L203 149L208 138L214 145L221 138L227 144L235 141L240 145L248 146L248 145L243 139L236 137L230 131L222 132L215 126L207 131L199 125L192 133L182 128L178 139L166 137L166 149L153 150L158 162L145 166L153 177L142 184L152 193L144 202L156 208L151 219L163 221L162 232L173 232L176 241L185 241z" fill="#17402f"/>
+<path d="M186 241L194 249L201 243L208 254L215 244L221 258L229 246L234 261L243 248L246 264L256 252L257 267L269 256L269 271L281 262L280 276L293 270L291 282L304 278L303 289L315 288L313 298L324 299L324 307L332 310L334 317L340 323L341 322L340 315L335 309L335 300L329 295L329 286L320 283L320 273L311 272L310 260L300 261L299 249L287 252L285 240L274 245L271 233L260 239L255 227L245 236L239 225L230 234L223 224L215 234L207 227L200 235L192 232L186 239z" fill="#17402f"/>
+<path d="M186 239L180 229L173 233L170 220L161 227L162 213L150 219L156 205L142 210L152 198L137 198L150 191L135 186L149 183L137 174L150 174L143 163L154 166L151 153L161 158L163 147L170 152L176 144L182 148L190 144L196 147L204 147L204 146L198 141L191 140L184 135L176 138L167 133L161 140L150 136L146 146L134 145L134 156L122 159L126 170L114 176L123 186L113 195L125 202L118 214L132 217L129 229L142 228L144 240L156 237L161 246L171 241L178 246L186 241z" fill="#17402f"/>
+<path d="M185 258L185 260L184 263L183 265L181 267L179 268L176 269L174 269L172 269L169 268L167 267L165 265L164 263L163 260L163 258L163 256L164 253L165 251L167 249L169 248L172 247L174 247L176 247L179 248L181 249L183 251L184 253L185 256z" fill="#4a2f1c"/>
+<path d="M207 262L207 264L206 267L205 269L203 271L201 272L198 273L196 273L194 273L191 272L189 271L187 269L186 267L185 264L185 262L185 260L186 257L187 255L189 253L191 252L194 251L196 251L198 251L201 252L203 253L205 255L206 257L207 260z" fill="#4a2f1c"/>
+<path d="M196 274L196 276L195 279L194 281L192 283L190 284L187 285L185 285L183 285L180 284L178 283L176 281L175 279L174 276L174 274L174 272L175 269L176 267L178 265L180 264L183 263L185 263L187 263L190 264L192 265L194 267L195 269L196 272z" fill="#4a2f1c"/>
+<use href="#a" fill="#c98f5e" opacity="0.4"/>
+<use href="#b" fill="#c98f5e" opacity="0.7"/>
+<use href="#c" fill="#c98f5e"/>
+<use href="#d" fill="#7fdc9a" opacity="0.4"/>
+<use href="#e" fill="#7fdc9a" opacity="0.7"/>
+<use href="#f" fill="#7fdc9a"/>
+<use href="#g" fill="#ffa3b8"/>
+<use href="#h" fill="#ffb27d"/>
+<use href="#i" fill="#d9b982" opacity="0.4"/>
+<use href="#j" fill="#d9b982"/>
+<use href="#k" fill="#d9a878" opacity="0.4"/>
+<use href="#l" fill="#d9a878" opacity="0.7"/>
+<use href="#m" fill="#d9a878"/>
+</svg>
+<svg x="0" y="732" width="372" height="732" viewBox="0 108 372 732">
+<use href="#n" fill="#eafcff"/>
+<use href="#o" fill="#ffb27d"/>
+</svg>
+<svg x="0" y="1464" width="372" height="732" viewBox="0 108 372 732">
+<use href="#p" fill="#eafcff"/>
+<use href="#q" fill="#ffb27d"/>
+</svg>
+</g>
+<g>
+<svg x="372" y="0" width="372" height="732" viewBox="0 108 372 732">
+<path d="M0 839L1 835L2 831L2 825L3 819L5 812L6 805L8 798L10 791L13 784L16 778L20 772L23 766L27 760L32 754L37 748L42 742L48 736L55 731L62 726L70 722L79 718L89 715L100 711L112 708L124 706L137 703L149 701L162 700L174 699L186 698L198 698L210 698L222 699L235 700L247 701L259 703L270 705L281 708L291 711L300 714L308 718L315 722L322 727L328 732L333 738L338 743L342 749L347 756L350 762L354 768L357 775L360 782L362 790L364 799L366 807L367 815L368 822L369 829L370 835L371 839z" fill="#f7e2b5"/>
+<path d="M262 742L262 738L263 733L263 727L264 720L264 713L265 705L265 697L266 688L267 680L268 671L269 663L270 655L271 647L273 640L274 633L276 626L278 619L280 613L282 606L284 599L287 592L289 586L291 579L293 573L296 567L298 560L300 554L301 548L303 542L305 535L306 529L308 522L310 516L311 509L313 503L314 497L315 492L317 486L318 481L319 477L319 473L320 470L304 470L303 473L302 477L301 481L300 486L298 492L297 497L295 503L293 509L292 516L290 522L288 529L286 535L284 542L283 548L281 554L279 560L276 567L274 573L271 579L269 586L266 592L264 599L262 606L259 613L257 619L255 626L253 633L251 640L250 647L248 655L247 663L246 671L245 680L244 688L243 697L242 705L241 713L240 720L240 727L239 733L239 738L238 742z" fill="#c99c70"/>
+<path d="M313 470L320 467L315 465L324 464L317 460L327 461L319 456L329 459L321 452L331 457L324 449L332 456L327 446L333 454L331 444L335 452L335 442L337 450L339 442L340 449L344 442L344 447L349 443L349 447L354 445L355 447L358 447L359 447L358 444L355 443L354 438L351 439L349 434L345 436L343 431L340 435L337 429L334 435L329 429L328 436L322 431L322 439L315 435L317 442L309 440L313 447L305 447L311 453L304 454L310 459L304 461L310 464L307 467L311 470z" fill="#7cc48f"/>
+<path d="M312 471L310 478L315 476L312 485L319 481L315 490L323 485L318 495L327 489L321 499L331 494L325 503L335 498L329 506L339 502L333 510L342 507L337 513L346 512L341 517L349 517L345 522L352 522L349 526L354 528L354 531L357 533L358 533L358 530L357 527L359 523L355 521L358 517L354 515L357 510L352 509L355 503L349 503L353 497L346 498L350 491L342 492L346 485L338 487L342 480L334 483L337 475L329 478L331 471L324 475L325 469L318 472L318 467L312 470z" fill="#7cc48f"/>
+<path d="M312 469L305 465L304 471L296 465L298 474L289 468L292 478L282 472L286 482L276 477L281 487L270 483L276 493L266 489L272 499L262 496L268 505L259 504L265 511L257 512L262 518L256 519L260 525L256 527L259 532L257 535L258 539L259 539L261 536L261 533L265 531L264 527L269 525L267 520L274 520L271 515L278 515L275 509L282 510L279 504L286 505L283 499L291 501L287 494L295 497L292 489L299 492L297 485L304 488L302 480L308 483L307 476L312 476L312 471z" fill="#7cc48f"/>
+<path d="M312 471L319 475L319 469L326 476L325 468L332 476L331 466L336 475L336 465L341 475L342 464L345 475L348 464L349 474L353 465L353 474L359 466L358 474L364 468L363 475L370 471L368 477L375 475L374 479L379 479L380 482L384 483L384 483L384 479L381 477L382 473L378 472L378 466L373 467L373 460L368 462L368 455L362 459L361 451L355 456L353 449L349 455L345 447L342 455L337 447L335 456L329 449L328 458L322 453L322 460L316 457L316 464L312 464L312 470z" fill="#7cc48f"/>
+<path d="M313 469L314 461L308 462L312 453L303 454L310 446L300 447L309 441L299 439L309 436L299 432L310 431L301 424L311 426L304 418L313 422L310 412L317 418L317 408L322 414L324 406L328 411L333 405L336 410L341 407L345 410L350 410L350 410L347 406L342 405L339 400L333 401L329 397L324 400L318 396L314 402L307 398L305 406L297 404L298 412L289 413L292 421L283 423L289 430L281 435L289 441L283 447L292 450L288 458L297 459L296 466L303 466L305 471L312 470z" fill="#7cc48f"/>
+<path d="M312 469L309 462L304 465L303 456L297 461L299 451L291 456L296 446L286 450L294 442L283 443L293 439L282 436L292 434L283 429L293 430L286 422L294 425L292 416L298 420L299 412L303 416L307 410L310 414L315 410L319 413L324 412L324 411L321 408L316 408L311 404L307 406L301 402L297 407L290 404L288 411L280 409L280 417L272 418L275 426L266 429L273 436L265 442L274 446L269 454L278 455L276 464L285 463L285 471L293 468L296 475L302 471L307 475L312 471z" fill="#7cc48f"/>
+<path d="M193 748L192 744L191 738L189 732L188 726L186 719L184 711L182 703L180 694L178 685L176 676L174 667L172 657L170 648L168 638L167 629L165 620L164 611L162 602L161 592L159 582L157 572L156 562L154 552L153 542L151 532L150 521L149 511L148 501L148 490L147 480L147 470L148 460L148 450L149 439L150 429L152 418L154 407L156 395L158 384L160 374L163 363L165 352L168 342L170 333L172 324L174 315L176 307L178 300L179 294L181 288L182 282L184 277L185 273L186 269L188 265L189 262L190 259L191 256L192 254L193 252L194 250L195 248L196 246L196 244L176 244L175 246L174 248L173 250L172 252L171 254L170 256L168 259L167 262L166 265L164 269L163 273L161 277L159 282L158 288L156 294L154 300L152 307L150 315L148 324L145 333L143 342L140 352L138 363L135 374L133 384L130 395L128 407L126 418L124 429L122 439L121 450L120 460L120 470L120 480L120 490L120 501L121 511L122 521L123 532L124 542L125 552L127 562L128 572L129 582L131 592L132 602L133 611L135 620L136 629L137 638L139 648L141 657L142 667L144 676L146 685L148 694L150 703L151 711L153 719L155 726L156 732L157 738L158 744L159 748z" fill="#c99c70"/>
+<path d="M187 240L195 234L189 230L201 226L191 222L204 220L193 214L207 215L196 207L210 211L200 201L212 208L205 195L215 204L211 191L219 201L218 187L223 198L226 186L229 195L234 186L236 193L243 187L244 193L251 190L253 194L259 195L259 194L257 189L253 188L251 181L245 182L242 175L236 178L232 171L226 177L220 169L216 177L208 170L206 180L196 174L197 185L186 182L190 193L178 192L184 202L173 203L181 211L171 215L180 221L173 226L181 231L178 237L185 240z" fill="#7cc48f"/>
+<path d="M187 240L197 239L194 232L206 233L199 225L213 229L205 218L218 224L211 212L223 221L218 207L228 218L226 203L233 215L234 200L239 212L243 199L246 210L252 200L253 210L261 202L262 210L269 205L271 212L278 210L280 215L286 216L286 216L285 210L280 208L279 201L273 201L271 193L264 195L261 186L254 191L250 182L243 189L238 180L233 189L225 181L222 191L212 184L212 196L201 191L203 202L192 199L196 210L185 210L190 219L181 221L186 229L181 233L185 240z" fill="#7cc48f"/>
+<path d="M185 241L186 252L194 250L192 263L202 257L199 271L211 264L207 279L220 271L214 286L228 279L221 292L236 286L229 299L243 295L236 306L250 303L243 313L256 312L251 321L262 322L258 330L268 332L265 339L273 342L273 348L277 353L278 352L279 346L276 341L278 334L273 330L276 322L269 319L273 310L264 308L268 299L259 297L263 287L252 288L256 277L245 278L248 267L237 269L239 258L228 261L229 250L218 254L219 244L208 248L207 239L198 243L195 236L186 239z" fill="#7cc48f"/>
+<path d="M186 239L176 233L173 241L163 233L162 245L150 237L152 251L139 242L142 257L128 250L132 265L118 259L124 274L110 269L116 283L103 280L109 293L97 292L104 303L93 304L99 314L90 317L95 326L88 329L92 337L88 342L90 348L91 349L95 344L95 338L101 334L100 328L107 325L105 318L114 316L111 308L121 308L118 299L129 300L125 290L136 293L133 282L144 286L141 275L152 279L149 267L160 272L158 261L168 265L168 254L176 258L177 248L184 249L186 241z" fill="#7cc48f"/>
+<path d="M187 241L198 243L200 235L212 240L212 228L224 236L224 222L235 233L237 218L246 231L250 215L257 229L263 214L268 228L276 215L279 228L289 218L291 230L302 222L303 233L314 229L314 238L325 237L326 245L335 246L338 253L345 257L345 257L343 249L338 244L336 236L329 233L327 224L318 223L316 213L306 214L302 204L292 208L288 197L278 204L271 193L263 202L255 192L248 203L238 194L233 206L223 199L219 211L208 207L206 219L196 217L195 228L187 230L185 239z" fill="#7cc48f"/>
+<path d="M187 239L188 228L179 227L184 215L172 216L181 204L167 204L180 194L165 191L179 186L165 179L180 177L169 167L183 169L175 157L188 161L184 148L194 154L195 142L203 149L208 138L214 145L221 138L227 144L235 141L240 145L248 146L248 145L243 139L236 137L230 131L222 132L215 126L207 131L199 125L192 133L182 128L178 139L166 137L166 149L153 150L158 162L145 166L153 177L142 184L152 193L144 202L156 208L151 219L163 221L162 232L173 232L176 241L185 241z" fill="#7cc48f"/>
+<path d="M186 241L194 249L201 243L208 254L215 244L221 258L229 246L234 261L243 248L246 264L256 252L257 267L269 256L269 271L281 262L280 276L293 270L291 282L304 278L303 289L315 288L313 298L324 299L324 307L332 310L334 317L340 323L341 322L340 315L335 309L335 300L329 295L329 286L320 283L320 273L311 272L310 260L300 261L299 249L287 252L285 240L274 245L271 233L260 239L255 227L245 236L239 225L230 234L223 224L215 234L207 227L200 235L192 232L186 239z" fill="#7cc48f"/>
+<path d="M186 239L180 229L173 233L170 220L161 227L162 213L150 219L156 205L142 210L152 198L137 198L150 191L135 186L149 183L137 174L150 174L143 163L154 166L151 153L161 158L163 147L170 152L176 144L182 148L190 144L196 147L204 147L204 146L198 141L191 140L184 135L176 138L167 133L161 140L150 136L146 146L134 145L134 156L122 159L126 170L114 176L123 186L113 195L125 202L118 214L132 217L129 229L142 228L144 240L156 237L161 246L171 241L178 246L186 241z" fill="#7cc48f"/>
+<path d="M185 258L185 260L184 263L183 265L181 267L179 268L176 269L174 269L172 269L169 268L167 267L165 265L164 263L163 260L163 258L163 256L164 253L165 251L167 249L169 248L172 247L174 247L176 247L179 248L181 249L183 251L184 253L185 256z" fill="#a8744a"/>
+<path d="M207 262L207 264L206 267L205 269L203 271L201 272L198 273L196 273L194 273L191 272L189 271L187 269L186 267L185 264L185 262L185 260L186 257L187 255L189 253L191 252L194 251L196 251L198 251L201 252L203 253L205 255L206 257L207 260z" fill="#a8744a"/>
+<path d="M196 274L196 276L195 279L194 281L192 283L190 284L187 285L185 285L183 285L180 284L178 283L176 281L175 279L174 276L174 274L174 272L175 269L176 267L178 265L180 264L183 263L185 263L187 263L190 264L192 265L194 267L195 269L196 272z" fill="#a8744a"/>
+<use href="#a" fill="#5a3517" opacity="0.4"/>
+<use href="#b" fill="#5a3517" opacity="0.7"/>
+<use href="#c" fill="#5a3517"/>
+<use href="#d" fill="#1f6b3c" opacity="0.4"/>
+<use href="#e" fill="#1f6b3c" opacity="0.7"/>
+<use href="#f" fill="#1f6b3c"/>
+<use href="#g" fill="#b02a50"/>
+<use href="#h" fill="#a84a0c"/>
+<use href="#i" fill="#b08a4a" opacity="0.4"/>
+<use href="#j" fill="#b08a4a"/>
+<use href="#k" fill="#6b4424" opacity="0.4"/>
+<use href="#l" fill="#6b4424" opacity="0.7"/>
+<use href="#m" fill="#6b4424"/>
+</svg>
+<svg x="372" y="732" width="372" height="732" viewBox="0 108 372 732">
+<use href="#n" fill="#5fa8b8"/>
+<use href="#o" fill="#a84a0c"/>
+</svg>
+<svg x="372" y="1464" width="372" height="732" viewBox="0 108 372 732">
+<use href="#p" fill="#5fa8b8"/>
+<use href="#q" fill="#a84a0c"/>
+</svg>
+</g>
+</svg>

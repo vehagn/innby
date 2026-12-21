@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A crow beside a pumpkin, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="36" y="21" textLength="30">o   ></text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="36" y="9" textLength="18">___</text>
+<text xml:space="preserve" x="12" y="21" textLength="102">__.(   )     - -.</text>
+<text xml:space="preserve" x="6" y="33" textLength="54">`--._\\_/</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="84" y="33" textLength="30">^ w ^</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="84" y="21" textLength="6">,</text>
+<text xml:space="preserve" x="78" y="33" textLength="42">(     )</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="96" y="21" textLength="6">|</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="36" y="21" textLength="30">o   &lt;</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="36" y="9" textLength="18">___</text>
+<text xml:space="preserve" x="12" y="21" textLength="102">__.(   )     - -.</text>
+<text xml:space="preserve" x="6" y="33" textLength="54">`--._\\_/</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="84" y="33" textLength="30">^ w ^</text>
+</g>
+<g id="i">
+<text xml:space="preserve" x="84" y="21" textLength="6">,</text>
+<text xml:space="preserve" x="78" y="33" textLength="42">(     )</text>
+</g>
+<g id="j">
+<text xml:space="preserve" x="96" y="21" textLength="6">|</text>
+</g>
+<g id="k">
+<text xml:space="preserve" x="72" y="9" textLength="6">!</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="46" cy="18" rx="14" ry="12" fill="#0b0711"/>
+<path d="M6 26L20 16L48 14L58 30L48 36L30 35z" fill="#0b0711"/>
+<ellipse cx="99" cy="26" rx="20" ry="12" fill="#6b2f0c"/>
+<use href="#a" fill="#ffc46a"/>
+<use href="#b" fill="#c9b3e8"/>
+<use href="#c" fill="#fff0a8"/>
+<use href="#d" fill="#ff9d4a"/>
+<use href="#e" fill="#8fdc6a"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="46" cy="18" rx="14" ry="12" fill="#0b0711"/>
+<path d="M6 26L20 16L48 14L58 30L48 36L30 35z" fill="#0b0711"/>
+<ellipse cx="99" cy="26" rx="20" ry="12" fill="#6b2f0c"/>
+<use href="#f" fill="#ffc46a"/>
+<use href="#g" fill="#c9b3e8"/>
+<use href="#h" fill="#fff0a8"/>
+<use href="#i" fill="#ff9d4a"/>
+<use href="#j" fill="#8fdc6a"/>
+<use href="#k" fill="#a497b5"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="46" cy="18" rx="14" ry="12" fill="#33254a"/>
+<path d="M6 26L20 16L48 14L58 30L48 36L30 35z" fill="#33254a"/>
+<ellipse cx="99" cy="26" rx="20" ry="12" fill="#ff9a4d"/>
+<use href="#a" fill="#e07a10"/>
+<use href="#b" fill="#d8c8ea"/>
+<use href="#c" fill="#6b2a04"/>
+<use href="#d" fill="#a8460a"/>
+<use href="#e" fill="#3a6b22"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<ellipse cx="46" cy="18" rx="14" ry="12" fill="#33254a"/>
+<path d="M6 26L20 16L48 14L58 30L48 36L30 35z" fill="#33254a"/>
+<ellipse cx="99" cy="26" rx="20" ry="12" fill="#ff9a4d"/>
+<use href="#f" fill="#e07a10"/>
+<use href="#g" fill="#d8c8ea"/>
+<use href="#h" fill="#6b2a04"/>
+<use href="#i" fill="#a8460a"/>
+<use href="#j" fill="#3a6b22"/>
+<use href="#k" fill="#a899b0"/>
+</svg>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-{#- What's behind the page in a look with more to it than colours: pictures at its sides,
+{#- What's behind the page of an event: its look's pictures, at the sides of the page,
     and what moves among them, unless the host does without. The stylesheet draws it all,
     and there's nothing in it to read. #}
 {% if style.ascii_art %}
@@ -16,5 +16,8 @@
 </div>
 <div class="lights" aria-hidden="true"></div>
 {% when _ %}
+<div class="scenery" aria-hidden="true">
+  <i class="overhead"></i><i class="standing"></i><i class="beneath"></i>
+</div>
 {% endmatch %}
 {% endif %}

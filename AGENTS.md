@@ -44,7 +44,7 @@ src/
     csrf.rs          refuses cross-site form posts (Sec-Fetch-Site / Origin)
     rate_limit.rs    in-memory limits per client or for everyone
     render.rs        askama templates to responses (render_form: 422 for a form to fix), the stylesheet
-    art.rs           some looks' pictures, which the stylesheet asks for (static/art/)
+    art.rs           the looks' pictures, which the stylesheet asks for (static/art/)
     icon.rs          the site's icon: favicon.svg, and the .ico and iPhone PNG `just icons` draws from it
   web/               the public site; mod.rs has the router and every route
     rsvp.rs          a guest's pages /r/{link}: the link's guest, the Event tab (the
@@ -82,8 +82,9 @@ src/
     games.rs         an event's Games tab: the minigames it offers, their scores (which
                      admins may delete), and hosts playing them
     board.rs         an event's Board tab: what its board is, and hosts' posts and deletions
-    style.rs         an event's Style tab: its look, light or dark, its title as ASCII
-                     art, the host's own CSS, and a page to see them on
+    style.rs         an event's Style tab: its look, with its pictures or without, light
+                     or dark, its title as ASCII art, the host's own CSS, and a page to
+                     see them on
     access.rs        an event's Access tab: roles for that event alone, by login name
     users.rs         the Users tab, for admins: password users kept in the database
     languages.rs     the Languages tab, for admins: which languages the site offers
@@ -133,8 +134,8 @@ locales/*.toml       one file per language, found by build.rs: what it is, its f
 templates/           askama pages: base.html and admin/base.html, partials named _*.html
 static/style.css     the one stylesheet: tokens first, then events' looks, base, layout,
                      components, pages
-static/art/          the pictures behind the Party and Housewarming looks, of characters in
-                     an SVG each, Housewarming's both by night and by day
+static/art/          the pictures around an event's pages, of characters in an SVG each: a few
+                     for each look, by night and by day in all but Party's
 static/favicon.*     the icon, drawn in favicon.svg; `just icons` makes the rest
 migrations/          the schema, applied in order by `innby migrate`: 0001_schema.sql as
                      v0.12.1 shipped it, then a migration per change, each never

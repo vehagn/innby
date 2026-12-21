@@ -25,7 +25,8 @@ use ascii::Lettering;
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Look {
-    /// Innby's own, which every page has unless its event picks another.
+    /// Innby's own, which every page has unless its event picks another. An event's pages
+    /// have a door ajar in it, a paper plane and a letterbox, and no other page does.
     #[default]
     Innby,
     /// Dark, with pictures in characters at the sides of the page, and stars.
@@ -219,10 +220,10 @@ impl PageStyle {
         self.title_emoji.then(|| self.look.emoji())
     }
 
-    /// Whether pictures stand below the page where there's no room beside it, and the page
-    /// has one of its own above when and where. Party's go away there, all but its stars.
+    /// Whether the pictures stand below the page where there's no room beside it, and a small
+    /// one is above when and where. Party has none there, and only its stars in such a window.
     pub fn pictured(&self) -> bool {
-        self.ascii_art && self.look == Look::Housewarming
+        self.ascii_art && self.look != Look::Party
     }
 
     /// The event's title as ASCII art, if its host wants it so and it can be drawn.
