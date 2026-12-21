@@ -10,7 +10,7 @@ use askama::Template;
 use axum::{
     Form,
     extract::{Path, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
     response::{IntoResponse, Redirect},
 };
 use jiff::Timestamp;
@@ -18,6 +18,7 @@ use serde::Deserialize;
 
 use super::{
     AppState, PRIVACY_VERSION,
+    maps::Maps,
     pages::{Page, PageError},
     remember,
     views::{EventView, FormPage, GuestList, GuestsPage},
@@ -60,7 +61,7 @@ impl<'a> JoinPage<'a> {
         Self {
             lang,
             t,
-            event: EventView::new(&joining.event.details, lang),
+            event: EventView::new(&joining.event.details, lang, joining.maps),
             group,
             action: paths::localized(&paths::path(paths::JOIN, link), lang),
             token: crate::random::token(),
@@ -86,12 +87,18 @@ struct Joining {
     /// The language of the page: what the request asks for, of those the event is
     /// offered in.
     lang: Lang,
+    maps: Maps,
 }
 
 impl Joining {
     /// The group behind a sign-up link. A link that's malformed, forged or revoked is
     /// gone, like a guest's.
-    async fn find(state: &AppState, link: &str, asked: &Asked) -> Result<Self, PageError> {
+    async fn find(
+        state: &AppState,
+        link: &str,
+        asked: &Asked,
+        headers: &HeaderMap,
+    ) -> Result<Self, PageError> {
         // A link that doesn't work has no event: its page is in a language of the site's.
         let gone = || PageError::Gone(asked.among(Offer::current()));
         let Ok(parsed) = link.parse::<IdLink>() else {
@@ -114,25 +121,40 @@ impl Joining {
         offer.install();
         let lang = asked.among(offer);
         style::page(&state.db, event.id).await?.install();
-        Ok(Self { group, event, lang })
+        Ok(Self {
+            group,
+            event,
+            lang,
+            maps: Maps::of(headers),
+        })
     }
 }
 
-pub async fn show(State(state): State<AppState>, asked: Asked, Path(link): Path<String>) -> Page {
-    let joining = Joining::find(&state, &link, &asked).await?;
+pub async fn show(
+    State(state): State<AppState>,
+    asked: Asked,
+    headers: HeaderMap,
+    Path(link): Path<String>,
+) -> Page {
+    let joining = Joining::find(&state, &link, &asked, &headers).await?;
     Ok(render(JoinPage::new(joining.lang, &joining, &link)))
 }
 
 /// The guest list, for someone deciding whether to sign up.
-pub async fn guests(State(state): State<AppState>, asked: Asked, Path(link): Path<String>) -> Page {
-    let joining = Joining::find(&state, &link, &asked).await?;
+pub async fn guests(
+    State(state): State<AppState>,
+    asked: Asked,
+    headers: HeaderMap,
+    Path(link): Path<String>,
+) -> Page {
+    let joining = Joining::find(&state, &link, &asked, &headers).await?;
     let lang = joining.lang;
     let guests = GuestList::load(&state.db, joining.event.id, None).await?;
     let t = lang.messages();
     Ok(render(GuestsPage {
         lang,
         t,
-        event: EventView::new(&joining.event.details, lang),
+        event: EventView::new(&joining.event.details, lang, joining.maps),
         guests,
         tabs: Vec::new(),
         back: Some((
@@ -157,11 +179,12 @@ pub struct JoinForm {
 pub async fn join(
     State(state): State<AppState>,
     asked: Asked,
+    headers: HeaderMap,
     client: ClientIp,
     Path(link): Path<String>,
     Form(form): Form<JoinForm>,
 ) -> Page {
-    let joining = Joining::find(&state, &link, &asked).await?;
+    let joining = Joining::find(&state, &link, &asked, &headers).await?;
     let lang = joining.lang;
     let group = &joining.group;
     if !form.website.is_empty() {

@@ -14,6 +14,7 @@ use serde::Deserialize;
 
 use super::{
     AppState, PRIVACY_VERSION, board, games,
+    maps::Maps,
     pages::{Page, PageError},
     remember,
     views::{
@@ -192,7 +193,7 @@ impl<'a> RsvpPage<'a> {
         Self {
             lang,
             t,
-            event: EventView::new(event, lang),
+            event: EventView::new(event, lang, Maps::of(headers)),
             links,
             rsvp,
             status: t.answer(rsvp.response, rsvp.party_size, rsvp.max_party_size),
@@ -349,7 +350,7 @@ pub(crate) fn preview(event: &Event, lang: Lang) -> Response {
     render(RsvpPage {
         lang,
         t,
-        event: EventView::new(details, lang),
+        event: EventView::new(details, lang, Maps::OpenStreetMap),
         links,
         rsvp: &guest,
         status: t.answer(guest.response, guest.party_size, guest.max_party_size),
@@ -408,7 +409,7 @@ pub async fn show(
 }
 
 /// The guest list, with the guest marked in it.
-pub async fn guests(State(state): State<AppState>, guest: Guest) -> Page {
+pub async fn guests(State(state): State<AppState>, guest: Guest, headers: HeaderMap) -> Page {
     let lang = guest.lang;
     let guests = GuestList::load(&state.db, guest.event.id, Some(guest.rsvp.id)).await?;
     let t = lang.messages();
@@ -416,7 +417,7 @@ pub async fn guests(State(state): State<AppState>, guest: Guest) -> Page {
     Ok(render(GuestsPage {
         lang,
         t,
-        event: EventView::new(&guest.event.details, lang),
+        event: EventView::new(&guest.event.details, lang, Maps::of(&headers)),
         guests,
         tabs: guest.tabs(&state, &links, GuestTab::Guests),
         back: None,

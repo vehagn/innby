@@ -10,6 +10,7 @@ mod email;
 mod games;
 mod join;
 mod languages;
+mod maps;
 mod pages;
 mod remember;
 mod rsvp;

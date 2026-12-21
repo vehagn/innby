@@ -85,6 +85,9 @@ pub struct Messages {
     /// The link beside where the event is, and what it does, in a tooltip.
     pub show_on_map: String,
     pub map_hint: String,
+    /// The same where it opens the phone's own maps app, or Apple Maps.
+    pub map_hint_app: String,
+    pub map_hint_apple: String,
     pub saved: String,
     pub your_answer: String,
     /// For one who hasn't answered; one who has is shown the button they pressed.

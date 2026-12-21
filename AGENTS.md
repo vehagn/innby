@@ -61,6 +61,7 @@ src/
                      kept a few seconds; each request is handled with them on offer
     games.rs         minigames: the Games tab and its high scores, the scores API /api/, and
                      the internal API for games' servers on its own port
+    maps.rs          the link beside where an event is, to the maps the device has
     board.rs         the message board on the Event tab, posting, replies, votes
     style.rs         an event's own CSS, as the stylesheet its pages link
     views.rs         what personal and group pages show alike (event, guest list, choices,

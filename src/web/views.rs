@@ -7,6 +7,7 @@ use axum::{http::StatusCode, response::Response};
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use super::maps::Maps;
 use crate::{
     db::{
         event::{Details, MAX_OPEN_QUESTIONS},
@@ -42,8 +43,8 @@ pub struct EventView<'a> {
     pub title_size: &'static str,
     pub description: &'a str,
     pub location: &'a str,
-    /// A search for the location on a map, a link to another site.
-    pub map: String,
+    /// Where the link beside the location searches for it.
+    pub maps: Maps,
     /// When it starts, and ends if it has a set end: the day, then the time.
     pub day: String,
     /// Apart from the day, so a line that's too short breaks between them. Empty in a
@@ -54,7 +55,7 @@ pub struct EventView<'a> {
 }
 
 impl<'a> EventView<'a> {
-    pub fn new(event: &'a Details, lang: Lang) -> Self {
+    pub fn new(event: &'a Details, lang: Lang, maps: Maps) -> Self {
         let title = event.title(lang);
         let (day, time) = day_and_time(
             &lang.format_when(&event.starts_at, event.ends_at.as_ref()),
@@ -65,7 +66,7 @@ impl<'a> EventView<'a> {
             title_size: title_size(title),
             description: event.description(lang),
             location: &event.location,
-            map: map_search(&event.location),
+            maps,
             day,
             time,
             // As RFC 3339 has it, for `<time datetime>`.
@@ -91,17 +92,6 @@ fn day_and_time(when: &str, year: i16) -> (String, String) {
             || (when.to_owned(), String::new()),
             |space| (when[..space].to_owned(), when[space + 1..].to_owned()),
         )
-}
-
-/// A search for a place on OpenStreetMap, which is no phone maker's and works in any
-/// browser. A `geo:` link, which would open the phone's own maps, does nothing on most
-/// computers and can't be counted on on an iPhone.
-fn map_search(location: &str) -> String {
-    url::Url::parse_with_params(
-        "https://www.openstreetmap.org/search",
-        [("query", location)],
-    )
-    .map_or_else(|_| String::new(), String::from)
 }
 
 /// The class that sizes a title by its longest word, so that word fits on a line
@@ -437,14 +427,6 @@ mod tests {
         assert_eq!(
             parts("2027年1月30日（星期六）18:00至23:00", 2027),
             "2027年1月30日（星期六）18:00至23:00|"
-        );
-    }
-
-    #[test]
-    fn searches_a_map_for_the_place_and_nothing_else() {
-        assert_eq!(
-            map_search("Bør & Bål, Storgata 1 #2"),
-            "https://www.openstreetmap.org/search?query=B%C3%B8r+%26+B%C3%A5l%2C+Storgata+1+%232"
         );
     }
 

@@ -28,12 +28,12 @@
     {% if !event.location.is_empty() %}
     <div>
       <dt>{{ t.place }}</dt>
-      {#- The map is another site, which the tooltip says before anyone goes there. #}
+      {#- The maps are the device's (`maps`): the tooltip says which, before anyone goes. #}
       <dd class="with-action">
         <span>{{ event.location }}</span>
-        <a class="icon-link" href="{{ event.map }}" rel="noreferrer nofollow" aria-label="{{ t.show_on_map }}" aria-describedby="map-hint">
+        <a class="icon-link" href="{{ event.maps.search(event.location) }}" rel="noreferrer nofollow" aria-label="{{ t.show_on_map }}" aria-describedby="map-hint">
           {{ crate::icons::MAP_PIN|safe }}
-          <span class="tooltip" id="map-hint"><strong>{{ t.show_on_map }}</strong> {{ t.map_hint }}</span>
+          <span class="tooltip" id="map-hint"><strong>{{ t.show_on_map }}</strong> {{ event.maps.hint(t) }}</span>
         </a>
       </dd>
     </div>
