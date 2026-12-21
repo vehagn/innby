@@ -1,7 +1,18 @@
-{#- What's behind the page in the Party look: pictures at its sides, stars, and now and
-    then a shooting one. The stylesheet draws it all, and there's nothing in it to read. #}
+{#- What's behind the page in a look with more to it than colours: pictures at its sides,
+    and what moves among them. The stylesheet draws it all, and there's nothing in it to
+    read. #}
+{% match style.look %}
+{% when crate::style::Look::Party %}
 <div class="scenery" aria-hidden="true">
   <i class="galaxy"></i><i class="balloons"></i><i class="jellyfish"></i>
   <div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <i class="shooting-star"></i>
 </div>
+{% when crate::style::Look::Housewarming %}
+<div class="scenery" aria-hidden="true">
+  <div class="house"><i></i><i></i><i></i></div>
+  <i class="lamp"></i><i class="boxes"></i>
+</div>
+<div class="lights" aria-hidden="true"></div>
+{% when _ %}
+{% endmatch %}

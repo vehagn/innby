@@ -16,7 +16,7 @@ pub const HOME: &str = "/";
 pub const PRIVACY: &str = "/privacy";
 pub const LOST: &str = "/lost";
 pub const STYLESHEET: &str = "/static/style.css";
-/// The Party look's pictures, which the stylesheet asks for.
+/// The looks' pictures, which the stylesheet asks for.
 pub const ART: &str = "/static/art/{picture}";
 /// An event's own CSS, which its guests' pages link after the stylesheet.
 pub const EVENT_STYLESHEET: &str = "/styles/{event}";

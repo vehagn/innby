@@ -413,6 +413,7 @@ style_hint = "活動在賓客眼中的樣子，包括他們自己的頁面和報
 style_look = "外觀"
 look_innby = "Innby"
 look_party = "派對"
+look_housewarming = "喬遷"
 look_elegant = "典雅"
 look_summer = "夏日"
 look_garden = "花園派對"

@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 576" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- Moving boxes, a plant and a cat, for the Housewarming look (src/http/art.rs):
+     by night, and beside it the same characters by day. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="156" y="357" textLength="12">:.</text>
+<text xml:space="preserve" x="42" y="369" textLength="126">;;;;      ;;;      :.</text>
+<text xml:space="preserve" x="42" y="381" textLength="126">;;:;    ;;         ..</text>
+<text xml:space="preserve" x="36" y="393" textLength="132">;;;:;:;:;::;    ;:: ..</text>
+<text xml:space="preserve" x="36" y="405" textLength="126">;::; ;:;::;:    :;; .</text>
+<text xml:space="preserve" x="12" y="417" textLength="138">:.           :;;    ::;</text>
+<text xml:space="preserve" x="276" y="417" textLength="54">;;;::   ;</text>
+<text xml:space="preserve" x="12" y="429" textLength="24">...:</text>
+<text xml:space="preserve" x="276" y="429" textLength="72">::;;;;   :;:</text>
+<text xml:space="preserve" x="12" y="441" textLength="30">...:.</text>
+<text xml:space="preserve" x="156" y="441" textLength="12">:;</text>
+<text xml:space="preserve" x="12" y="453" textLength="108">::...:        ;::;</text>
+<text xml:space="preserve" x="18" y="465" textLength="132">...::    ;::;   ;;;;;;</text>
+<text xml:space="preserve" x="18" y="477" textLength="126">....:  ;;;          ;</text>
+<text xml:space="preserve" x="12" y="489" textLength="102">......         ;;</text>
+<text xml:space="preserve" x="12" y="501" textLength="138">..  .. :        ;;;;;::</text>
+<text xml:space="preserve" x="312" y="501" textLength="6">.</text>
+<text xml:space="preserve" x="30" y="513" textLength="300">. . ;        ;;:::;; ;:;;   :;:;;            ; ...</text>
+<text xml:space="preserve" x="30" y="525" textLength="306">. . :        :::::;; ::::;;         :;;:;:;;;  .:..</text>
+<text xml:space="preserve" x="54" y="537" textLength="288">:;;;::::         ;::::;::        ;;:::;;;  .  ..</text>
+<text xml:space="preserve" x="156" y="549" textLength="168">::;::::;;      ;  ;;:::;   .</text>
+<text xml:space="preserve" x="240" y="561" textLength="66">:;  ;::::;:</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="36" y="369" textLength="108">;    +++      ;+;;</text>
+<text xml:space="preserve" x="36" y="381" textLength="114">;    ;;;;        +;</text>
+<text xml:space="preserve" x="60" y="405" textLength="6">;</text>
+<text xml:space="preserve" x="108" y="441" textLength="48">;+    +;</text>
+<text xml:space="preserve" x="54" y="453" textLength="108">;++++;;        ;;;</text>
+<text xml:space="preserve" x="342" y="453" textLength="6">+</text>
+<text xml:space="preserve" x="54" y="465" textLength="60">;;;    ;;;</text>
+<text xml:space="preserve" x="330" y="465" textLength="30">++;++</text>
+<text xml:space="preserve" x="54" y="477" textLength="84">;   ;;;+;;++;;</text>
+<text xml:space="preserve" x="324" y="477" textLength="30">+++;+</text>
+<text xml:space="preserve" x="54" y="489" textLength="84">+;;;+;;;  ;++;</text>
+<text xml:space="preserve" x="318" y="489" textLength="24">++++</text>
+<text xml:space="preserve" x="156" y="501" textLength="12">;;</text>
+<text xml:space="preserve" x="180" y="513" textLength="66">;;;     ;;;</text>
+<text xml:space="preserve" x="192" y="525" textLength="114">;;+               ;</text>
+<text xml:space="preserve" x="300" y="537" textLength="6">;</text>
+<text xml:space="preserve" x="252" y="549" textLength="54">;;      ;</text>
+<text xml:space="preserve" x="252" y="561" textLength="12">;;</text>
+</g>
+<g id="j">
+<text xml:space="preserve" x="48" y="345" textLength="6">*</text>
+</g>
+<g id="k">
+<text xml:space="preserve" x="48" y="333" textLength="30">%%%**</text>
+<text xml:space="preserve" x="42" y="345" textLength="120">* *%%%*       %%****</text>
+<text xml:space="preserve" x="144" y="357" textLength="6">*</text>
+<text xml:space="preserve" x="174" y="381" textLength="6">#</text>
+<text xml:space="preserve" x="174" y="393" textLength="12">%%</text>
+<text xml:space="preserve" x="18" y="405" textLength="12">%%</text>
+<text xml:space="preserve" x="168" y="405" textLength="24">%*%*</text>
+<text xml:space="preserve" x="162" y="417" textLength="24">***%</text>
+<text xml:space="preserve" x="42" y="429" textLength="48">****%%%%</text>
+<text xml:space="preserve" x="150" y="477" textLength="42">%%%%%##</text>
+<text xml:space="preserve" x="168" y="489" textLength="78">%%%%%%%*%%%%%</text>
+<text xml:space="preserve" x="246" y="501" textLength="54">%%%%%%%*%</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="48" y="321" textLength="24">/---</text>
+<text xml:space="preserve" x="42" y="333" textLength="132">/              '''''-/</text>
+<text xml:space="preserve" x="36" y="345" textLength="6">/</text>
+<text xml:space="preserve" x="162" y="345" textLength="12">/|</text>
+<text xml:space="preserve" x="30" y="357" textLength="144">|''''------....____ /  |</text>
+<text xml:space="preserve" x="30" y="369" textLength="144">|                  '|  |</text>
+<text xml:space="preserve" x="30" y="381" textLength="6">|</text>
+<text xml:space="preserve" x="150" y="381" textLength="36">|  | \</text>
+<text xml:space="preserve" x="12" y="393" textLength="24">__.|</text>
+<text xml:space="preserve" x="150" y="393" textLength="102">|  |  \   -...___</text>
+<text xml:space="preserve" x="6" y="405" textLength="30">|\  |</text>
+<text xml:space="preserve" x="150" y="405" textLength="180">| /                 -----   __</text>
+<text xml:space="preserve" x="6" y="417" textLength="156">|  \|-....____          |/</text>
+<text xml:space="preserve" x="330" y="417" textLength="30">''''-</text>
+<text xml:space="preserve" x="6" y="429" textLength="180">|    \        '''''-----/--''/</text>
+<text xml:space="preserve" x="348" y="429" textLength="6">/</text>
+<text xml:space="preserve" x="6" y="441" textLength="342">|     \..----''''          //                 '-----...__</text>
+<text xml:space="preserve" x="6" y="453" textLength="162">|      |                  /</text>
+<text xml:space="preserve" x="336" y="453" textLength="30">/ -._</text>
+<text xml:space="preserve" x="6" y="465" textLength="192">|      |                --...___</text>
+<text xml:space="preserve" x="324" y="465" textLength="48">/     /'</text>
+<text xml:space="preserve" x="6" y="477" textLength="354">|      |               /            ----..___      //     /</text>
+<text xml:space="preserve" x="6" y="489" textLength="342">|      |              ..___                  ''''-/.    /</text>
+<text xml:space="preserve" x="6" y="501" textLength="342">|      |                |  '''-----..___         /| '-//|</text>
+<text xml:space="preserve" x="12" y="513" textLength="336">\     |                |               ''''----. |     |</text>
+<text xml:space="preserve" x="24" y="525" textLength="132">\   |                |</text>
+<text xml:space="preserve" x="306" y="525" textLength="42">|     |</text>
+<text xml:space="preserve" x="36" y="537" textLength="120">\ |        ___...--|</text>
+<text xml:space="preserve" x="306" y="537" textLength="42">|     |</text>
+<text xml:space="preserve" x="42" y="549" textLength="114">\|-----''''       |</text>
+<text xml:space="preserve" x="306" y="549" textLength="30">|   /</text>
+<text xml:space="preserve" x="150" y="561" textLength="180">'''-----.._               |  /</text>
+<text xml:space="preserve" x="228" y="573" textLength="90">'''-----...__|/</text>
+</g>
+<g id="o">
+<text xml:space="preserve" x="84" y="369" textLength="18">===</text>
+<text xml:space="preserve" x="120" y="441" textLength="24">====</text>
+<text xml:space="preserve" x="120" y="453" textLength="24">====</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="108" y="381" textLength="24">\~~/</text>
+<text xml:space="preserve" x="114" y="393" textLength="12">\/</text>
+<text xml:space="preserve" x="114" y="405" textLength="12">||</text>
+<text xml:space="preserve" x="114" y="417" textLength="12">--</text>
+<text xml:space="preserve" x="66" y="501" textLength="36">/\  /\</text>
+<text xml:space="preserve" x="66" y="513" textLength="36">||  ||</text>
+<text xml:space="preserve" x="66" y="525" textLength="36">------</text>
+<text xml:space="preserve" x="216" y="525" textLength="24">_  _</text>
+<text xml:space="preserve" x="210" y="537" textLength="36">( \/ )</text>
+<text xml:space="preserve" x="216" y="549" textLength="24">\  /</text>
+<text xml:space="preserve" x="222" y="561" textLength="12">\/</text>
+</g>
+<g id="l">
+<text xml:space="preserve" x="78" y="321" textLength="54">*+++++;;;</text>
+<text xml:space="preserve" x="84" y="333" textLength="42">*+++++;</text>
+</g>
+<g id="m">
+<text xml:space="preserve" x="66" y="309" textLength="78">(===========)</text>
+<text xml:space="preserve" x="72" y="321" textLength="66">\         /</text>
+<text xml:space="preserve" x="78" y="333" textLength="54">\       /</text>
+<text xml:space="preserve" x="84" y="345" textLength="42">'-----'</text>
+</g>
+<g id="n">
+<text xml:space="preserve" x="126" y="189" textLength="6">/</text>
+<text xml:space="preserve" x="168" y="237" textLength="6">_</text>
+<text xml:space="preserve" x="90" y="249" textLength="78">\| |      .-'</text>
+<text xml:space="preserve" x="54" y="261" textLength="96">'-_   || |   _-'</text>
+<text xml:space="preserve" x="66" y="273" textLength="60">'-\  ||  /</text>
+<text xml:space="preserve" x="84" y="285" textLength="36">\ || /</text>
+<text xml:space="preserve" x="42" y="297" textLength="126">.____    ||/    ___..</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="30" y="129" textLength="6">+</text>
+<text xml:space="preserve" x="168" y="129" textLength="12">+-</text>
+<text xml:space="preserve" x="36" y="141" textLength="144">+    +               +--</text>
+<text xml:space="preserve" x="30" y="153" textLength="150">-++                  + +-</text>
+<text xml:space="preserve" x="24" y="165" textLength="156">--++                **   -</text>
+<text xml:space="preserve" x="24" y="177" textLength="132">--  +    -         +++</text>
+<text xml:space="preserve" x="30" y="189" textLength="126">-   +  --+         --</text>
+<text xml:space="preserve" x="72" y="201" textLength="24">++++</text>
+<text xml:space="preserve" x="24" y="213" textLength="72">+      -- -+</text>
+<text xml:space="preserve" y="225" textLength="90">+     **+  -- +</text>
+<text xml:space="preserve" x="216" y="225" textLength="24">+  +</text>
+<text xml:space="preserve" y="237" textLength="222">+++           -+               +++-++</text>
+<text xml:space="preserve" x="6" y="249" textLength="30">+++++</text>
+<text xml:space="preserve" x="180" y="249" textLength="36">++ ---</text>
+<text xml:space="preserve" x="12" y="261" textLength="30">-- ++</text>
+<text xml:space="preserve" x="198" y="261" textLength="12">-:</text>
+<text xml:space="preserve" y="309" textLength="42">+++++ -</text>
+<text xml:space="preserve" x="168" y="309" textLength="36">++ +++</text>
+<text xml:space="preserve" x="6" y="321" textLength="30">- - -</text>
+<text xml:space="preserve" x="174" y="321" textLength="42">-+ ----</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="162" y="117" textLength="12">*%</text>
+<text xml:space="preserve" x="36" y="129" textLength="126">%               *%%%#</text>
+<text xml:space="preserve" x="42" y="141" textLength="108">%%%          **%%%</text>
+<text xml:space="preserve" x="54" y="153" textLength="90">%%% *     * %#%</text>
+<text xml:space="preserve" x="48" y="165" textLength="90"># %#% *    %%%#</text>
+<text xml:space="preserve" x="54" y="177" textLength="78"># #    %*  *%</text>
+<text xml:space="preserve" x="60" y="189" textLength="60">*    * % *</text>
+<text xml:space="preserve" x="102" y="201" textLength="126">%%%*         *** %* *</text>
+<text xml:space="preserve" x="18" y="213" textLength="228">*              %%%        % % %   %  *</text>
+<text xml:space="preserve" x="6" y="225" textLength="222">#%%%*         * %*%*       *#       *</text>
+<text xml:space="preserve" x="18" y="237" textLength="96">#@###%       *%*</text>
+<text xml:space="preserve" x="36" y="249" textLength="18">#@%</text>
+<text xml:space="preserve" y="285" textLength="36">*% % *</text>
+<text xml:space="preserve" x="174" y="285" textLength="24">****</text>
+<text xml:space="preserve" y="297" textLength="42">%%#####</text>
+<text xml:space="preserve" x="168" y="297" textLength="48">%##%%% *</text>
+<text xml:space="preserve" x="180" y="309" textLength="48">+     #*</text>
+</g>
+<g id="i">
+<text xml:space="preserve" x="162" y="129" textLength="6">@</text>
+<text xml:space="preserve" x="150" y="141" textLength="12">##</text>
+<text xml:space="preserve" x="48" y="153" textLength="108">@               @@</text>
+<text xml:space="preserve" x="54" y="165" textLength="90">@     @       @</text>
+<text xml:space="preserve" x="60" y="177" textLength="78">@    @      @</text>
+<text xml:space="preserve" x="66" y="189" textLength="36">#    %</text>
+<text xml:space="preserve" x="96" y="201" textLength="6">@</text>
+<text xml:space="preserve" x="96" y="213" textLength="144">@#                ##% #@</text>
+<text xml:space="preserve" x="96" y="225" textLength="120">@             ###@@#</text>
+<text xml:space="preserve" x="174" y="237" textLength="12">@#</text>
+<text xml:space="preserve" x="204" y="309" textLength="12">#@</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="300" y="357" textLength="24">.--.</text>
+<text xml:space="preserve" x="294" y="369" textLength="36">/ .. \</text>
+<text xml:space="preserve" x="288" y="381" textLength="48">(_/  ) )</text>
+<text xml:space="preserve" x="198" y="393" textLength="126">/\       /\       / /</text>
+<text xml:space="preserve" x="192" y="405" textLength="126">/''\.---./''\     ( (</text>
+<text xml:space="preserve" x="186" y="417" textLength="138">|     ' '     |     \ \</text>
+<text xml:space="preserve" x="186" y="429" textLength="144">|             |      ) )</text>
+<text xml:space="preserve" x="180" y="441" textLength="102">-=     \_/     =-</text>
+<text xml:space="preserve" x="192" y="453" textLength="78">\    '-'    /</text>
+<text xml:space="preserve" x="198" y="465" textLength="66">`-._____.-'</text>
+<text xml:space="preserve" x="192" y="477" textLength="30">(,,,)</text>
+<text xml:space="preserve" x="246" y="489" textLength="30">(,,,)</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="210" y="429" textLength="42">@     @</text>
+</g>
+</defs>
+<ellipse cx="188" cy="532" rx="182" ry="42" fill="#141d31"/>
+<path d="M51 548L215 524L215 416L51 440z" fill="#35251c"/>
+<path d="M11 504L51 548L51 440L11 396z" fill="#271c19"/>
+<path d="M51 440L215 416L175 372L11 396z" fill="#4a3424"/>
+<path d="M35 415L151 426L151 361L35 349z" fill="#35251c"/>
+<path d="M151 426L171 394L171 328L151 361z" fill="#271c19"/>
+<path d="M35 349L151 361L171 328L55 316z" fill="#4a3424"/>
+<path d="M64 304L146 304L129 346L81 346z" fill="#40211d"/>
+<path d="M153 553L309 576L309 485L153 462z" fill="#35251c"/>
+<path d="M309 576L345 535L345 443L309 485z" fill="#271c19"/>
+<path d="M153 462L309 485L345 443L189 420z" fill="#150f12"/>
+<path d="M189 420L345 443L358 412L202 389z" fill="#2b1f1a"/>
+<path d="M292 382L290 374L298 360L308 353L320 354L330 366L332 380L324 394L314 404L322 418L332 432L314 432L306 416L301 404L308 392L316 382L316 372L308 368L302 382z" fill="#2b2733"/>
+<path d="M204 387L216 400L246 400L258 387L272 404L274 436L260 460L230 466L202 460L188 436L190 404z" fill="#2b2733"/>
+<path d="M153 462L309 485L298 512L142 488z" fill="#4a3424"/>
+<path d="M309 485L345 443L369 460L332 501z" fill="#35251c"/>
+<use href="#a" fill="#dba36a" opacity="0.4"/>
+<use href="#b" fill="#dba36a" opacity="0.7"/>
+<use href="#j" fill="#e2ab72" opacity="0.7"/>
+<use href="#k" fill="#e2ab72"/>
+<use href="#d" fill="#ffd9a3"/>
+<use href="#o" fill="#fff0d2"/>
+<use href="#f" fill="#ffc27d"/>
+<use href="#l" fill="#ff9273" opacity="0.7"/>
+<use href="#m" fill="#ff9273"/>
+<use href="#n" fill="#5fae76" opacity="0.7"/>
+<use href="#g" fill="#7bd38f" opacity="0.4"/>
+<use href="#h" fill="#7bd38f" opacity="0.7"/>
+<use href="#i" fill="#7bd38f"/>
+<use href="#c" fill="#fff4e0"/>
+<use href="#e" fill="#a8f5b8"/>
+<g transform="translate(372)">
+<ellipse cx="188" cy="532" rx="182" ry="42" fill="#e3ecf2"/>
+<path d="M51 548L215 524L215 416L51 440z" fill="#dfb282"/>
+<path d="M11 504L51 548L51 440L11 396z" fill="#c4946a"/>
+<path d="M51 440L215 416L175 372L11 396z" fill="#efcfa2"/>
+<path d="M35 415L151 426L151 361L35 349z" fill="#dfb282"/>
+<path d="M151 426L171 394L171 328L151 361z" fill="#c4946a"/>
+<path d="M35 349L151 361L171 328L55 316z" fill="#efcfa2"/>
+<path d="M64 304L146 304L129 346L81 346z" fill="#cd6a4f"/>
+<path d="M153 553L309 576L309 485L153 462z" fill="#dfb282"/>
+<path d="M309 576L345 535L345 443L309 485z" fill="#c4946a"/>
+<path d="M153 462L309 485L345 443L189 420z" fill="#7d583a"/>
+<path d="M189 420L345 443L358 412L202 389z" fill="#cfa071"/>
+<path d="M292 382L290 374L298 360L308 353L320 354L330 366L332 380L324 394L314 404L322 418L332 432L314 432L306 416L301 404L308 392L316 382L316 372L308 368L302 382z" fill="#4d4659"/>
+<path d="M204 387L216 400L246 400L258 387L272 404L274 436L260 460L230 466L202 460L188 436L190 404z" fill="#4d4659"/>
+<path d="M153 462L309 485L298 512L142 488z" fill="#efcfa2"/>
+<path d="M309 485L345 443L369 460L332 501z" fill="#dfb282"/>
+<use href="#a" fill="#c08a52" opacity="0.4"/>
+<use href="#b" fill="#c08a52" opacity="0.7"/>
+<use href="#j" fill="#dcae78" opacity="0.7"/>
+<use href="#k" fill="#dcae78"/>
+<use href="#d" fill="#8a5a34"/>
+<use href="#o" fill="#fffaf0"/>
+<use href="#f" fill="#7a4b28"/>
+<use href="#l" fill="#ffc2ac" opacity="0.7"/>
+<use href="#m" fill="#ffc2ac"/>
+<use href="#n" fill="#3f8f58" opacity="0.7"/>
+<use href="#g" fill="#2f8049" opacity="0.4"/>
+<use href="#h" fill="#2f8049" opacity="0.7"/>
+<use href="#i" fill="#2f8049"/>
+<use href="#c" fill="#fff4e0"/>
+<use href="#e" fill="#b9f7c6"/>
+</g>
+</svg>

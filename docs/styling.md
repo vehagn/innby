@@ -5,9 +5,10 @@ where a group signs up. A host sets it on the event's **Style** tab, under *Sett
 in five parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
-   another), *Party*, *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and
-   *Neon*. Each has colours for light and dark, letters, corners, confetti and the emoji
-   beside the title. *Party* has [more](#the-party-look).
+   another), *Party*, *Housewarming*, *Elegant*, *Summer*, *Garden party*, *Christmas*,
+   *Halloween* and *Neon*. Each has colours for light and dark, letters, corners, confetti
+   and the emoji beside the title. [*Party*](#the-party-look) and
+   [*Housewarming*](#the-housewarming-look) have pictures as well.
 2. **Light or dark**, which the pages start in. Unless you say, it's what suits the look:
    dark for *Party*, and for the others whichever the guest's device prefers. A guest can
    always switch, at the top of the page.
@@ -48,6 +49,19 @@ device for less motion have it all at rest.
 
 It's dark on every device, unless you say otherwise or a guest picks light with the
 switch at the top of the page.
+
+## The Housewarming look
+
+It has pictures made of characters too. On the left is a red wooden house with the party
+in its windows, and on the right a lamp over the moving boxes, one with a cat in it. In
+the dark it's the evening of the party, and in light the same house by day. The guests
+dance, the chimney smokes, the lamp swings a little and the cat blinks.
+
+A string of lights hangs over every page, on a phone too, and goes when the page scrolls.
+In a window without room for the house, a street of small ones stands at the foot of the
+page instead. Guests who've asked their device for less motion have it all at rest.
+
+It's light or dark as the guest's device is, unless you say otherwise.
 
 ## A title as ASCII art
 
@@ -126,10 +140,11 @@ For the rest, there are classes. The ones worth knowing are `.hero` (the title, 
 where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place of
 `.title`, in its `color` and, further down, its `--accent-text`), `.facts`,
 `.description`, `.card`, `.notice`, `.tabs`, `.answers` (the buttons to answer with),
-`.names` (the guest list), `.confetti`, and in the Party look `.scenery`, with
-`.jellyfish`, `.galaxy`, `.balloons`, `.stars` and `.shooting-star` in it. They may change
-with a new version of Innby, more than the tokens will, so an event with much CSS is
-worth a look after an upgrade.
+`.names` (the guest list), `.confetti`, and in the looks with pictures `.scenery`. In
+Party it has `.jellyfish`, `.galaxy`, `.balloons`, `.stars` and `.shooting-star` in it,
+and in Housewarming `.house`, `.lamp` and `.boxes`, with `.lights` after it. They may
+change with a new version of Innby, more than the tokens will, so an event with much CSS
+is worth a look after an upgrade.
 
 An event's CSS wins over Innby's, however specific Innby's rule is, so there's no need for
 `!important`.
@@ -158,7 +173,8 @@ reach another.
    it's made for the dark, that it starts in it.
 2. Give it a block in section 2 of `static/style.css`, `[data-look="its-code"]`, that sets
    tokens. The tests say if a colour has too little contrast in light or dark. Something
-   behind the page, as *Party* has, is in `templates/_scenery.html` and section 6.
+   behind the page, as *Party* and *Housewarming* have, is in `templates/_scenery.html`
+   and section 6, and its pictures in `static/art/` and `src/http/art.rs`.
 3. Name it in `src/i18n/messages.rs` and `locales/`, and list it here and in the comment
    at the top of an event file (`src/admin/events/file.rs`).
 

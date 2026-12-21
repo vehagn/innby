@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 168" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A string of lights, to be repeated, for the Housewarming look (src/http/art.rs):
+     by night, and below it the same characters by day. -->
+<defs>
+<g id="i">
+<text xml:space="preserve" y="9" textLength="24">-.._</text>
+<text xml:space="preserve" x="456" y="9" textLength="24">__.-</text>
+<text xml:space="preserve" x="24" y="21" textLength="42">''--.._</text>
+<text xml:space="preserve" x="414" y="21" textLength="48">__.---''</text>
+<text xml:space="preserve" x="66" y="33" textLength="66">'''---..___</text>
+<text xml:space="preserve" x="348" y="33" textLength="66">___..----''</text>
+<text xml:space="preserve" x="126" y="45" textLength="228">''''--------...............-------''''</text>
+</g>
+<g id="j">
+<text xml:space="preserve" x="24" y="33" textLength="6">"</text>
+<text xml:space="preserve" x="444" y="33" textLength="6">"</text>
+<text xml:space="preserve" x="84" y="45" textLength="6">"</text>
+<text xml:space="preserve" x="384" y="45" textLength="6">"</text>
+<text xml:space="preserve" x="144" y="57" textLength="186">"         "         "         "</text>
+</g>
+<g id="a">
+<text xml:space="preserve" x="24" y="57" textLength="6">'</text>
+<text xml:space="preserve" x="264" y="81" textLength="6">'</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="18" y="45" textLength="18">(@)</text>
+<text xml:space="preserve" x="258" y="69" textLength="18">(@)</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="84" y="69" textLength="6">'</text>
+<text xml:space="preserve" x="324" y="81" textLength="6">'</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="78" y="57" textLength="18">(@)</text>
+<text xml:space="preserve" x="318" y="69" textLength="18">(@)</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="384" y="69" textLength="6">'</text>
+<text xml:space="preserve" x="144" y="81" textLength="6">'</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="378" y="57" textLength="18">(@)</text>
+<text xml:space="preserve" x="138" y="69" textLength="18">(@)</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="444" y="57" textLength="6">'</text>
+<text xml:space="preserve" x="204" y="81" textLength="6">'</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="438" y="45" textLength="18">(@)</text>
+<text xml:space="preserve" x="198" y="69" textLength="18">(@)</text>
+</g>
+</defs>
+<use href="#i" fill="#a9a4bb" opacity="0.7"/>
+<use href="#j" fill="#a9a4bb"/>
+<use href="#a" fill="#ffd07a" opacity="0.7"/>
+<use href="#b" fill="#ffd07a"/>
+<use href="#c" fill="#ff8f6b" opacity="0.7"/>
+<use href="#d" fill="#ff8f6b"/>
+<use href="#e" fill="#4cc7b4" opacity="0.7"/>
+<use href="#f" fill="#4cc7b4"/>
+<use href="#g" fill="#ff9ec0" opacity="0.7"/>
+<use href="#h" fill="#ff9ec0"/>
+<g transform="translate(0 84)">
+<use href="#i" fill="#7d879c" opacity="0.7"/>
+<use href="#j" fill="#7d879c"/>
+<use href="#a" fill="#c98a1c" opacity="0.7"/>
+<use href="#b" fill="#c98a1c"/>
+<use href="#c" fill="#c94a32" opacity="0.7"/>
+<use href="#d" fill="#c94a32"/>
+<use href="#e" fill="#1f8a7e" opacity="0.7"/>
+<use href="#f" fill="#1f8a7e"/>
+<use href="#g" fill="#c2477c" opacity="0.7"/>
+<use href="#h" fill="#c2477c"/>
+</g>
+</svg>

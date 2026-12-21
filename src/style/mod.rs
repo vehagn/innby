@@ -29,6 +29,9 @@ pub enum Look {
     Innby,
     /// Dark, with pictures in characters at the sides of the page, and stars.
     Party,
+    /// A house on one side and a room in it on the other, by night in the dark and by day
+    /// in light, under a string of lights.
+    Housewarming,
     Elegant,
     Summer,
     Garden,
@@ -38,9 +41,10 @@ pub enum Look {
 }
 
 impl Look {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Innby,
         Self::Party,
+        Self::Housewarming,
         Self::Elegant,
         Self::Summer,
         Self::Garden,
@@ -54,6 +58,7 @@ impl Look {
         match self {
             Self::Innby => "innby",
             Self::Party => "party",
+            Self::Housewarming => "housewarming",
             Self::Elegant => "elegant",
             Self::Summer => "summer",
             Self::Garden => "garden",
@@ -83,17 +88,12 @@ impl Look {
         }
     }
 
-    /// Whether there's something behind the page as well (`_scenery.html`), rather than
-    /// only the tokens every look has.
-    pub fn has_scenery(self) -> bool {
-        self == Self::Party
-    }
-
     /// What stands on either side of the event's title.
     pub fn emoji(self) -> (&'static str, &'static str) {
         match self {
             Self::Innby => ("🎉", "🥂"),
             Self::Party => ("🎈", "✨"),
+            Self::Housewarming => ("🏡", "🔑"),
             Self::Elegant => ("✦", "✦"),
             Self::Summer => ("☀️", "🍉"),
             Self::Garden => ("🌿", "🌼"),

@@ -15,7 +15,6 @@
   {% include "_icons.html" %}
 </head>
 <body>
-  {% if style.look.has_scenery() %}{% include "_scenery.html" %}{% endif %}
   <header>
     <a class="brand" href="{{ prefix }}{{ lang.home() }}">Innby</a>
     {% include "_header_controls.html" %}
@@ -23,6 +22,7 @@
   {% if let Some(back) = style.preview %}
   <p class="notice preview">{{ t.admin.style_preview_note }} <a href="{{ back }}">{{ t.admin.style_preview_back }}</a></p>
   {% endif %}
+  {% include "_scenery.html" %}
   <main{% if style.preview.is_some() %} inert{% endif %}>
     {% block content %}{% endblock %}
   </main>

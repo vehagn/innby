@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 12" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- The cat's eyes, shut, for the Housewarming look (src/http/art.rs):
+     by night, and beside it the same characters by day. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" y="9" textLength="42">-     -</text>
+</g>
+</defs>
+<path d="M0 1h42v10h-42z" fill="#2b2733"/>
+<use href="#a" fill="#fff4e0"/>
+<g transform="translate(42)">
+<path d="M0 1h42v10h-42z" fill="#4d4659"/>
+<use href="#a" fill="#fff4e0"/>
+</g>
+</svg>

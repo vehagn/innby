@@ -457,6 +457,7 @@ style_hint = "Slik ser arrangementet ut for gjestene, på deira eigne sider og d
 style_look = "Utsjånad"
 look_innby = "Innby"
 look_party = "Fest"
+look_housewarming = "Innflytting"
 look_elegant = "Elegant"
 look_summer = "Sommar"
 look_garden = "Hagefest"

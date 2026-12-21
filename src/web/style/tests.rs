@@ -107,6 +107,8 @@ async fn an_events_pages_start_light_or_dark_until_the_guest_picks(db: PgPool) {
     for (look, color_scheme, starts) in [
         (Look::Innby, None, "auto"),
         (Look::Garden, Some(Theme::Dark), "dark"),
+        // A house by night or by day, as the guest's device is.
+        (Look::Housewarming, None, "auto"),
         (Look::Party, None, "dark"),
         (Look::Party, Some(Theme::Light), "light"),
         (Look::Party, Some(Theme::Auto), "auto"),
@@ -137,14 +139,36 @@ async fn an_events_pages_start_light_or_dark_until_the_guest_picks(db: PgPool) {
 }
 
 #[sqlx::test]
-async fn only_the_party_look_has_scenery(db: PgPool) {
+async fn some_looks_have_scenery_and_each_its_own(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 2).await;
     for look in Look::ALL {
         style(&site, look, "").await;
         let html = body(site.get(&format!("/r/{link}")).await).await;
+        let pictures: &[&str] = match look {
+            Look::Party => &["jellyfish", "galaxy", "balloons"],
+            Look::Housewarming => &["house", "lamp", "boxes", "lights"],
+            _ => &[],
+        };
+        // Nobody who has the page read out to them hears of it.
         let scenery = html.contains(r#"<div class="scenery" aria-hidden="true">"#);
-        assert_eq!(scenery, look == Look::Party, "{}: {html}", look.code());
+        assert_eq!(scenery, !pictures.is_empty(), "{}: {html}", look.code());
+        for picture in [
+            "jellyfish",
+            "galaxy",
+            "balloons",
+            "house",
+            "lamp",
+            "boxes",
+            "lights",
+        ] {
+            assert_eq!(
+                html.contains(&format!(r#"class="{picture}""#)),
+                pictures.contains(&picture),
+                "{}: {picture}",
+                look.code()
+            );
+        }
     }
 }
 

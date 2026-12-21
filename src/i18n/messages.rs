@@ -460,6 +460,7 @@ pub struct AdminMessages {
     pub style_look: String,
     pub look_innby: String,
     pub look_party: String,
+    pub look_housewarming: String,
     pub look_elegant: String,
     pub look_summer: String,
     pub look_garden: String,
@@ -772,6 +773,7 @@ impl AdminMessages {
         match look.borrow() {
             Look::Innby => &self.look_innby,
             Look::Party => &self.look_party,
+            Look::Housewarming => &self.look_housewarming,
             Look::Elegant => &self.look_elegant,
             Look::Summer => &self.look_summer,
             Look::Garden => &self.look_garden,

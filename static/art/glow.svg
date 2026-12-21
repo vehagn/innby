@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200">
+<!-- What a string of lights gives off by night, to be repeated, for the Housewarming look
+     (src/http/art.rs): that of every other light, and below it that of the rest. -->
+<defs>
+<radialGradient id="glow-1"><stop stop-color="#ffd07a"/><stop offset="1" stop-color="#ffd07a" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow-2"><stop stop-color="#ff8f6b"/><stop offset="1" stop-color="#ff8f6b" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow-3"><stop stop-color="#4cc7b4"/><stop offset="1" stop-color="#4cc7b4" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow-4"><stop stop-color="#ff9ec0"/><stop offset="1" stop-color="#ff9ec0" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="27" cy="42" r="28" fill="url(#glow-1)"/>
+<circle cx="147" cy="66" r="28" fill="url(#glow-3)"/>
+<circle cx="267" cy="66" r="28" fill="url(#glow-1)"/>
+<circle cx="387" cy="54" r="28" fill="url(#glow-3)"/>
+<circle cx="87" cy="154" r="28" fill="url(#glow-2)"/>
+<circle cx="207" cy="166" r="28" fill="url(#glow-4)"/>
+<circle cx="327" cy="166" r="28" fill="url(#glow-2)"/>
+<circle cx="447" cy="142" r="28" fill="url(#glow-4)"/>
+</svg>
