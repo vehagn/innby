@@ -319,7 +319,8 @@ pub async fn find_with_events(
             e.langs, r.choice, r.answers,
             array(select g.game from event_game g where g.event_id = e.id order by g.game)
                 as "games!",
-            e.board as "board: BoardState", e.look, e.css_version
+            e.board as "board: BoardState",
+            e.look, e.ascii_title, e.css_version
         from rsvp r join event e on e.id = r.event_id
         where r.id = any($1)
         "#,
@@ -330,7 +331,12 @@ pub async fn find_with_events(
     Ok(rows
         .into_iter()
         .map(|row| {
-            let style = PageStyle::of_event(row.event_id, &row.look, row.css_version.as_deref());
+            let style = PageStyle::of_event(
+                row.event_id,
+                &row.look,
+                row.ascii_title,
+                row.css_version.as_deref(),
+            );
             let event = Event::from(event::Row {
                 id: row.event_id,
                 lang: row.event_lang,

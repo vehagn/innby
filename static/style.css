@@ -1434,6 +1434,37 @@ button.vote[aria-pressed="true"] {
   font-size: 0.6em;
 }
 
+/* The title as ASCII art (`style::ascii`), written out line by line as a terminal would.
+   Its glow is the title's; a look without one makes the filter invalid, and so none. */
+.title-art {
+  margin: 0 0 var(--space-7);
+  animation: print 0.8s steps(12);
+}
+
+.title-art svg {
+  display: block;
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  filter: drop-shadow(var(--glow));
+}
+
+/* What its letters are drawn in: the title's colour, and the look's own coming in from
+   below. */
+.art-ink stop {
+  stop-color: currentColor;
+}
+
+.art-ink stop:nth-child(4n - 1),
+.art-ink stop:nth-child(4n) {
+  stop-color: var(--accent-text);
+}
+
+/* With room around it for the glow. */
+@keyframes print {
+  from { clip-path: inset(-2rem -2rem 100%); }
+  to { clip-path: inset(-2rem); }
+}
+
 /* What someone wrote keeps its line breaks: the host's description, and guests'
    answers to the open questions. */
 .description,

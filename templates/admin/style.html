@@ -25,6 +25,14 @@
         {% endfor %}
       </div>
     </fieldset>
+    <label class="checkbox"><input type="checkbox" name="ascii_title" value="yes" aria-describedby="ascii-hint"{% if style.ascii_title %} checked{% endif %}> {{ a.style_ascii_title }}</label>
+    <p class="hint" id="ascii-hint">{{ a.style_ascii_hint }}</p>
+    {#- The event's own title, to show what the box does, or that it does nothing. #}
+    {% if let Some(art) = crate::style::ascii::draw(event.details.title(crate::admin::lang::current())) %}
+    <div class="title-art">{{ art|safe }}</div>
+    {% else %}
+    <p class="notice">{{ a.style_ascii_unfit }}</p>
+    {% endif %}
     <details{% if !style.css.is_empty() %} open{% endif %}>
       <summary>{{ a.style_css }}</summary>
       <p class="hint" id="css-hint">{{ a.style_css_hint }}{% if let Some(guide) = crate::version::file_url("docs/styling.md") %} <a href="{{ guide }}">{{ a.style_css_guide }}</a>{% endif %}</p>

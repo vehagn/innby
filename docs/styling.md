@@ -2,13 +2,16 @@
 
 Each event can look its own to its guests: on their personal pages, and on the pages
 where a group signs up. A host sets it on the event's **Style** tab, under *Settings*,
-in two parts:
+in three parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
    another), *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and *Neon*.
    Each has colours for light and dark, letters, corners, confetti and the emoji beside
    the title.
-2. **Your own CSS**, if you want more. It goes on top of the look.
+2. **The title as ASCII art**, if you tick the box: heavy, jagged
+   [letters](#a-title-as-ascii-art) with spikes that drip and fade out, as on the bulletin
+   boards of the 1990s.
+3. **Your own CSS**, if you want more. It goes on top of the look.
 
 *See the saved style* shows the event's page as a guest who hasn't answered yet sees it.
 A style goes along when an event is copied, and into its file:
@@ -16,12 +19,31 @@ A style goes along when an event is copied, and into its file:
 ```toml
 [style]
 look = "christmas"
+ascii_title = true
 css = '''
 .title { letter-spacing: 0.05em; }
 '''
 ```
 
 The front page, the privacy notice and the admin UI always look like Innby.
+
+## A title as ASCII art
+
+It takes the place of the title at the top of the event's page and of a group's sign-up
+page, and of the emoji beside it, in the colours of the look: the text's, and further down
+the accent's. The Style tab shows how the event's title comes out before you tick the box.
+
+- It has the letters A to Z, *æ*, *ø* and *å*, the others of the Nordic languages and
+  Northern Sámi, common marks above a letter, as in *café*, digits, and common
+  punctuation. Emoji in the title are left out.
+- A title with anything else in it, such as Chinese, a *ç* or a €, stays as it is. So
+  does one that wouldn't be readable on a phone: a word of more than about 20 letters, or
+  more than three lines of them.
+- An event in several languages has each of its titles drawn, or not, on its own.
+
+It's a drawing, so it looks the same on every device, and guests who have the page read
+out to them hear the title as before. Mails, calendars and the browser's tab have it in
+plain words.
 
 ## Writing your own CSS
 
@@ -57,10 +79,11 @@ second in dark. The ready-made looks are tested to have enough contrast to read,
 yours aren't, so look at the page in each, with the switch at its top.
 
 For the rest, there are classes. The ones worth knowing are `.hero` (the title, when and
-where), `.title`, `.title-emoji`, `.facts`, `.description`, `.card`, `.notice`, `.tabs`,
-`.answers` (the buttons to answer with), `.names` (the guest list) and `.confetti`. They
-may change with a new version of Innby, more than the tokens will, so an event with
-much CSS is worth a look after an upgrade.
+where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place of the
+two before it, in its `color` and, further down, its `--accent-text`), `.facts`,
+`.description`, `.card`, `.notice`, `.tabs`, `.answers` (the buttons to answer with),
+`.names` (the guest list) and `.confetti`. They may change with a new version of Innby,
+more than the tokens will, so an event with much CSS is worth a look after an upgrade.
 
 An event's CSS wins over Innby's, however specific Innby's rule is, so there's no need for
 `!important`.

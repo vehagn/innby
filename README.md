@@ -19,8 +19,8 @@ An RSVP site for a host's events that keeps as little about its guests as it can
   codes, the headcount and reminders, a question of their own for guests, with a built-in login or single sign-on. An event
   and its group links go into a versioned TOML file, to keep, or to import as next
   year's.
-- **Each event looks its own:** a ready-made look, from *Elegant* to *Halloween*, and
-  [the host's own CSS](docs/styling.md) on top.
+- **Each event looks its own:** a ready-made look, from *Elegant* to *Halloween*, the
+  title as ASCII art if you like, and [the host's own CSS](docs/styling.md) on top.
 - **Minigames, if the host wants them:** any web page on an origin of its own can be one,
   with a high score table on each guest's page.
 

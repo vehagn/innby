@@ -8,16 +8,18 @@ use crate::{
     db::group,
     link::Purpose,
     paths,
-    style::{Look, Style},
+    style::{Look, Style, ascii},
     web::testing::{Site, body},
 };
 
 async fn style(site: &Site, look: Look, css: &str) -> Uuid {
+    let style = Style {
+        look,
+        css: css.to_owned(),
+        ..Style::default()
+    };
     let event = site.event().await.id;
-    let css = css.to_owned();
-    db::style::save(&site.db, event, &Style { look, css })
-        .await
-        .unwrap();
+    db::style::save(&site.db, event, &style).await.unwrap();
     event
 }
 
@@ -72,6 +74,40 @@ async fn every_page_of_the_event_has_its_style(db: PgPool) {
         assert!(html.contains(r#"data-look="innby""#), "{page}: {html}");
         assert_eq!(linked(&html), None, "{page}");
     }
+}
+
+#[sqlx::test]
+async fn an_events_title_can_be_ascii_art(db: PgPool) {
+    let site = Site::new(db);
+    let (_, link) = site.invite("Kari", 2).await;
+    let page = format!("/r/{link}");
+    let title = "Julebord";
+    let html = body(site.get(&page).await).await;
+    assert!(html.contains("title-emoji") && !html.contains("title-art"));
+
+    let style = Style {
+        ascii_title: true,
+        ..Style::default()
+    };
+    let event = site.event().await.id;
+    db::style::save(&site.db, event, &style).await.unwrap();
+    let html = body(site.get(&page).await).await;
+    // In words too, for a screen reader, and as it is in the browser's tab.
+    let art = ascii::draw(title).unwrap();
+    let heading =
+        format!(r#"<h1 class="title-art"><span class="visually-hidden">{title}</span>{art}</h1>"#);
+    assert!(html.contains(&heading), "{html}");
+    assert!(html.contains(&format!("<title>{title}</title>")), "{html}");
+    assert!(!html.contains("title-emoji"), "{html}");
+
+    // One there's no drawing of stays as it is.
+    sqlx::query("update event set title = jsonb_build_object(lang, '圣诞晚会')")
+        .execute(&site.db)
+        .await
+        .unwrap();
+    let html = body(site.get(&page).await).await;
+    assert!(html.contains("<span>圣诞晚会</span>"), "{html}");
+    assert!(!html.contains("title-art"), "{html}");
 }
 
 #[sqlx::test]

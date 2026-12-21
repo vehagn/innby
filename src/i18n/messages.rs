@@ -461,6 +461,10 @@ pub struct AdminMessages {
     pub look_christmas: String,
     pub look_halloween: String,
     pub look_neon: String,
+    pub style_ascii_title: String,
+    pub style_ascii_hint: String,
+    /// In place of the drawing, for a title there can't be one of.
+    pub style_ascii_unfit: String,
     pub style_css: String,
     pub style_css_hint: String,
     /// The link to docs/styling.md.

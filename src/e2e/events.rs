@@ -336,11 +336,13 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         .check(&a.qr_emoji)
         .fill(&a.qr_emoji, "🥂");
     host.press(&a.qr_save).await.expect(&a.qr_saved);
-    // Its pages look like Christmas, with some CSS of the host's own.
+    // Its pages look like Christmas, with an ASCII title and some CSS of the host's own.
     host.click(&a.section_settings).await;
     host.click(&a.style).await;
     let css = ".title {\n  color: red;\n}";
-    host.check(&a.look_christmas).fill(&a.style_css, css);
+    host.check(&a.look_christmas)
+        .check(&a.style_ascii_title)
+        .fill(&a.style_css, css);
     host.press(&a.style_save).await.expect(&a.style_saved);
 
     // Its file has the details, the group and both styles, versioned, and none of the
@@ -361,6 +363,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         "shape = \"dots\"",
         "emoji = \"🥂\"",
         "look = \"christmas\"",
+        "ascii_title = true",
         "color: red;",
     ] {
         assert!(file.contains(expected), "{expected} in {file}");
@@ -417,8 +420,12 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
     // It has the climbing club, with a link of its own, and last year's looks.
     host.click(&a.section_settings).await;
     let style = host.click(&a.style).await;
-    let look = r#"value="christmas" checked"#;
-    assert!(style.body.contains(look), "{}", style.body);
+    for picked in [
+        r#"value="christmas" checked"#,
+        r#"aria-describedby="ascii-hint" checked"#,
+    ] {
+        assert!(style.body.contains(picked), "{picked}: {}", style.body);
+    }
     assert_eq!(host.value(&a.style_css), css);
     host.click(&a.section_invitations).await;
     host.click(&a.qr_heading).await;

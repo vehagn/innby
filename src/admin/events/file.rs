@@ -21,6 +21,7 @@
 //!
 //! [style]
 //! look = "christmas"
+//! ascii_title = false
 //! css = ".title { letter-spacing: 0.05em }"
 //!
 //! [[groups]]
@@ -149,6 +150,9 @@ pub struct QrEntry {
 pub struct StyleEntry {
     #[serde(default)]
     pub look: Look,
+    /// Whether the title is drawn as ASCII art.
+    #[serde(default)]
+    pub ascii_title: bool,
     /// The host's own CSS, which may load nothing.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub css: String,
@@ -254,7 +258,8 @@ const HEADER: &str = "\
 # open_questions are those guests answer in their own words, a list by language. qr is
 # the style of the QR codes: shape (square, rounded, dots), color, and icon (none, heart,
 # star, emoji). style is how the pages look to guests: look (innby, elegant, summer, garden,
-# christmas, halloween, neon), and css, the host's own, which may not load anything.
+# christmas, halloween, neon), ascii_title, whether the title is drawn as ASCII art, and
+# css, the host's own, which may not load anything.
 
 ";
 
@@ -307,6 +312,7 @@ impl EventFile {
             }),
             style: Some(StyleEntry {
                 look: style.look,
+                ascii_title: style.ascii_title,
                 css: style.css.clone(),
             }),
             groups: groups
@@ -398,6 +404,7 @@ impl EventFile {
             }),
             pages: self.style.map(|style| Style {
                 look: style.look,
+                ascii_title: style.ascii_title,
                 css: style.css,
             }),
         };
@@ -484,6 +491,7 @@ mod tests {
         };
         let style = Style {
             look: Look::Christmas,
+            ascii_title: true,
             css: ".title {\n  content: \"\\2014 ''' \";\n}".into(),
         };
         let file = EventFile::new(&details, &groups, &qr, &style);
@@ -525,7 +533,7 @@ mod tests {
             "{toml}"
         );
         assert!(
-            toml.contains("[style]\nlook = \"christmas\"\ncss = "),
+            toml.contains("[style]\nlook = \"christmas\"\nascii_title = true\ncss = "),
             "{toml}"
         );
         assert_eq!(EventFile::parse(&toml).unwrap(), file);

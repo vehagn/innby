@@ -30,6 +30,7 @@ accounts, a JavaScript front end, and a public list of who's coming.
 | Answer deadline | Optional, unset by default | Answers can change until the event. |
 | Events | As many as the host likes, made in the admin UI | Each with its own QR code style, so each party's printed invitations look its own. |
 | How an event looks | A look to pick, and the host's own CSS on top | Most hosts want a party that looks like Christmas, not a colour picker, so the ready-made looks come first, each a block of the stylesheet's tokens and tested for contrast in light and dark. CSS is for the rest: it can say anything a set of fields could and more, and an event file carries it as it is. It can't load anything, as nothing on a guest's page may, so no pictures or fonts; uploads would mean storing and serving files, for later if anyone misses them. A scanner that knows strings, comments and the few functions that load, rather than a CSS parser: the browser's Content Security Policy is the wall, and a parser is a large dependency to stand behind it. |
+| A title as ASCII art | A drawing, from letters of Innby's own | As text it would fall apart on the devices whose fixed-width letters don't have the blocks and shades, or not all as wide as each other, and a screen reader would read them out one by one. An SVG in the page is the same everywhere, fits a phone, and takes the look's colours; the title in words stays beside it, hidden from sight. The letters are a table in the code rather than a FIGlet font, which would have to have *æ*, *ø* and *å* and come with a licence and something to read it. They're kept in the characters they're drawn from, so any editor will do for a new one. |
 | Front page | About Innby, plus a way back to remembered invitations | Event details only on link pages, so the front page says nothing about anyone's party. |
 | Retention | 30 days after each event | Long enough for afterthoughts, and then gone. No backups, on purpose. |
 | Languages | A TOML file each, with fallbacks, found when built | Plain strings don't need Fluent; each language is a module that holds the texts it has and names where the rest come from, in the end English, the base, which a translator into anything can read. Adding one is adding its file: no list of languages in the code, the schema or the templates, so a translator needn't touch Rust. |
@@ -132,5 +133,6 @@ main steps, oldest first:
     few more of what the app checks.
 31. A look for each event to pick, from *Elegant* to *Halloween*, and the host's own CSS
     on top, which may load nothing.
+32. An event's title as ASCII art, for hosts who'd like it to look like the 1990s.
 
 `git log` has the details.

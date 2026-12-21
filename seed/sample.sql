@@ -63,9 +63,9 @@ where id = '00000000-5eed-7000-8000-000000000001';
 update event set qr_shape = 'rounded', qr_color = '#1565c0', qr_icon = 'emoji', qr_emoji = '☀️'
 where id = '00000000-5eed-7000-8000-000000000002';
 
--- So do two events' pages: a look each, and the summer party's hosts have written some
--- CSS of their own on top.
-update event set look = 'christmas'
+-- So do two events' pages: a look each, the Christmas party's title as ASCII art, and
+-- some CSS the summer party's hosts have written.
+update event set look = 'christmas', ascii_title = true
 where id = '00000000-5eed-7000-8000-000000000001';
 update event set look = 'summer', css = '/* The bay on a clear day. */
 :root {

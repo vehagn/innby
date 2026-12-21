@@ -110,7 +110,7 @@ async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
     assert!(page.contains(r#"data-look="innby""#), "{page}");
 
     let css = ".hero {\n  background: linear-gradient(#b71c1c, transparent);\n}";
-    host.fill(&a.style_css, css);
+    host.fill(&a.style_css, css).check(&a.style_ascii_title);
     host.press(&a.style_save).await.expect(&a.style_saved);
     host.click(&a.style_preview)
         .await
@@ -120,9 +120,12 @@ async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
         .await
         .expect(&a.style_look);
 
-    // Kari's page has the look, and links the host's CSS.
-    let page = kari.open(&kari_link).await.body.clone();
+    // Kari's page has the look, its title drawn as well as in words, and links the host's
+    // CSS.
+    let page = kari.open(&kari_link).await.expect("Christmas party");
+    let page = page.body.clone();
     assert!(page.contains(r#"data-look="christmas""#), "{page}");
+    assert!(page.contains(r#"class="title-art""#), "{page}");
     let (_, link) = page.split_once("/styles/").expect("the event's own CSS");
     let link = format!("/styles/{}", link.split('"').next().unwrap());
     assert_eq!(kari.open(&world.site(&link)).await.body, css);

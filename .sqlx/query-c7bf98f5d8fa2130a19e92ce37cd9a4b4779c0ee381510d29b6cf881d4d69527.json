@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select r.id, r.event_id, r.name, r.response as \"response: Response\", r.party_size,\n            r.max_party_size, r.link_nonce, r.lang as \"lang: Lang\", r.email,\n            r.email_status as \"email_status: EmailStatus\", r.email_consent_at,\n            r.privacy_version, r.responded_at, r.created_at, r.group_id,\n            r.name_display as \"name_display: NameDisplay\",\n            e.lang as \"event_lang: Lang\",\n            e.title as \"title: Json<Texts>\", e.description as \"description: Json<Texts>\",\n            e.location, e.starts_at, e.time_zone, e.rsvp_deadline, e.ends_at, e.changed_at,\n            e.question as \"question: Json<Texts>\", e.choices as \"choices: Json<Texts>\",\n            e.open_questions as \"open_questions: Json<Texts>\",\n            e.langs, r.choice, r.answers,\n            array(select g.game from event_game g where g.event_id = e.id order by g.game)\n                as \"games!\",\n            e.board as \"board: BoardState\", e.look, e.css_version\n        from rsvp r join event e on e.id = r.event_id\n        where r.id = any($1)\n        ",
+  "query": "\n        select r.id, r.event_id, r.name, r.response as \"response: Response\", r.party_size,\n            r.max_party_size, r.link_nonce, r.lang as \"lang: Lang\", r.email,\n            r.email_status as \"email_status: EmailStatus\", r.email_consent_at,\n            r.privacy_version, r.responded_at, r.created_at, r.group_id,\n            r.name_display as \"name_display: NameDisplay\",\n            e.lang as \"event_lang: Lang\",\n            e.title as \"title: Json<Texts>\", e.description as \"description: Json<Texts>\",\n            e.location, e.starts_at, e.time_zone, e.rsvp_deadline, e.ends_at, e.changed_at,\n            e.question as \"question: Json<Texts>\", e.choices as \"choices: Json<Texts>\",\n            e.open_questions as \"open_questions: Json<Texts>\",\n            e.langs, r.choice, r.answers,\n            array(select g.game from event_game g where g.event_id = e.id order by g.game)\n                as \"games!\",\n            e.board as \"board: BoardState\",\n            e.look, e.ascii_title, e.css_version\n        from rsvp r join event e on e.id = r.event_id\n        where r.id = any($1)\n        ",
   "describe": {
     "columns": [
       {
@@ -419,6 +419,17 @@
       },
       {
         "ordinal": 34,
+        "name": "ascii_title",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "ascii_title"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
         "name": "css_version",
         "type_info": "Text",
         "origin": {
@@ -469,8 +480,9 @@
       null,
       false,
       false,
+      false,
       true
     ]
   },
-  "hash": "777714d9be56c00eacf5cfde03b5e8eac0d23834c9a46d7a3450bfae8a0a1d6e"
+  "hash": "c7bf98f5d8fa2130a19e92ce37cd9a4b4779c0ee381510d29b6cf881d4d69527"
 }

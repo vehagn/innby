@@ -1,5 +1,5 @@
 //! How each event's pages look to its guests, which the host sets on the event's Style
-//! tab: the look, and their own CSS. It holds no guest data.
+//! tab: the look, the title as ASCII art, and their own CSS. It holds no guest data.
 
 use sqlx::PgExecutor;
 use uuid::Uuid;
@@ -8,11 +8,15 @@ use crate::style::{Look, PageStyle, Style};
 
 /// The event's style, to change or to copy.
 pub async fn find(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Style> {
-    let row = sqlx::query!("select look, css from event where id = $1", event_id)
-        .fetch_one(db)
-        .await?;
+    let row = sqlx::query!(
+        "select look, ascii_title, css from event where id = $1",
+        event_id
+    )
+    .fetch_one(db)
+    .await?;
     Ok(Style {
         look: Look::stored(&row.look),
+        ascii_title: row.ascii_title,
         css: row.css,
     })
 }
@@ -21,7 +25,7 @@ pub async fn find(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Style
 /// (`rsvp::find_with_events`), a group's with this.
 pub async fn page(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<PageStyle> {
     let row = sqlx::query!(
-        "select look, css_version from event where id = $1",
+        "select look, ascii_title, css_version from event where id = $1",
         event_id
     )
     .fetch_one(db)
@@ -29,6 +33,7 @@ pub async fn page(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<PageS
     Ok(PageStyle::of_event(
         event_id,
         &row.look,
+        row.ascii_title,
         row.css_version.as_deref(),
     ))
 }
@@ -51,9 +56,10 @@ pub async fn css(
 /// Gives the event this style; false if there's no such event.
 pub async fn save(db: impl PgExecutor<'_>, event_id: Uuid, style: &Style) -> sqlx::Result<bool> {
     let result = sqlx::query!(
-        "update event set look = $2, css = $3 where id = $1",
+        "update event set look = $2, ascii_title = $3, css = $4 where id = $1",
         event_id,
         style.look.code(),
+        style.ascii_title,
         style.css,
     )
     .execute(db)
@@ -77,6 +83,7 @@ mod tests {
 
         let mut style = Style {
             look: Look::Garden,
+            ascii_title: true,
             css: "a { color: red }".into(),
         };
         assert!(save(&db, event, &style).await.unwrap());
@@ -85,6 +92,7 @@ mod tests {
         assert_eq!(kept, style.css);
         let shown = page(&db, event).await.unwrap();
         assert_eq!(shown.look, Look::Garden);
+        assert!(shown.ascii_title);
         assert_eq!(shown.css, Some(format!("/styles/{event}?v={first}")));
 
         // Other CSS is at another address, so a browser that kept the first fetches it.

@@ -113,8 +113,8 @@ fits on a phone. The pages are:
   address, whatever their answer, and noted on the pages of those who answered before it
   until they answer again.
 - **Style:** how the event's pages look to its guests: one of the looks Innby comes with,
-  each shown as itself, and the host's own CSS on top, with a page to see it on.
-  [styling.md](styling.md) is the guide to both.
+  each shown as itself, whether the title is drawn as ASCII art, and the host's own CSS
+  on top, with a page to see it on. [styling.md](styling.md) is the guide to all three.
 - **Access**, for admins: who else may see or run this event alone, by the name they log
   in with, as a viewer, an organiser or an editor.
 
@@ -556,6 +556,10 @@ erDiagram
         qr_icon qr_icon
         text qr_emoji
         board_state board "off, hidden, hosts, open"
+        text look "how its pages look"
+        boolean ascii_title
+        text css "the host's own"
+        text css_version "generated"
     }
     invite_group {
         uuid id PK
@@ -681,7 +685,7 @@ In short:
 
 | Table | Holds |
 |---|---|
-| `event` | the language it's written in and those its pages are offered in, title and description (maps by language code, with that language always there), place, start and any end, time zone, answer deadline, when its time or place last changed, the host's question and its choices, its open questions, the style of its QR codes, its pages' look and the host's own CSS |
+| `event` | the language it's written in and those its pages are offered in, title and description (maps by language code, with that language always there), place, start and any end, time zone, answer deadline, when its time or place last changed, the host's question and its choices, its open questions, the style of its QR codes, its pages' look, whether their title is ASCII art, and the host's own CSS |
 | `rsvp` | each invitation or sign-up: name, answer, party size and its maximum, link nonce, language, optional e-mail and its status and consent time, privacy notice version, how the name shows, the group it came through, the pick for the host's question, the answers to its open questions |
 | `invite_group` | group links: name, maximum party size, link nonce |
 | `event_access` | roles for one event: the name a host logs in with, viewer, organiser or editor |

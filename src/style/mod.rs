@@ -1,11 +1,13 @@
 //! How an event's pages look to its guests: one of the looks the stylesheet has
-//! (`Look`), and the host's own CSS on top, if they write any, which `css` checks.
+//! (`Look`), the title as ASCII art if the host wants it so (`ascii`), and the host's own
+//! CSS on top, if they write any, which `css` checks.
 //!
 //! An event's pages find out whose they are from the link in their address, so its style
 //! is installed for the request then (`PageStyle`), as its languages are, and the base
 //! template reads it. Every other page keeps Innby's own look, the admin UI's too: an
 //! event's CSS never reaches a page a host works on.
 
+pub mod ascii;
 pub mod css;
 
 use std::cell::RefCell;
@@ -85,6 +87,8 @@ impl Look {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Style {
     pub look: Look,
+    /// Whether the event's title is drawn as ASCII art, where it can be.
+    pub ascii_title: bool,
     /// The host's own CSS, checked by `css::check`; empty for none.
     pub css: String,
 }
@@ -93,6 +97,7 @@ pub struct Style {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct PageStyle {
     pub look: Look,
+    pub ascii_title: bool,
     /// The address of the event's own CSS, if it has any. A stylesheet of its own rather
     /// than a `<style>`, since the Content Security Policy allows no inline styles.
     pub css: Option<String>,
@@ -106,11 +111,12 @@ tokio::task_local! {
 }
 
 impl PageStyle {
-    /// The style of an event's pages for its guests, by its look's code and its CSS's
-    /// version, as the database keeps them.
-    pub fn of_event(event: Uuid, look: &str, css_version: Option<&str>) -> Self {
+    /// The style of an event's pages for its guests, by its look's code, whether its title
+    /// is ASCII art, and its CSS's version, as the database keeps them.
+    pub fn of_event(event: Uuid, look: &str, ascii_title: bool, css_version: Option<&str>) -> Self {
         Self {
             look: Look::stored(look),
+            ascii_title,
             css: css_version.map(|version| {
                 let path = paths::path(paths::EVENT_STYLESHEET, event);
                 format!("{path}?v={version}")
@@ -129,6 +135,11 @@ impl PageStyle {
     pub fn current() -> Self {
         PAGE.try_with(|page| page.borrow().clone())
             .unwrap_or_default()
+    }
+
+    /// The event's title as ASCII art, if its host wants it so and it can be drawn.
+    pub fn title_art(&self, title: &str) -> Option<String> {
+        self.ascii_title.then(|| ascii::draw(title)).flatten()
     }
 
     /// Runs `make` with this style, for a page made outside `scope`.

@@ -1,6 +1,6 @@
-//! An event's Style tab (`admin/style.html`): the look its pages have for guests, their
-//! host's own CSS on top, and one of those pages with a made-up guest to see it on. The
-//! CSS reaches that page alone, never the admin UI's own.
+//! An event's Style tab (`admin/style.html`): the look its pages have for guests, whether
+//! its title is ASCII art, its host's own CSS on top, and one of those pages with a
+//! made-up guest to see it on. The CSS reaches that page alone, never the admin UI's own.
 
 use askama::Template;
 use axum::{
@@ -71,6 +71,8 @@ pub(super) async fn show(
 #[derive(Deserialize)]
 pub(super) struct StyleForm {
     look: Look,
+    /// A ticked box.
+    ascii_title: Option<String>,
     #[serde(default)]
     css: String,
 }
@@ -84,6 +86,7 @@ pub(super) async fn edit(
     let event = load_event(&state, id).await?;
     let sent = Style {
         look: form.look,
+        ascii_title: form.ascii_title.is_some(),
         // As `css::check` counts its lines, so the one it names is the one shown.
         css: form.css.trim().to_owned(),
     };
@@ -101,7 +104,8 @@ pub(super) async fn edit(
         return Err(PageError::Missing);
     }
     let (look, own_css) = (style.look.code(), !style.css.is_empty());
-    tracing::info!(event = %id, look, own_css, "event style saved");
+    let ascii_title = style.ascii_title;
+    tracing::info!(event = %id, look, ascii_title, own_css, "event style saved");
     Ok(saved(paths::EVENT_STYLE, id))
 }
 
@@ -115,6 +119,7 @@ pub(super) async fn preview(
     let own_css = || paths::admin(&paths::path(paths::EVENT_STYLE_CSS, id));
     let style = PageStyle {
         look: style.look,
+        ascii_title: style.ascii_title,
         css: (!style.css.is_empty()).then(own_css),
         preview: Some(EventLinks::new(id).style),
     };
@@ -137,9 +142,8 @@ pub(super) async fn css(
 /// A style with its CSS checked, or what's wrong with it, in the page's language. For a
 /// host's typing and an event file alike.
 pub(super) fn check(style: Style) -> Result<Style, String> {
-    let Style { look, css } = style;
-    css::check(&css)
-        .map(|css| Style { look, css })
+    css::check(&style.css)
+        .map(|css| Style { css, ..style })
         .map_err(|problem| message(&problem))
 }
 

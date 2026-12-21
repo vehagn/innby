@@ -183,6 +183,7 @@ mod tests {
         qr::save(&db, event.id, &qr_style).await.unwrap();
         let pages = Style {
             look: Look::Garden,
+            ascii_title: true,
             css: ".title {\n  color: green;\n}".into(),
         };
         style::save(&db, event.id, &pages).await.unwrap();

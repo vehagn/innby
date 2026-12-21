@@ -40,8 +40,9 @@ from generate_series(1, 50) i;
 insert into event_access (event_id, user_name, role)
 values ('00000000-be4c-7000-8000-000000000001', 'helper', 'editor');
 
--- A look, and a host's own CSS as long as it may be (style::css::MAX_CHARS).
-update event set look = 'garden',
+-- A look, the title drawn as ASCII art for each page, and a host's own CSS as long as it
+-- may be (style::css::MAX_CHARS).
+update event set look = 'garden', ascii_title = true,
     css = rpad('.title { color: green }' || chr(10), 20000, '/* as long as it may be */' || chr(10))
 where id = '00000000-be4c-7000-8000-000000000001';
 

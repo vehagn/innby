@@ -54,9 +54,41 @@ async fn picks_a_look_and_writes_css(db: PgPool) {
     let style = db::style::find(&admin.db, admin.event_id().await).await;
     let summer = Style {
         look: Look::Summer,
-        css: String::new(),
+        ..Style::default()
     };
     assert_eq!(style.unwrap(), summer);
+}
+
+#[sqlx::test]
+async fn draws_the_title_as_ascii_art(db: PgPool) {
+    let admin = Admin::new(db);
+    let page = format!("{}/style", admin.event().await);
+    let ticked = r#"name="ascii_title" value="yes" aria-describedby="ascii-hint" checked"#;
+    // The title is there to look at before the box is ticked.
+    let html = body(admin.get(&page).await).await;
+    assert!(html.contains(r#"<div class="title-art"><svg "#), "{html}");
+    assert!(!html.contains(ticked), "{html}");
+
+    let with_art = |css| format!("{}&ascii_title=yes", form("neon", css));
+    let response = admin.post(&page, &with_art("")).await;
+    assert_eq!(location(&response), format!("{page}?saved"));
+    let html = body(admin.get(&page).await).await;
+    assert!(html.contains(ticked), "{html}");
+    let html = body(admin.get(&format!("{page}/preview")).await).await;
+    assert!(html.contains(r#"<h1 class="title-art">"#), "{html}");
+
+    // Kept while there's something to mend.
+    let response = admin.post(&page, &with_art("a {")).await;
+    assert!(body(response).await.contains(ticked));
+
+    // A title there's no drawing of, said rather than left to wonder about.
+    sqlx::query("update event set title = jsonb_build_object(lang, 'Новый год')")
+        .execute(&admin.db)
+        .await
+        .unwrap();
+    let html = body(admin.get(&page).await).await;
+    assert!(!html.contains("title-art"), "{html}");
+    assert!(html.contains(&escape("title can't be drawn")), "{html}");
 }
 
 #[sqlx::test]
