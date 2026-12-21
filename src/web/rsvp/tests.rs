@@ -276,10 +276,6 @@ async fn guest_list_shows_names_as_each_guest_chose(db: PgPool) {
     // Ola is coming but hidden, and Per declined.
     assert!(html.contains(&format!(r#"<li class="muted">{}</li>"#, t.more_guests(1))));
     assert!(!html.contains("Ola H") && !html.contains("Per B"));
-    assert!(html.contains(&format!(
-        "{}</p>",
-        crate::i18n::bold(&t.listed_as, "name", "Kari Nordmann")
-    )));
     assert!(html.contains(&format!(r#"<a href="/r/{kari}?lang=en">"#)));
 
     let response = site
@@ -289,7 +285,7 @@ async fn guest_list_shows_names_as_each_guest_chose(db: PgPool) {
         )
         .await;
     let back = location(&response).to_owned();
-    assert_eq!(back, format!("/r/{kari}/guests?lang=en&notice=saved"));
+    assert_eq!(back, format!("/r/{kari}/you?lang=en&notice=saved"));
     assert!(
         body(site.get(&back).await)
             .await
@@ -297,13 +293,11 @@ async fn guest_list_shows_names_as_each_guest_chose(db: PgPool) {
     );
     let html = body(site.get(&guests(&ola)).await).await;
     assert!(html.contains("<li>Kari N.</li>"));
-    assert!(html.contains(&escape(&t.listed_hidden)));
+    // The list is only to read: how a name shows is chosen on Update answer.
+    assert!(!html.contains(r#"name="name_display""#), "{html}");
     // The form shows the choice made.
     let html = body(site.get(&format!("/r/{ola}/you?lang=en")).await).await;
     assert!(html.contains(r#"<option value="hidden" selected>"#));
-    let html = body(site.get(&guests(&per)).await).await;
-    assert!(html.contains(&escape(&t.listed_declined)));
-    assert!(!html.contains(&t.show_instead));
 
     let response = site.get("/r/garbage/guests").await;
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
@@ -362,7 +356,7 @@ async fn chinese_pages_and_names(db: PgPool) {
     let html = body(site.get(&format!("/r/{link}/you?lang=zh-hans")).await).await;
     assert!(html.contains(r#"<option value="partial">部分姓名（王**）</option>"#));
     let html = body(site.get(&format!("/r/{link}/guests?lang=zh-hant")).await).await;
-    assert!(html.contains("其他賓客看到的你：<strong>王**</strong>"));
+    assert!(html.contains("<li>王** <span"));
 }
 
 #[sqlx::test]

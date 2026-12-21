@@ -55,7 +55,7 @@ pub(super) struct YouPage<'a> {
     answer_on: Option<&'static str>,
     party_sizes: Vec<PartySize>,
     /// The guest's choice, or their full name if they haven't made one, since that's
-    /// the default once they're coming.
+    /// the default once they're coming; once answers have closed, as the list shows them.
     display_choices: Vec<DisplayChoice>,
     /// The host's question, with the guest's pick, if the event asks one.
     question: Option<Question>,
@@ -75,7 +75,12 @@ impl<'a> YouPage<'a> {
         let t = lang.messages();
         let links = GuestLinks::new(&guest.link, lang);
         let (rsvp, event) = (&guest.rsvp, &guest.event.details);
-        let chosen = rsvp.name_display.unwrap_or(NameDisplay::Full);
+        let accepts_answers = event.accepts_answers(Timestamp::now());
+        // Without an answer to give with it, the choice starts as the list shows them.
+        let chosen = match accepts_answers {
+            true => rsvp.name_display.unwrap_or(NameDisplay::Full),
+            false => rsvp.listed(),
+        };
         Self {
             lang,
             t,
@@ -83,13 +88,13 @@ impl<'a> YouPage<'a> {
             tabs: guest.tabs(state, &links, GuestTab::You),
             links,
             rsvp,
-            accepts_answers: event.accepts_answers(Timestamp::now()),
+            accepts_answers,
             status: t.answer(rsvp.response, rsvp.party_size),
             attending: rsvp.response == Answer::Attending,
             declined: rsvp.response == Answer::Declined,
             answer_on: Some(ON),
             party_sizes: PartySize::choices(t, rsvp.max_party_size, rsvp.party_size),
-            display_choices: DisplayChoice::choices(t, Some(&rsvp.name), chosen),
+            display_choices: DisplayChoice::choices(t, &rsvp.name, chosen),
             question: Question::new(event, lang, rsvp.choice),
             open_questions: OpenQuestion::all(event, lang, &rsvp.answers),
             email_confirmed: guest.rsvp.email_status == EmailStatus::Confirmed,

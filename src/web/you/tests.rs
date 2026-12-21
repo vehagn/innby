@@ -270,3 +270,33 @@ async fn refused_answers_are_shown_again_to_fix(db: PgPool) {
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
     assert_eq!(site.find(&invite).await.unwrap().party_size, 1);
 }
+
+#[sqlx::test]
+async fn how_the_name_shows_may_change_after_answers_close(db: PgPool) {
+    let site = Site::new(db);
+    let (kari, kari_link) = site.invite("Kari Nordmann", 1).await;
+    let (_, per_link) = site.invite("Per Berg", 1).await;
+    site.post(&format!("/r/{per_link}"), "response=declined")
+        .await;
+    site.close_answers().await;
+
+    // Starting as the list shows a guest who never answered, so saving it unchanged
+    // doesn't put the full name there.
+    let page = format!("/r/{kari_link}/you?lang=en");
+    let html = body(site.get(&page).await).await;
+    let listing = format!("/r/{kari_link}/listing?lang=en");
+    assert!(html.contains(&format!(r#"action="{listing}""#)), "{html}");
+    assert!(
+        html.contains(r#"<option value="partial" selected>"#),
+        "{html}"
+    );
+    assert!(!html.contains(r#"name="response""#), "{html}");
+    let response = site.post(&listing, "name_display=hidden").await;
+    assert_eq!(location(&response), format!("{page}&notice=saved"));
+    let hidden = site.find(&kari).await.unwrap();
+    assert_eq!(hidden.name_display, Some(rsvp::NameDisplay::Hidden));
+
+    // One who isn't coming isn't on the list, so has nothing to choose.
+    let html = body(site.get(&format!("/r/{per_link}/you?lang=en")).await).await;
+    assert!(!html.contains(r#"name="name_display""#), "{html}");
+}

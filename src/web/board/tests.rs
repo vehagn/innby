@@ -148,7 +148,7 @@ async fn a_guest_off_the_guest_list_reads_and_votes_but_does_not_post(db: PgPool
         assert!(!html.contains(r#"name="body""#), "{html}");
         // Ola is pointed to where he can show his name; Per would have to come.
         let show = format!(
-            r#"{} <a href="/r/{link}/guests?lang=en">{}</a>"#,
+            r#"{} <a href="/r/{link}/you?lang=en#answer">{}</a>"#,
             escape(hint),
             en().board_show_name
         );

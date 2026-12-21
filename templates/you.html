@@ -23,6 +23,14 @@
   {% endif %}
   {% else %}
   <p class="muted">{{ t.answers_closed }}</p>
+  {#- How the name shows may change at any time, so it has a form of its own once the
+      answer's is gone. A guest who isn't coming isn't on the list. #}
+  {% if !declined %}
+  <form method="post" action="{{ links.listing }}">
+    {% include "_name_display.html" %}
+    <button class="secondary">{{ t.name_display_save }}</button>
+  </form>
+  {% endif %}
   {% endif %}
 </section>
 

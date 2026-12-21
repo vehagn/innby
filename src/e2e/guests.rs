@@ -84,11 +84,13 @@ async fn a_guest_hides_their_name_then_declines(db: PgPool) {
     let link = world.invite("Kari Nordmann", 2).await;
     let mut kari = world.browser();
     kari.open(&link).await;
+    // Kari asks to be left off the guest list; others then see a count only.
+    kari.select(&t.name_display_label, &t.display_hidden);
     kari.press(&t.attend).await;
-
-    // From the guest list Kari asks to be left off it; others then see a count only.
-    kari.click(&t.tab_guests).await;
-    kari.press(&t.display_hidden).await.expect(&t.listed_hidden);
+    kari.click(&t.tab_guests)
+        .await
+        .expect_not("Kari Nordmann")
+        .expect(&t.more_guests(1));
     let mut ola = world.browser();
     ola.open(&world.invite("Ola", 1).await).await;
     ola.click(&t.tab_guests)
@@ -106,7 +108,9 @@ async fn a_guest_hides_their_name_then_declines(db: PgPool) {
     kari.press(&t.decline)
         .await
         .expect(&t.answer(Response::Declined, 1));
-    kari.click(&t.tab_guests).await.expect(&t.listed_declined);
+    kari.click(&t.tab_guests)
+        .await
+        .expect_not(&t.more_guests(1));
     let list = ola.page().url.clone();
     ola.open(&list).await.expect_not(&t.more_guests(1));
 }

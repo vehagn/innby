@@ -5,7 +5,7 @@
   <h2 id="board-heading">{{ t.board_heading }}</h2>
   {% if let Some(flash) = flash %}<p class="notice success" role="status">{{ flash }}</p>{% endif %}
   {% if let Some(error) = error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
-  <p class="hint">{{ hint }}{% if let Some(guests) = show_name %} <a href="{{ guests }}">{{ t.board_show_name }}</a>{% endif %}</p>
+  <p class="hint">{{ hint }}{% if let Some(choose) = show_name %} <a href="{{ choose }}">{{ t.board_show_name }}</a>{% endif %}</p>
   {% if steps.is_empty() %}
   <p class="muted">{{ t.board_empty }}</p>
   {% else %}

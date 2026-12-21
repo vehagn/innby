@@ -88,7 +88,6 @@ async fn guest_joins_and_gets_their_link(db: PgPool) {
         r#"href="/join/{link}?lang=en">{}"#,
         t.back_to_sign_up
     )));
-    assert!(!html.contains(&t.listed_as));
 
     let response = site
         .post(

@@ -132,8 +132,6 @@ pub async fn guests(State(state): State<AppState>, asked: Asked, Path(link): Pat
         t,
         event: EventView::new(&joining.event.details, lang),
         guests,
-        you: None,
-        flash: None,
         tabs: Vec::new(),
         back: Some((
             paths::localized(&paths::path(paths::JOIN, &link), lang),

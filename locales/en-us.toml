@@ -99,10 +99,6 @@ guest_list_note = "People who can't go aren't listed."
 
 # Minigames on the guest's page
 games_hint = "Your best score in each one is saved, and shows up here and in the game with your name as on the guest list."
-listed_as = "Others see you as {name}"
-listed_hidden = "You're hidden."
-listed_declined = "You're not listed, since you can't go."
-show_instead = "Switch to:"
 name_display_label = "Show my name as"
 display_partial = "First name + initial"
 

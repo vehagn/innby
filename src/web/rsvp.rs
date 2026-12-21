@@ -18,7 +18,7 @@ use super::{
     remember,
     views::{
         DisplayChoice, EventView, FormPage, GuestList, GuestTab, GuestsPage, OpenQuestion,
-        PartySize, Question, SentAnswers, YourListing, guest_tabs,
+        PartySize, Question, SentAnswers, guest_tabs,
     },
     you,
 };
@@ -194,7 +194,7 @@ impl<'a> RsvpPage<'a> {
             declined: rsvp.response == rsvp::Response::Declined,
             answer_on: None,
             party_sizes: PartySize::choices(t, rsvp.max_party_size, rsvp.party_size),
-            display_choices: DisplayChoice::choices(t, Some(&rsvp.name), chosen),
+            display_choices: DisplayChoice::choices(t, &rsvp.name, chosen),
             question: Question::new(event, lang, rsvp.choice),
             open_questions: OpenQuestion::all(event, lang, &rsvp.answers),
             first_visit: rsvp.privacy_version.is_none(),
@@ -344,12 +344,8 @@ pub async fn show(
     Ok(render(page))
 }
 
-/// The guest list, with how the guest shows up in it.
-pub async fn guests(
-    State(state): State<AppState>,
-    guest: Guest,
-    Query(query): Query<ShowQuery>,
-) -> Page {
+/// The guest list, with the guest marked in it.
+pub async fn guests(State(state): State<AppState>, guest: Guest) -> Page {
     let lang = guest.lang;
     let guests = GuestList::load(&state.db, guest.event.id, Some(guest.rsvp.id)).await?;
     let t = lang.messages();
@@ -359,8 +355,6 @@ pub async fn guests(
         t,
         event: EventView::new(&guest.event.details, lang),
         guests,
-        you: Some(YourListing::new(t, &guest.rsvp, links.listing.clone())),
-        flash: Notice::flash(query.notice.as_deref(), t),
         tabs: guest.tabs(&state, &links, GuestTab::Guests),
         back: None,
     }))
@@ -519,7 +513,9 @@ pub struct ListingForm {
     name_display: NameDisplay,
 }
 
-/// Changes how the guest's name shows in the guest list.
+/// Changes how the guest's name shows in the guest list, and nothing else: the answer's
+/// form gives it too, but guests may change it at any time, and that form goes when
+/// answers close.
 pub async fn listing(
     State(state): State<AppState>,
     guest: Guest,
@@ -529,7 +525,7 @@ pub async fn listing(
     if !rsvp::set_name_display(&state.db, guest.rsvp.id, form.name_display).await? {
         return Err(PageError::Gone(lang));
     }
-    Ok(Notice::Saved.redirect(paths::RSVP_GUESTS, &guest.link, lang))
+    Ok(Notice::Saved.redirect(paths::RSVP_YOU, &guest.link, lang))
 }
 
 #[cfg(test)]

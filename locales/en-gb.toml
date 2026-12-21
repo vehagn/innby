@@ -108,8 +108,6 @@ guest_list_pending = "Yet to reply"
 guest_list_empty = "Nobody on the list as yet."
 guest_list_note = "Guests who have sent their regrets are not listed."
 games_hint = "Your best score in each is kept, and shows here and in the game by your name as on the guest list."
-listed_hidden = "Your name does not appear on the list."
-listed_declined = "You are not on the list, having sent your regrets."
 display_hidden = "Kindly omit my name"
 
 # Group sign-up

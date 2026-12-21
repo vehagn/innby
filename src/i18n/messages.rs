@@ -242,11 +242,9 @@ pub struct Messages {
     pub board_page: String,
     /// The post a reply answered was deleted meanwhile.
     pub board_error_gone: String,
-    pub listed_as: String,
-    pub listed_hidden: String,
-    pub listed_declined: String,
-    pub show_instead: String,
     pub name_display_label: String,
+    /// Saves how the name shows on its own, once answers have closed.
+    pub name_display_save: String,
     pub display_full: String,
     pub display_partial: String,
     pub display_hidden: String,

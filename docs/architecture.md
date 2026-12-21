@@ -350,6 +350,8 @@ guest chose:
 | First name and initial | Kari N. (or the family name alone in Chinese, Japanese or Korean script: 王**) |
 | Hidden | not listed; the list ends "+ 1 more", counting those a hidden guest brings too |
 
+Guests choose in the answer's form, and once answers have closed, in a form of its own
+on Update answer, since the privacy notice lets them change it at any time.
 Until a guest chooses, their name shows as first name and initial before they answer,
 and in full once they're coming. A guest who brings others shows as "Kari Nordmann +1".
 Each heading's total counts hidden guests too.
@@ -468,7 +470,7 @@ share it; hosts aren't counted.
 
 Nobody posts anonymously. A post shows its guest's name as the guest list does at the
 time it's read, so only a guest on the list may post or reply: one who hid their name is
-pointed to the guest list to show it, and one who isn't coming, and so isn't on it, reads
+pointed to Update answer to show it, and one who isn't coming, and so isn't on it, reads
 and votes only. A guest who leaves the list after posting keeps their first name and
 initial on what they wrote, rather than becoming "a guest". And since a new name shows on
 every post at once, a guest may change their name once an hour, counted in memory as

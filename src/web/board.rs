@@ -127,7 +127,10 @@ pub(super) async fn section(
         (true, ..) => (t.board_hint_open.as_str(), None),
         (false, false, _) => (t.board_hint_hosts.as_str(), None),
         (false, true, Answer::Declined) => (t.board_hint_declined.as_str(), None),
-        (false, true, _) => (t.board_hint_unlisted.as_str(), Some(links.guests.clone())),
+        (false, true, _) => (
+            t.board_hint_unlisted.as_str(),
+            Some(format!("{}#answer", links.you)),
+        ),
     };
     Ok(Some(Section {
         t,

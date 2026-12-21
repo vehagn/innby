@@ -10,7 +10,7 @@ use uuid::Uuid;
 use crate::{
     db::{
         event::{Details, MAX_OPEN_QUESTIONS},
-        rsvp::{self, NameDisplay, Response as Answer, Rsvp},
+        rsvp::{self, NameDisplay, Response as Answer},
     },
     http::render_with,
     i18n::{Lang, Messages, fill},
@@ -112,16 +112,16 @@ pub struct DisplayChoice {
 }
 
 impl DisplayChoice {
-    /// The choices, with `selected` preselected. Given the guest's name, each label shows
-    /// what others would see, e.g. "First name and initial (Kari N.)".
-    pub fn choices(t: &Messages, name: Option<&str>, selected: NameDisplay) -> Vec<Self> {
+    /// The choices, with `selected` preselected. Each label shows what others would see
+    /// of `name`, e.g. "First name and initial (Kari N.)".
+    pub fn choices(t: &Messages, name: &str, selected: NameDisplay) -> Vec<Self> {
         NameDisplay::ALL
             .into_iter()
             .map(|display| {
                 let label = t.name_display(display);
                 Self {
                     value: display.code(),
-                    label: match name.and_then(|name| display.apply(name)) {
+                    label: match display.apply(name) {
                         Some(shown) => {
                             fill(&t.display_choice, &[("label", &label), ("name", &shown)])
                         }
@@ -214,36 +214,10 @@ pub struct GuestsPage<'a> {
     pub t: &'static Messages,
     pub event: EventView<'a>,
     pub guests: GuestList,
-    /// For a guest: how they show up, and the other ways they could.
-    pub you: Option<YourListing>,
-    pub flash: Option<&'static str>,
     /// A guest's tabs; none for someone deciding whether to sign up.
     pub tabs: Vec<TabLink>,
     /// For someone deciding whether to sign up: back to the form, and what it says.
     pub back: Option<(String, &'static str)>,
-}
-
-pub struct YourListing {
-    /// The guest's name as the list shows it, if it does.
-    pub name: Option<String>,
-    pub declined: bool,
-    pub others: Vec<DisplayChoice>,
-    /// Where the buttons for the others post.
-    pub action: String,
-}
-
-impl YourListing {
-    pub fn new(t: &Messages, rsvp: &Rsvp, action: String) -> Self {
-        Self {
-            name: rsvp.listed().apply(&rsvp.name),
-            declined: rsvp.response == Answer::Declined,
-            others: DisplayChoice::choices(t, None, rsvp.listed())
-                .into_iter()
-                .filter(|choice| !choice.selected)
-                .collect(),
-            action,
-        }
-    }
 }
 
 /// The host's question, as the answer's form asks it
