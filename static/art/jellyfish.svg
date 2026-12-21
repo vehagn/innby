@@ -2,7 +2,8 @@
 <!-- A jellyfish in characters, for the Party look (src/http/art.rs). -->
 <radialGradient id="rim" gradientUnits="userSpaceOnUse" cx="184" cy="169" r="806"><stop offset=".07" stop-color="#d79cf0"/><stop offset=".13" stop-color="#5b9dff"/><stop offset=".2" stop-color="#2bcdf0"/><stop offset=".3" stop-color="#25e4e0"/><stop offset=".58" stop-color="#49b4ff"/><stop offset="1" stop-color="#d08bff"/></radialGradient>
 <linearGradient id="arms" gradientUnits="userSpaceOnUse" x1="184" y1="91" x2="353" y2="1065"><stop stop-color="#ffd08a"/><stop offset=".24" stop-color="#ffa56b"/><stop offset=".42" stop-color="#ff8fa8"/><stop offset=".62" stop-color="#d88bff"/><stop offset=".84" stop-color="#7f9dff"/><stop offset="1" stop-color="#4cc9ff"/></linearGradient>
-<g fill="url(#rim)" opacity="0.55">
+<mask id="rim-text" fill="#fff">
+<g opacity="0.55">
 <text xml:space="preserve" x="156" y="57" textLength="42">==   ==</text>
 <text xml:space="preserve" x="114" y="69" textLength="108">=  ==     =-     =</text>
 <text xml:space="preserve" x="108" y="81" textLength="174">=  ---=   ====    =-      ==-</text>
@@ -61,7 +62,7 @@
 <text xml:space="preserve" x="234" y="1053" textLength="6">:</text>
 <text xml:space="preserve" x="234" y="1065" textLength="12">::</text>
 </g>
-<g fill="url(#rim)" opacity="0.8">
+<g opacity="0.8">
 <text xml:space="preserve" x="168" y="45" textLength="54">#***  #*+</text>
 <text xml:space="preserve" x="132" y="57" textLength="120">*+*+  =++  ===+*+++*</text>
 <text xml:space="preserve" x="108" y="69" textLength="168">+ *=  +++==  =**+= =*##+==+#</text>
@@ -133,7 +134,6 @@
 <text xml:space="preserve" x="246" y="861" textLength="6">=</text>
 <text xml:space="preserve" x="246" y="873" textLength="6">=</text>
 </g>
-<g fill="url(#rim)">
 <text xml:space="preserve" x="138" y="45" textLength="108">%@@@@    %%   %@@@</text>
 <text xml:space="preserve" x="114" y="57" textLength="162">%#%                    %@%@</text>
 <text xml:space="preserve" x="96" y="69" textLength="204">@%                            %#%@</text>
@@ -189,8 +189,9 @@
 <text xml:space="preserve" x="192" y="693" textLength="12">##</text>
 <text xml:space="preserve" x="198" y="705" textLength="6">#</text>
 <text xml:space="preserve" x="198" y="717" textLength="6">#</text>
-</g>
-<g fill="url(#arms)" opacity="0.55">
+</mask>
+<mask id="arms-text" fill="#fff">
+<g opacity="0.55">
 <text xml:space="preserve" x="156" y="93" textLength="36">---==-</text>
 <text xml:space="preserve" x="150" y="105" textLength="60">=      =-=</text>
 <text xml:space="preserve" x="132" y="117" textLength="90">-             =</text>
@@ -268,7 +269,7 @@
 <text xml:space="preserve" x="318" y="1041" textLength="18">:--</text>
 <text xml:space="preserve" x="324" y="1053" textLength="18">:::</text>
 </g>
-<g fill="url(#arms)" opacity="0.8">
+<g opacity="0.8">
 <text xml:space="preserve" x="156" y="105" textLength="36">+*#+++</text>
 <text xml:space="preserve" x="138" y="117" textLength="78">+**      *=+=</text>
 <text xml:space="preserve" x="138" y="129" textLength="90">+**      #+=+*+</text>
@@ -345,7 +346,6 @@
 <text xml:space="preserve" x="318" y="993" textLength="6">=</text>
 <text xml:space="preserve" x="318" y="1005" textLength="6">=</text>
 </g>
-<g fill="url(#arms)">
 <text xml:space="preserve" x="156" y="117" textLength="36">#%@@%%</text>
 <text xml:space="preserve" x="156" y="129" textLength="36">#@@@@@</text>
 <text xml:space="preserve" x="162" y="141" textLength="36">@@@@%%</text>
@@ -390,5 +390,7 @@
 <text xml:space="preserve" x="228" y="669" textLength="12">##</text>
 <text xml:space="preserve" x="228" y="681" textLength="12">##</text>
 <text xml:space="preserve" x="234" y="693" textLength="6">#</text>
-</g>
+</mask>
+<path fill="url(#rim)" mask="url(#rim-text)" d="M0 0h504v1104H0z"/>
+<path fill="url(#arms)" mask="url(#arms-text)" d="M0 0h504v1104H0z"/>
 </svg>

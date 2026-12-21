@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 384" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
 <!-- A galaxy in characters, for the Party look (src/http/art.rs). -->
 <radialGradient id="disk" gradientUnits="userSpaceOnUse" cx="192" cy="192" r="192"><stop stop-color="#ffd98f"/><stop offset=".12" stop-color="#ffedc6"/><stop offset=".24" stop-color="#fff8ea"/><stop offset=".5" stop-color="#eaf0ff"/><stop offset=".7" stop-color="#8fb0ff"/><stop offset="1" stop-color="#4a70ee"/></radialGradient>
-<g fill="url(#disk)" opacity="0.3">
+<mask id="disk-text" fill="#fff">
+<g opacity="0.3">
 <text xml:space="preserve" x="186" y="21" textLength="48">:--:-:::</text>
 <text xml:space="preserve" x="144" y="33" textLength="114">:             ~-::.</text>
 <text xml:space="preserve" x="102" y="45" textLength="180">.. :           -             .</text>
@@ -33,7 +34,7 @@
 <text xml:space="preserve" x="132" y="357" textLength="126">:--              : ..</text>
 <text xml:space="preserve" x="150" y="369" textLength="48">:::--:-:</text>
 </g>
-<g fill="url(#disk)" opacity="0.62">
+<g opacity="0.62">
 <text xml:space="preserve" x="150" y="33" textLength="78">-=    +!=!~~~</text>
 <text xml:space="preserve" x="126" y="45" textLength="66">~=      !~~</text>
 <text xml:space="preserve" x="108" y="57" textLength="48">~      =</text>
@@ -63,7 +64,7 @@
 <text xml:space="preserve" x="198" y="345" textLength="60">!=       !</text>
 <text xml:space="preserve" x="150" y="357" textLength="84">~!!!====+  +!~</text>
 </g>
-<g fill="url(#disk)" opacity="0.85">
+<g opacity="0.85">
 <text xml:space="preserve" x="162" y="33" textLength="24">+i++</text>
 <text xml:space="preserve" x="138" y="45" textLength="36">+xxii+</text>
 <text xml:space="preserve" x="114" y="57" textLength="36">io  xi</text>
@@ -93,7 +94,6 @@
 <text xml:space="preserve" x="210" y="345" textLength="42">+ixxxi+</text>
 <text xml:space="preserve" x="204" y="357" textLength="12">++</text>
 </g>
-<g fill="url(#disk)">
 <text xml:space="preserve" x="126" y="57" textLength="12">%o</text>
 <text xml:space="preserve" x="108" y="69" textLength="12">%o</text>
 <text xml:space="preserve" x="96" y="81" textLength="18">&amp;%o</text>
@@ -118,5 +118,6 @@
 <text xml:space="preserve" x="270" y="309" textLength="6">o</text>
 <text xml:space="preserve" x="264" y="321" textLength="12">%&amp;</text>
 <text xml:space="preserve" x="246" y="333" textLength="12">%%</text>
-</g>
+</mask>
+<path fill="url(#disk)" mask="url(#disk-text)" d="M0 0h384v384H0z"/>
 </svg>

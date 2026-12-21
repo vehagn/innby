@@ -3,6 +3,133 @@
 <radialGradient id="pink" gradientUnits="userSpaceOnUse" cx="158" cy="88" r="170"><stop stop-color="#ffd9ec"/><stop offset=".45" stop-color="#ff5fa8"/><stop offset="1" stop-color="#b03cff"/></radialGradient>
 <radialGradient id="gold" gradientUnits="userSpaceOnUse" cx="254" cy="190" r="150"><stop stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffb84d"/><stop offset="1" stop-color="#ff6f61"/></radialGradient>
 <radialGradient id="cyan" gradientUnits="userSpaceOnUse" cx="70" cy="226" r="150"><stop stop-color="#e2ffff"/><stop offset=".45" stop-color="#2fe0e6"/><stop offset="1" stop-color="#3f7dff"/></radialGradient>
+<mask id="cyan-text" fill="#fff">
+<g opacity="0.55">
+<text xml:space="preserve" x="132" y="225" textLength="6">=</text>
+<text xml:space="preserve" x="126" y="237" textLength="30">=---:</text>
+<text xml:space="preserve" x="126" y="249" textLength="48">-==-::--</text>
+<text xml:space="preserve" x="126" y="261" textLength="48">=--:-::-</text>
+<text xml:space="preserve" x="120" y="273" textLength="54">==-=-:::-</text>
+<text xml:space="preserve" x="114" y="285" textLength="60">==---:-::-</text>
+<text xml:space="preserve" x="102" y="297" textLength="72">===----.-::=</text>
+<text xml:space="preserve" x="96" y="309" textLength="72">====-:--:::-</text>
+<text xml:space="preserve" x="42" y="321" textLength="120">==    -=--------:---</text>
+<text xml:space="preserve" x="48" y="333" textLength="108">====-------:-::-:-</text>
+<text xml:space="preserve" x="60" y="345" textLength="90">----:--::-----=</text>
+<text xml:space="preserve" x="72" y="357" textLength="60">=-:-:::--=</text>
+</g>
+<g opacity="0.8">
+<text xml:space="preserve" x="78" y="177" textLength="30">#***+</text>
+<text xml:space="preserve" x="84" y="189" textLength="30">**+++</text>
+<text xml:space="preserve" x="84" y="201" textLength="36">#***+=</text>
+<text xml:space="preserve" x="90" y="213" textLength="36">*#**++</text>
+<text xml:space="preserve" x="84" y="225" textLength="48">###**+++</text>
+<text xml:space="preserve" x="78" y="237" textLength="48"># #**++=</text>
+<text xml:space="preserve" x="78" y="249" textLength="48">#***++++</text>
+<text xml:space="preserve" x="66" y="261" textLength="60">#****+++++</text>
+<text xml:space="preserve" x="24" y="273" textLength="96">*#*  #***#*+++++</text>
+<text xml:space="preserve" x="24" y="285" textLength="90">*##*#*#***+++==</text>
+<text xml:space="preserve" x="24" y="297" textLength="78">**+*******+=+</text>
+<text xml:space="preserve" x="30" y="309" textLength="66">+=+=+*++==+</text>
+<text xml:space="preserve" x="36" y="321" textLength="42">+  +++=</text>
+</g>
+<text xml:space="preserve" x="54" y="189" textLength="30">%###*</text>
+<text xml:space="preserve" x="42" y="201" textLength="42">%######</text>
+<text xml:space="preserve" x="36" y="213" textLength="54">%%%@@%%##</text>
+<text xml:space="preserve" x="30" y="225" textLength="54">%%%@@@@@#</text>
+<text xml:space="preserve" x="24" y="237" textLength="66">%%#%%@@@@ #</text>
+<text xml:space="preserve" x="24" y="249" textLength="54">#####%@@#</text>
+<text xml:space="preserve" x="24" y="261" textLength="42">###%%##</text>
+<text xml:space="preserve" x="42" y="273" textLength="12">##</text>
+<text xml:space="preserve" x="108" y="369" textLength="18">%%#</text>
+</mask>
+<mask id="gold-text" fill="#fff">
+<g opacity="0.55">
+<text xml:space="preserve" x="330" y="177" textLength="18">===</text>
+<text xml:space="preserve" x="330" y="189" textLength="24">==-=</text>
+<text xml:space="preserve" x="330" y="201" textLength="30">=---=</text>
+<text xml:space="preserve" x="324" y="213" textLength="36">==--:-</text>
+<text xml:space="preserve" x="318" y="225" textLength="42">=---::-</text>
+<text xml:space="preserve" x="306" y="237" textLength="54">=--=--::-</text>
+<text xml:space="preserve" x="300" y="249" textLength="60">=------::=</text>
+<text xml:space="preserve" x="210" y="261" textLength="144">=           =-=----::::-</text>
+<text xml:space="preserve" x="210" y="273" textLength="144">====    =- =--=-::-:::-=</text>
+<text xml:space="preserve" x="216" y="285" textLength="126">----====-:--:-::-::--</text>
+<text xml:space="preserve" x="222" y="297" textLength="114">=:---------:--:-::-</text>
+<text xml:space="preserve" x="228" y="309" textLength="96">=::::::--:-::---</text>
+<text xml:space="preserve" x="240" y="321" textLength="66">=---::::::-</text>
+</g>
+<g opacity="0.8">
+<text xml:space="preserve" x="294" y="141" textLength="12">*#</text>
+<text xml:space="preserve" x="282" y="153" textLength="48">##**+++*</text>
+<text xml:space="preserve" x="294" y="165" textLength="48">**+++===</text>
+<text xml:space="preserve" x="294" y="177" textLength="36">*#*++=</text>
+<text xml:space="preserve" x="288" y="189" textLength="42">##***+=</text>
+<text xml:space="preserve" x="282" y="201" textLength="48">****+===</text>
+<text xml:space="preserve" x="258" y="213" textLength="66">#####**+++=</text>
+<text xml:space="preserve" x="246" y="225" textLength="72">**#****+++==</text>
+<text xml:space="preserve" x="216" y="237" textLength="90">+**#******+++=+</text>
+<text xml:space="preserve" x="204" y="249" textLength="96">+=+*+*++**+=+===</text>
+<text xml:space="preserve" x="204" y="261" textLength="78">+ =+++*=++===</text>
+<text xml:space="preserve" x="234" y="273" textLength="42">++==  =</text>
+</g>
+<text xml:space="preserve" x="276" y="141" textLength="18">###</text>
+<text xml:space="preserve" x="270" y="153" textLength="12">##</text>
+<text xml:space="preserve" x="270" y="165" textLength="24">####</text>
+<text xml:space="preserve" x="264" y="177" textLength="30">@@%%#</text>
+<text xml:space="preserve" x="258" y="189" textLength="30">@@@##</text>
+<text xml:space="preserve" x="252" y="201" textLength="30">@@@##</text>
+<text xml:space="preserve" x="240" y="213" textLength="18">###</text>
+<text xml:space="preserve" x="228" y="225" textLength="18">###</text>
+<text xml:space="preserve" x="258" y="333" textLength="18">%%%</text>
+<text xml:space="preserve" x="264" y="345" textLength="12">%%</text>
+</mask>
+<mask id="pink-text" fill="#fff">
+<g opacity="0.55">
+<text xml:space="preserve" x="234" y="57" textLength="12">==</text>
+<text xml:space="preserve" x="234" y="69" textLength="24">==--</text>
+<text xml:space="preserve" x="234" y="81" textLength="30">==---</text>
+<text xml:space="preserve" x="234" y="93" textLength="36">---:-=</text>
+<text xml:space="preserve" x="228" y="105" textLength="42">==---:-</text>
+<text xml:space="preserve" x="222" y="117" textLength="54">-=---::-+</text>
+<text xml:space="preserve" x="216" y="129" textLength="60">===--:-::=</text>
+<text xml:space="preserve" x="210" y="141" textLength="66">=-==--::::=</text>
+<text xml:space="preserve" x="204" y="153" textLength="66">-=-=-::::-:</text>
+<text xml:space="preserve" x="186" y="165" textLength="84">====---:::::-=</text>
+<text xml:space="preserve" x="120" y="177" textLength="144">=       =-=--=-----:::--</text>
+<text xml:space="preserve" x="114" y="189" textLength="144">--=== ==-=------:-:::::-</text>
+<text xml:space="preserve" x="120" y="201" textLength="132">==----=-=---::::--:::-</text>
+<text xml:space="preserve" x="126" y="213" textLength="114">=-::---:-:::::-----</text>
+<text xml:space="preserve" x="138" y="225" textLength="90">=-:::::::-::::-</text>
+<text xml:space="preserve" x="156" y="237" textLength="60">=---------</text>
+</g>
+<g opacity="0.8">
+<text xml:space="preserve" x="168" y="33" textLength="60">* **#+++++</text>
+<text xml:space="preserve" x="180" y="45" textLength="60">##***+====</text>
+<text xml:space="preserve" x="180" y="57" textLength="72">#*****+++  +</text>
+<text xml:space="preserve" x="186" y="69" textLength="48">##**+++=</text>
+<text xml:space="preserve" x="186" y="81" textLength="48">#****++=</text>
+<text xml:space="preserve" x="180" y="93" textLength="54">#***+++==</text>
+<text xml:space="preserve" x="162" y="105" textLength="66">##*****++==</text>
+<text xml:space="preserve" x="102" y="117" textLength="120">##       **##**+*++=</text>
+<text xml:space="preserve" x="96" y="129" textLength="120">#****#  *******+++++</text>
+<text xml:space="preserve" x="96" y="141" textLength="114">*++*#*##*****+*+=+=</text>
+<text xml:space="preserve" x="102" y="153" textLength="102">++**+****++*+====</text>
+<text xml:space="preserve" x="102" y="165" textLength="84">+=++++++++==++</text>
+<text xml:space="preserve" x="108" y="177" textLength="60">+= ++=+++=</text>
+<text xml:space="preserve" x="144" y="189" textLength="6">=</text>
+</g>
+<text xml:space="preserve" x="150" y="33" textLength="30">#%# #</text>
+<text xml:space="preserve" x="132" y="45" textLength="48">##%#%%##</text>
+<text xml:space="preserve" x="120" y="57" textLength="60">#%%%#@%%##</text>
+<text xml:space="preserve" x="114" y="69" textLength="72">%%%%%@@@@%##</text>
+<text xml:space="preserve" x="108" y="81" textLength="78">##%%%@@@@@%##</text>
+<text xml:space="preserve" x="102" y="93" textLength="78">##%%#%%@@@@##</text>
+<text xml:space="preserve" x="102" y="105" textLength="60">########%#</text>
+<text xml:space="preserve" x="114" y="117" textLength="42">#######</text>
+<text xml:space="preserve" x="132" y="129" textLength="12">##</text>
+<text xml:space="preserve" x="174" y="249" textLength="18">%%#</text>
+</mask>
 <g fill="#8d92b8" opacity="0.8">
 <text xml:space="preserve" x="180" y="261" textLength="6">|</text>
 <text xml:space="preserve" x="180" y="273" textLength="6">|</text>
@@ -49,131 +176,7 @@
 <text xml:space="preserve" x="180" y="765" textLength="12">||</text>
 <text xml:space="preserve" x="186" y="777" textLength="6">|</text>
 </g>
-<g fill="url(#cyan)" opacity="0.55">
-<text xml:space="preserve" x="132" y="225" textLength="6">=</text>
-<text xml:space="preserve" x="126" y="237" textLength="30">=---:</text>
-<text xml:space="preserve" x="126" y="249" textLength="48">-==-::--</text>
-<text xml:space="preserve" x="126" y="261" textLength="48">=--:-::-</text>
-<text xml:space="preserve" x="120" y="273" textLength="54">==-=-:::-</text>
-<text xml:space="preserve" x="114" y="285" textLength="60">==---:-::-</text>
-<text xml:space="preserve" x="102" y="297" textLength="72">===----.-::=</text>
-<text xml:space="preserve" x="96" y="309" textLength="72">====-:--:::-</text>
-<text xml:space="preserve" x="42" y="321" textLength="120">==    -=--------:---</text>
-<text xml:space="preserve" x="48" y="333" textLength="108">====-------:-::-:-</text>
-<text xml:space="preserve" x="60" y="345" textLength="90">----:--::-----=</text>
-<text xml:space="preserve" x="72" y="357" textLength="60">=-:-:::--=</text>
-</g>
-<g fill="url(#cyan)" opacity="0.8">
-<text xml:space="preserve" x="78" y="177" textLength="30">#***+</text>
-<text xml:space="preserve" x="84" y="189" textLength="30">**+++</text>
-<text xml:space="preserve" x="84" y="201" textLength="36">#***+=</text>
-<text xml:space="preserve" x="90" y="213" textLength="36">*#**++</text>
-<text xml:space="preserve" x="84" y="225" textLength="48">###**+++</text>
-<text xml:space="preserve" x="78" y="237" textLength="48"># #**++=</text>
-<text xml:space="preserve" x="78" y="249" textLength="48">#***++++</text>
-<text xml:space="preserve" x="66" y="261" textLength="60">#****+++++</text>
-<text xml:space="preserve" x="24" y="273" textLength="96">*#*  #***#*+++++</text>
-<text xml:space="preserve" x="24" y="285" textLength="90">*##*#*#***+++==</text>
-<text xml:space="preserve" x="24" y="297" textLength="78">**+*******+=+</text>
-<text xml:space="preserve" x="30" y="309" textLength="66">+=+=+*++==+</text>
-<text xml:space="preserve" x="36" y="321" textLength="42">+  +++=</text>
-</g>
-<g fill="url(#cyan)">
-<text xml:space="preserve" x="54" y="189" textLength="30">%###*</text>
-<text xml:space="preserve" x="42" y="201" textLength="42">%######</text>
-<text xml:space="preserve" x="36" y="213" textLength="54">%%%@@%%##</text>
-<text xml:space="preserve" x="30" y="225" textLength="54">%%%@@@@@#</text>
-<text xml:space="preserve" x="24" y="237" textLength="66">%%#%%@@@@ #</text>
-<text xml:space="preserve" x="24" y="249" textLength="54">#####%@@#</text>
-<text xml:space="preserve" x="24" y="261" textLength="42">###%%##</text>
-<text xml:space="preserve" x="42" y="273" textLength="12">##</text>
-<text xml:space="preserve" x="108" y="369" textLength="18">%%#</text>
-</g>
-<g fill="url(#gold)" opacity="0.55">
-<text xml:space="preserve" x="330" y="177" textLength="18">===</text>
-<text xml:space="preserve" x="330" y="189" textLength="24">==-=</text>
-<text xml:space="preserve" x="330" y="201" textLength="30">=---=</text>
-<text xml:space="preserve" x="324" y="213" textLength="36">==--:-</text>
-<text xml:space="preserve" x="318" y="225" textLength="42">=---::-</text>
-<text xml:space="preserve" x="306" y="237" textLength="54">=--=--::-</text>
-<text xml:space="preserve" x="300" y="249" textLength="60">=------::=</text>
-<text xml:space="preserve" x="210" y="261" textLength="144">=           =-=----::::-</text>
-<text xml:space="preserve" x="210" y="273" textLength="144">====    =- =--=-::-:::-=</text>
-<text xml:space="preserve" x="216" y="285" textLength="126">----====-:--:-::-::--</text>
-<text xml:space="preserve" x="222" y="297" textLength="114">=:---------:--:-::-</text>
-<text xml:space="preserve" x="228" y="309" textLength="96">=::::::--:-::---</text>
-<text xml:space="preserve" x="240" y="321" textLength="66">=---::::::-</text>
-</g>
-<g fill="url(#gold)" opacity="0.8">
-<text xml:space="preserve" x="294" y="141" textLength="12">*#</text>
-<text xml:space="preserve" x="282" y="153" textLength="48">##**+++*</text>
-<text xml:space="preserve" x="294" y="165" textLength="48">**+++===</text>
-<text xml:space="preserve" x="294" y="177" textLength="36">*#*++=</text>
-<text xml:space="preserve" x="288" y="189" textLength="42">##***+=</text>
-<text xml:space="preserve" x="282" y="201" textLength="48">****+===</text>
-<text xml:space="preserve" x="258" y="213" textLength="66">#####**+++=</text>
-<text xml:space="preserve" x="246" y="225" textLength="72">**#****+++==</text>
-<text xml:space="preserve" x="216" y="237" textLength="90">+**#******+++=+</text>
-<text xml:space="preserve" x="204" y="249" textLength="96">+=+*+*++**+=+===</text>
-<text xml:space="preserve" x="204" y="261" textLength="78">+ =+++*=++===</text>
-<text xml:space="preserve" x="234" y="273" textLength="42">++==  =</text>
-</g>
-<g fill="url(#gold)">
-<text xml:space="preserve" x="276" y="141" textLength="18">###</text>
-<text xml:space="preserve" x="270" y="153" textLength="12">##</text>
-<text xml:space="preserve" x="270" y="165" textLength="24">####</text>
-<text xml:space="preserve" x="264" y="177" textLength="30">@@%%#</text>
-<text xml:space="preserve" x="258" y="189" textLength="30">@@@##</text>
-<text xml:space="preserve" x="252" y="201" textLength="30">@@@##</text>
-<text xml:space="preserve" x="240" y="213" textLength="18">###</text>
-<text xml:space="preserve" x="228" y="225" textLength="18">###</text>
-<text xml:space="preserve" x="258" y="333" textLength="18">%%%</text>
-<text xml:space="preserve" x="264" y="345" textLength="12">%%</text>
-</g>
-<g fill="url(#pink)" opacity="0.55">
-<text xml:space="preserve" x="234" y="57" textLength="12">==</text>
-<text xml:space="preserve" x="234" y="69" textLength="24">==--</text>
-<text xml:space="preserve" x="234" y="81" textLength="30">==---</text>
-<text xml:space="preserve" x="234" y="93" textLength="36">---:-=</text>
-<text xml:space="preserve" x="228" y="105" textLength="42">==---:-</text>
-<text xml:space="preserve" x="222" y="117" textLength="54">-=---::-+</text>
-<text xml:space="preserve" x="216" y="129" textLength="60">===--:-::=</text>
-<text xml:space="preserve" x="210" y="141" textLength="66">=-==--::::=</text>
-<text xml:space="preserve" x="204" y="153" textLength="66">-=-=-::::-:</text>
-<text xml:space="preserve" x="186" y="165" textLength="84">====---:::::-=</text>
-<text xml:space="preserve" x="120" y="177" textLength="144">=       =-=--=-----:::--</text>
-<text xml:space="preserve" x="114" y="189" textLength="144">--=== ==-=------:-:::::-</text>
-<text xml:space="preserve" x="120" y="201" textLength="132">==----=-=---::::--:::-</text>
-<text xml:space="preserve" x="126" y="213" textLength="114">=-::---:-:::::-----</text>
-<text xml:space="preserve" x="138" y="225" textLength="90">=-:::::::-::::-</text>
-<text xml:space="preserve" x="156" y="237" textLength="60">=---------</text>
-</g>
-<g fill="url(#pink)" opacity="0.8">
-<text xml:space="preserve" x="168" y="33" textLength="60">* **#+++++</text>
-<text xml:space="preserve" x="180" y="45" textLength="60">##***+====</text>
-<text xml:space="preserve" x="180" y="57" textLength="72">#*****+++  +</text>
-<text xml:space="preserve" x="186" y="69" textLength="48">##**+++=</text>
-<text xml:space="preserve" x="186" y="81" textLength="48">#****++=</text>
-<text xml:space="preserve" x="180" y="93" textLength="54">#***+++==</text>
-<text xml:space="preserve" x="162" y="105" textLength="66">##*****++==</text>
-<text xml:space="preserve" x="102" y="117" textLength="120">##       **##**+*++=</text>
-<text xml:space="preserve" x="96" y="129" textLength="120">#****#  *******+++++</text>
-<text xml:space="preserve" x="96" y="141" textLength="114">*++*#*##*****+*+=+=</text>
-<text xml:space="preserve" x="102" y="153" textLength="102">++**+****++*+====</text>
-<text xml:space="preserve" x="102" y="165" textLength="84">+=++++++++==++</text>
-<text xml:space="preserve" x="108" y="177" textLength="60">+= ++=+++=</text>
-<text xml:space="preserve" x="144" y="189" textLength="6">=</text>
-</g>
-<g fill="url(#pink)">
-<text xml:space="preserve" x="150" y="33" textLength="30">#%# #</text>
-<text xml:space="preserve" x="132" y="45" textLength="48">##%#%%##</text>
-<text xml:space="preserve" x="120" y="57" textLength="60">#%%%#@%%##</text>
-<text xml:space="preserve" x="114" y="69" textLength="72">%%%%%@@@@%##</text>
-<text xml:space="preserve" x="108" y="81" textLength="78">##%%%@@@@@%##</text>
-<text xml:space="preserve" x="102" y="93" textLength="78">##%%#%%@@@@##</text>
-<text xml:space="preserve" x="102" y="105" textLength="60">########%#</text>
-<text xml:space="preserve" x="114" y="117" textLength="42">#######</text>
-<text xml:space="preserve" x="132" y="129" textLength="12">##</text>
-<text xml:space="preserve" x="174" y="249" textLength="18">%%#</text>
-</g>
+<path fill="url(#cyan)" mask="url(#cyan-text)" d="M0 0h372v792H0z"/>
+<path fill="url(#gold)" mask="url(#gold-text)" d="M0 0h372v792H0z"/>
+<path fill="url(#pink)" mask="url(#pink-text)" d="M0 0h372v792H0z"/>
 </svg>

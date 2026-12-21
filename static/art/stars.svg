@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" fill="none" stroke="#9c98cd" stroke-linecap="round">
+<!-- The smallest stars behind the Party look (src/http/art.rs), to be repeated. -->
+<path stroke-width="1.3" opacity="0.75" d="M589 15h.01M1167 40h.01M729 221h.01M691 339h.01M1050 449h.01M183 503h.01M950 533h.01M860 559h.01M132 570h.01M1157 581h.01M774 625h.01M1183 660h.01M100 698h.01M1076 725h.01M838 734h.01M883 909h.01"/>
+<path stroke-width="1.7" opacity="0.85" d="M487 138h.01M891 145h.01M152 185h.01M390 248h.01M93 303h.01M407 388h.01M665 485h.01M1124 512h.01M542 580h.01M973 635h.01M700 666h.01M359 701h.01M644 821h.01M1178 860h.01M1000 953h.01"/>
+<path stroke-width="2.2" d="M86 20h.01M328 199h.01M1075 217h.01M771 287h.01M185 338h.01M572 349h.01M283 356h.01M958 400h.01M404 477h.01M305 544h.01M546 662h.01M134 810h.01M331 829h.01M726 838h.01M460 877h.01"/>
+</svg>

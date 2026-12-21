@@ -200,7 +200,7 @@ async fn serves_the_pictures_the_stylesheet_asks_for() {
     let css = body(get(paths::STYLESHEET, None).await).await;
     let asked = css.split("url(\"").skip(1);
     let pictures: Vec<_> = asked.map(|url| url.split('"').next().unwrap()).collect();
-    assert_eq!(pictures.len(), 3, "{pictures:?}");
+    assert_eq!(pictures.len(), 4, "{pictures:?}");
     for picture in pictures {
         // Beside the stylesheet, wherever that is.
         let response = get(&format!("/static/{picture}"), None).await;

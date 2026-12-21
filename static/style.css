@@ -1649,28 +1649,29 @@ button.vote[aria-pressed="true"] {
   pointer-events: none;
 }
 
-/* The smallest stars are dots, repeated at so many distances that no pattern shows.
-   They're fainter behind the text, where one could be taken for a full stop. */
-.scenery::before {
-  --star: color-mix(in srgb, #b3a2da var(--light), #868fc0);
-  --faint: rgb(0 0 0 / 0.3);
+/* The smallest stars are a picture of dots, on either side of the page and, fainter,
+   behind it, where one could be taken for a full stop. It's a picture since gradients
+   behind a mask are much more work, and Firefox does it again whenever something moves in
+   front of them: without a graphics card it managed eight frames a second. */
+.scenery::before,
+.scenery::after,
+.stars::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle at 12% 18%, var(--star) 0.7px, transparent 1.4px),
-    radial-gradient(circle at 71% 38%, var(--star) 0.5px, transparent 1.2px),
-    radial-gradient(circle at 36% 82%, var(--star) 0.9px, transparent 1.6px),
-    radial-gradient(circle at 88% 63%, var(--star) 0.6px, transparent 1.3px),
-    radial-gradient(circle at 53% 7%, var(--star) 0.8px, transparent 1.5px);
-  background-size: 23rem 17rem, 13rem 29rem, 31rem 19rem, 19rem 23rem, 37rem 31rem;
-  mask-image: linear-gradient(
-    90deg,
-    #000 var(--side),
-    var(--faint) calc(var(--side) + var(--space-4)),
-    var(--faint) calc(100% - var(--side) - var(--space-4)),
-    #000 calc(100% - var(--side))
-  );
+  inset: 0 calc(100% - var(--side)) 0 0;
+  z-index: -1;
+  background: url("art/stars.svg");
+}
+
+.scenery::after {
+  inset: 0 0 0 calc(100% - var(--side));
+  background-position: -25rem -20rem;
+}
+
+.stars::before {
+  inset: 0 var(--side);
+  background-position: -50rem -40rem;
+  opacity: 0.3;
 }
 
 .jellyfish,

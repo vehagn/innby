@@ -131,7 +131,8 @@ locales/*.toml       one file per language, found by build.rs: what it is, its f
 templates/           askama pages: base.html and admin/base.html, partials named _*.html
 static/style.css     the one stylesheet: tokens first, then events' looks, base, layout,
                      components, pages
-static/art/          the Party look's pictures, each of characters in an SVG
+static/art/          the Party look's pictures, each of characters in an SVG, and its small
+                     stars
 static/favicon.*     the icon, drawn in favicon.svg; `just icons` makes the rest
 migrations/          the schema, applied in order by `innby migrate`: 0001_schema.sql as
                      v0.12.1 shipped it, then a migration per change, each never
