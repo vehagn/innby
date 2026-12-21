@@ -25,6 +25,7 @@
         {% endfor %}
       </div>
     </fieldset>
+    <label class="checkbox"><input type="checkbox" name="title_emoji" value="yes"{% if style.title_emoji %} checked{% endif %}> {{ a.style_title_emoji }}</label>
     <label class="checkbox"><input type="checkbox" name="ascii_title" value="yes" aria-describedby="ascii-hint"{% if style.ascii_title %} checked{% endif %}> {{ a.style_ascii_title }}</label>
     <p class="hint" id="ascii-hint">{{ a.style_ascii_hint }}</p>
     {#- The event's own title, to show what the box does, or that it does nothing. #}

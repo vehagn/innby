@@ -188,6 +188,7 @@ fn carried_looks(fields: &HashMap<String, String>) -> Looks {
     let pages = || {
         Some(Style {
             look: Look::from_code(get("look")?)?,
+            title_emoji: get("title_emoji").is_some(),
             ascii_title: get("ascii_title").is_some(),
             css: get("css").unwrap_or_default().to_owned(),
         })

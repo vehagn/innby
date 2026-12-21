@@ -159,6 +159,13 @@ impl<'w> Browser<'w> {
         self
     }
 
+    /// Lets go of the box with this label.
+    #[track_caller]
+    pub fn uncheck(&mut self, label: &str) -> &mut Self {
+        self.field(label, &[Kind::Checkbox]).checked = false;
+        self
+    }
+
     /// The value of the field with this label, such as a link shown to copy.
     #[track_caller]
     pub fn value(&mut self, label: &str) -> String {

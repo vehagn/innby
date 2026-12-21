@@ -84,19 +84,33 @@ impl Look {
 }
 
 /// An event's style, as its host sets it.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Style {
     pub look: Look,
+    /// Whether the look's emoji stand beside the event's title.
+    pub title_emoji: bool,
     /// Whether the event's title is drawn as ASCII art, where it can be.
     pub ascii_title: bool,
     /// The host's own CSS, checked by `css::check`; empty for none.
     pub css: String,
 }
 
+impl Default for Style {
+    fn default() -> Self {
+        Self {
+            look: Look::default(),
+            title_emoji: true,
+            ascii_title: false,
+            css: String::new(),
+        }
+    }
+}
+
 /// What the page being made needs of its event's style.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PageStyle {
     pub look: Look,
+    pub title_emoji: bool,
     pub ascii_title: bool,
     /// The address of the event's own CSS, if it has any. A stylesheet of its own rather
     /// than a `<style>`, since the Content Security Policy allows no inline styles.
@@ -106,22 +120,39 @@ pub struct PageStyle {
     pub preview: Option<String>,
 }
 
+impl Default for PageStyle {
+    fn default() -> Self {
+        Style::default().into()
+    }
+}
+
+impl From<Style> for PageStyle {
+    /// Without the host's own CSS, whose address depends on who's looking.
+    fn from(style: Style) -> Self {
+        Self {
+            look: style.look,
+            title_emoji: style.title_emoji,
+            ascii_title: style.ascii_title,
+            css: None,
+            preview: None,
+        }
+    }
+}
+
 tokio::task_local! {
     static PAGE: RefCell<PageStyle>;
 }
 
 impl PageStyle {
-    /// The style of an event's pages for its guests, by its look's code, whether its title
-    /// is ASCII art, and its CSS's version, as the database keeps them.
-    pub fn of_event(event: Uuid, look: &str, ascii_title: bool, css_version: Option<&str>) -> Self {
+    /// The style of an event's pages for its guests, with its CSS by the version the
+    /// database keeps of it.
+    pub fn of_event(event: Uuid, style: Style, css_version: Option<&str>) -> Self {
         Self {
-            look: Look::stored(look),
-            ascii_title,
             css: css_version.map(|version| {
                 let path = paths::path(paths::EVENT_STYLESHEET, event);
                 format!("{path}?v={version}")
             }),
-            preview: None,
+            ..style.into()
         }
     }
 
@@ -135,6 +166,11 @@ impl PageStyle {
     pub fn current() -> Self {
         PAGE.try_with(|page| page.borrow().clone())
             .unwrap_or_default()
+    }
+
+    /// The emoji on either side of the event's title, unless its host does without.
+    pub fn emoji(&self) -> Option<(&'static str, &'static str)> {
+        self.title_emoji.then(|| self.look.emoji())
     }
 
     /// The event's title as ASCII art, if its host wants it so and it can be drawn.

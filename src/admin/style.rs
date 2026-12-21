@@ -71,7 +71,8 @@ pub(super) async fn show(
 #[derive(Deserialize)]
 pub(super) struct StyleForm {
     look: Look,
-    /// A ticked box.
+    /// Ticked boxes.
+    title_emoji: Option<String>,
     ascii_title: Option<String>,
     #[serde(default)]
     css: String,
@@ -86,6 +87,7 @@ pub(super) async fn edit(
     let event = load_event(&state, id).await?;
     let sent = Style {
         look: form.look,
+        title_emoji: form.title_emoji.is_some(),
         ascii_title: form.ascii_title.is_some(),
         // As `css::check` counts its lines, so the one it names is the one shown.
         css: form.css.trim().to_owned(),
@@ -104,8 +106,8 @@ pub(super) async fn edit(
         return Err(PageError::Missing);
     }
     let (look, own_css) = (style.look.code(), !style.css.is_empty());
-    let ascii_title = style.ascii_title;
-    tracing::info!(event = %id, look, ascii_title, own_css, "event style saved");
+    let (title_emoji, ascii_title) = (style.title_emoji, style.ascii_title);
+    tracing::info!(event = %id, look, title_emoji, ascii_title, own_css, "event style saved");
     Ok(saved(paths::EVENT_STYLE, id))
 }
 
@@ -118,10 +120,9 @@ pub(super) async fn preview(
     let style = db::style::find(&state.db, id).await?;
     let own_css = || paths::admin(&paths::path(paths::EVENT_STYLE_CSS, id));
     let style = PageStyle {
-        look: style.look,
-        ascii_title: style.ascii_title,
         css: (!style.css.is_empty()).then(own_css),
         preview: Some(EventLinks::new(id).style),
+        ..style.into()
     };
     Ok(style.within(|| crate::web::preview(&event, lang::current())))
 }

@@ -2,16 +2,17 @@
 
 Each event can look its own to its guests: on their personal pages, and on the pages
 where a group signs up. A host sets it on the event's **Style** tab, under *Settings*,
-in three parts:
+in four parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
    another), *Elegant*, *Summer*, *Garden party*, *Christmas*, *Halloween* and *Neon*.
    Each has colours for light and dark, letters, corners, confetti and the emoji beside
    the title.
-2. **The title as ASCII art**, if you tick the box: heavy, jagged
+2. **The emoji beside the title**, unless you untick the box.
+3. **The title as ASCII art**, if you tick the box: heavy, jagged
    [letters](#a-title-as-ascii-art) with spikes that drip and fade out, as on the bulletin
    boards of the 1990s.
-3. **Your own CSS**, if you want more. It goes on top of the look.
+4. **Your own CSS**, if you want more. It goes on top of the look.
 
 *See the saved style* shows the event's page as a guest who hasn't answered yet sees it.
 A style goes along when an event is copied, and into its file:
@@ -19,6 +20,7 @@ A style goes along when an event is copied, and into its file:
 ```toml
 [style]
 look = "christmas"
+title_emoji = true
 ascii_title = true
 css = '''
 .title { letter-spacing: 0.05em; }
@@ -30,12 +32,13 @@ The front page, the privacy notice and the admin UI always look like Innby.
 ## A title as ASCII art
 
 It takes the place of the title at the top of the event's page and of a group's sign-up
-page, and of the emoji beside it, in the colours of the look: the text's, and further down
-the accent's. The Style tab shows how the event's title comes out before you tick the box.
+page, in the colours of the look: the text's, and further down the accent's. The Style
+tab shows how the event's title comes out before you tick the box. The look's emoji stand
+on either side of it, or above it on a phone, unless you've unticked theirs.
 
 - It has the letters A to Z, *æ*, *ø* and *å*, the others of the Nordic languages and
   Northern Sámi, common marks above a letter, as in *café*, digits, and common
-  punctuation. Emoji in the title are left out.
+  punctuation. Emoji in the title itself are left out.
 - A title with anything else in it, such as Chinese, a *ç* or a €, stays as it is. So
   does one that wouldn't be readable on a phone: a word of more than about 20 letters, or
   more than three lines of them.
@@ -79,8 +82,8 @@ second in dark. The ready-made looks are tested to have enough contrast to read,
 yours aren't, so look at the page in each, with the switch at its top.
 
 For the rest, there are classes. The ones worth knowing are `.hero` (the title, when and
-where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place of the
-two before it, in its `color` and, further down, its `--accent-text`), `.facts`,
+where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place of
+`.title`, in its `color` and, further down, its `--accent-text`), `.facts`,
 `.description`, `.card`, `.notice`, `.tabs`, `.answers` (the buttons to answer with),
 `.names` (the guest list) and `.confetti`. They may change with a new version of Innby,
 more than the tokens will, so an event with much CSS is worth a look after an upgrade.

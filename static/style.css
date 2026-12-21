@@ -1437,15 +1437,34 @@ button.vote[aria-pressed="true"] {
 /* The title as ASCII art (`style::ascii`), written out line by line as a terminal would.
    Its glow is the title's; a look without one makes the filter invalid, and so none. */
 .title-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
   margin: 0 0 var(--space-7);
   animation: print 0.8s steps(12);
 }
 
+.title-art .title-emoji {
+  font-size: 2rem;
+}
+
 .title-art svg {
-  display: block;
-  width: min(100%, 36rem);
-  margin: 0 auto;
+  flex: 0 1 36rem;
+  min-width: 0;
   filter: drop-shadow(var(--glow));
+}
+
+/* A phone has no room beside it, so the emoji go above. */
+@container (max-width: 30rem) {
+  .title-art {
+    flex-wrap: wrap;
+  }
+
+  .title-art svg {
+    flex: 1 0 100%;
+    order: 1;
+  }
 }
 
 /* What its letters are drawn in: the title's colour, and the look's own coming in from

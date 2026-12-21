@@ -133,6 +133,7 @@ main steps, oldest first:
     few more of what the app checks.
 31. A look for each event to pick, from *Elegant* to *Halloween*, and the host's own CSS
     on top, which may load nothing.
-32. An event's title as ASCII art, for hosts who'd like it to look like the 1990s.
+32. An event's title as ASCII art, for hosts who'd like it to look like the 1990s, and the
+    emoji beside the title to do without.
 
 `git log` has the details.

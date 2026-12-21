@@ -134,8 +134,15 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
     let event = Uuid::nil();
     assert_eq!(PageStyle::current(), PageStyle::default());
 
-    let style = PageStyle::of_event(event, "neon", true, Some("abc123"));
+    let neon = Style {
+        look: Look::stored("neon"),
+        title_emoji: false,
+        ascii_title: true,
+        css: String::new(),
+    };
+    let style = PageStyle::of_event(event, neon, Some("abc123"));
     assert_eq!(style.look, Look::Neon);
+    assert_eq!(style.emoji(), None);
     assert!(style.title_art("Fest").is_some());
     let path = paths::path(paths::EVENT_STYLESHEET, event);
     assert_eq!(style.css, Some(format!("{path}?v=abc123")));
@@ -147,8 +154,9 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
     });
     assert_eq!(PageStyle::current(), PageStyle::default());
 
-    let plain = PageStyle::of_event(event, "no-such-look", false, None);
+    let plain = PageStyle::of_event(event, Style::default(), None);
     assert_eq!(plain, PageStyle::default());
+    assert_eq!(plain.emoji(), Some(Look::stored("no-such-look").emoji()));
     assert_eq!(plain.title_art("Fest"), None);
 }
 

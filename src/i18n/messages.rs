@@ -461,6 +461,7 @@ pub struct AdminMessages {
     pub look_christmas: String,
     pub look_halloween: String,
     pub look_neon: String,
+    pub style_title_emoji: String,
     pub style_ascii_title: String,
     pub style_ascii_hint: String,
     /// In place of the drawing, for a title there can't be one of.

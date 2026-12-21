@@ -108,6 +108,10 @@ mod tests {
             6,
             "10b21980fd3d8eaa39d07f1e34e55b006de28592ced838dafd474f243c488e56eaa2069494d4eedf868ffa0efabd3bd7",
         ),
+        (
+            7,
+            "664ba4443e592b621c3d0746acf846bd4895ef9c9e83618b81253540c6f70703068b18caf12b6c8d7373c9e114f9ef0f",
+        ),
     ];
 
     #[test]

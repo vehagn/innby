@@ -87,6 +87,7 @@ async fn an_events_title_can_be_ascii_art(db: PgPool) {
 
     let style = Style {
         ascii_title: true,
+        title_emoji: false,
         ..Style::default()
     };
     let event = site.event().await.id;
@@ -98,7 +99,6 @@ async fn an_events_title_can_be_ascii_art(db: PgPool) {
         format!(r#"<h1 class="title-art"><span class="visually-hidden">{title}</span>{art}</h1>"#);
     assert!(html.contains(&heading), "{html}");
     assert!(html.contains(&format!("<title>{title}</title>")), "{html}");
-    assert!(!html.contains("title-emoji"), "{html}");
 
     // One there's no drawing of stays as it is.
     sqlx::query("update event set title = jsonb_build_object(lang, '圣诞晚会')")
@@ -108,6 +108,29 @@ async fn an_events_title_can_be_ascii_art(db: PgPool) {
     let html = body(site.get(&page).await).await;
     assert!(html.contains("<span>圣诞晚会</span>"), "{html}");
     assert!(!html.contains("title-art"), "{html}");
+}
+
+#[sqlx::test]
+async fn the_emoji_beside_the_title_are_a_choice_of_their_own(db: PgPool) {
+    let site = Site::new(db);
+    let (_, link) = site.invite("Kari", 2).await;
+    let event = site.event().await.id;
+    for ascii_title in [false, true] {
+        for title_emoji in [false, true] {
+            let style = Style {
+                title_emoji,
+                ascii_title,
+                ..Style::default()
+            };
+            db::style::save(&site.db, event, &style).await.unwrap();
+            let html = body(site.get(&format!("/r/{link}")).await).await;
+            assert_eq!(html.contains("title-art"), ascii_title, "{html}");
+            let (_, title) = html.split_once("<h1").unwrap();
+            let (title, _) = title.split_once("</h1>").unwrap();
+            let emoji = title.matches("title-emoji").count();
+            assert_eq!(emoji, if title_emoji { 2 } else { 0 }, "{title}");
+        }
+    }
 }
 
 #[sqlx::test]

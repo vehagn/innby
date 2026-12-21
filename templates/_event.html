@@ -1,11 +1,11 @@
 {% let style = crate::style::PageStyle::current() %}
-{% let (before, after) = style.look.emoji() %}
+{% let emoji = style.emoji() %}
 <div class="hero">
   {#- As ASCII art it's a drawing, so it's said in words too, for whoever has it read out. #}
   {% if let Some(art) = style.title_art(event.title) %}
-  <h1 class="title-art"><span class="visually-hidden">{{ event.title }}</span>{{ art|safe }}</h1>
+  <h1 class="title-art"><span class="visually-hidden">{{ event.title }}</span>{% if let Some((before, _)) = emoji %}<span class="title-emoji" aria-hidden="true">{{ before }}</span>{% endif %}{{ art|safe }}{% if let Some((_, after)) = emoji %}<span class="title-emoji" aria-hidden="true">{{ after }}</span>{% endif %}</h1>
   {% else %}
-  <h1 class="title {{ event.title_size }}"><span class="title-emoji" aria-hidden="true">{{ before }}</span> <span>{{ event.title }}</span> <span class="title-emoji" aria-hidden="true">{{ after }}</span></h1>
+  <h1 class="title {{ event.title_size }}">{% if let Some((before, _)) = emoji %}<span class="title-emoji" aria-hidden="true">{{ before }}</span> {% endif %}<span>{{ event.title }}</span>{% if let Some((_, after)) = emoji %} <span class="title-emoji" aria-hidden="true">{{ after }}</span>{% endif %}</h1>
   {% endif %}
   <dl class="facts">
     <div>

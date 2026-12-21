@@ -17,7 +17,7 @@ fn form(look: &str, css: &str) -> String {
             })
             .collect()
     };
-    format!("look={}&css={}", encode(look), encode(css))
+    format!("look={}&title_emoji=yes&css={}", encode(look), encode(css))
 }
 
 #[sqlx::test]
@@ -57,6 +57,27 @@ async fn picks_a_look_and_writes_css(db: PgPool) {
         ..Style::default()
     };
     assert_eq!(style.unwrap(), summer);
+}
+
+#[sqlx::test]
+async fn takes_the_emoji_off_the_title(db: PgPool) {
+    let admin = Admin::new(db);
+    let page = format!("{}/style", admin.event().await);
+    let ticked = r#"name="title_emoji" value="yes" checked"#;
+    let html = body(admin.get(&page).await).await;
+    assert!(html.contains(ticked), "{html}");
+    let preview = format!("{page}/preview");
+    let html = body(admin.get(&preview).await).await;
+    assert!(html.contains("title-emoji"), "{html}");
+
+    // A box that isn't ticked sends nothing.
+    let without = form("neon", "").replace("&title_emoji=yes", "");
+    let response = admin.post(&page, &without).await;
+    assert_eq!(location(&response), format!("{page}?saved"));
+    let html = body(admin.get(&page).await).await;
+    assert!(!html.contains(ticked), "{html}");
+    let html = body(admin.get(&preview).await).await;
+    assert!(!html.contains("title-emoji"), "{html}");
 }
 
 #[sqlx::test]

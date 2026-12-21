@@ -342,6 +342,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
     let css = ".title {\n  color: red;\n}";
     host.check(&a.look_christmas)
         .check(&a.style_ascii_title)
+        .uncheck(&a.style_title_emoji)
         .fill(&a.style_css, css);
     host.press(&a.style_save).await.expect(&a.style_saved);
 
@@ -363,6 +364,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         "shape = \"dots\"",
         "emoji = \"🥂\"",
         "look = \"christmas\"",
+        "title_emoji = false",
         "ascii_title = true",
         "color: red;",
     ] {

@@ -21,6 +21,7 @@
 //!
 //! [style]
 //! look = "christmas"
+//! title_emoji = true
 //! ascii_title = false
 //! css = ".title { letter-spacing: 0.05em }"
 //!
@@ -150,12 +151,20 @@ pub struct QrEntry {
 pub struct StyleEntry {
     #[serde(default)]
     pub look: Look,
+    /// Whether the look's emoji stand beside the title.
+    #[serde(default = "with_emoji")]
+    pub title_emoji: bool,
     /// Whether the title is drawn as ASCII art.
     #[serde(default)]
     pub ascii_title: bool,
     /// The host's own CSS, which may load nothing.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub css: String,
+}
+
+/// As every title is, unless the file says otherwise.
+fn with_emoji() -> bool {
+    Style::default().title_emoji
 }
 
 /// How an event looks, as a new one takes it over from a file or another event: the QR
@@ -258,8 +267,9 @@ const HEADER: &str = "\
 # open_questions are those guests answer in their own words, a list by language. qr is
 # the style of the QR codes: shape (square, rounded, dots), color, and icon (none, heart,
 # star, emoji). style is how the pages look to guests: look (innby, elegant, summer, garden,
-# christmas, halloween, neon), ascii_title, whether the title is drawn as ASCII art, and
-# css, the host's own, which may not load anything.
+# christmas, halloween, neon), title_emoji, whether the look's emoji stand beside the
+# title, ascii_title, whether the title is drawn as ASCII art, and css, the host's own,
+# which may not load anything.
 
 ";
 
@@ -312,6 +322,7 @@ impl EventFile {
             }),
             style: Some(StyleEntry {
                 look: style.look,
+                title_emoji: style.title_emoji,
                 ascii_title: style.ascii_title,
                 css: style.css.clone(),
             }),
@@ -404,6 +415,7 @@ impl EventFile {
             }),
             pages: self.style.map(|style| Style {
                 look: style.look,
+                title_emoji: style.title_emoji,
                 ascii_title: style.ascii_title,
                 css: style.css,
             }),
@@ -491,6 +503,7 @@ mod tests {
         };
         let style = Style {
             look: Look::Christmas,
+            title_emoji: false,
             ascii_title: true,
             css: ".title {\n  content: \"\\2014 ''' \";\n}".into(),
         };
@@ -533,10 +546,16 @@ mod tests {
             "{toml}"
         );
         assert!(
-            toml.contains("[style]\nlook = \"christmas\"\nascii_title = true\ncss = "),
+            toml.contains(
+                "[style]\nlook = \"christmas\"\ntitle_emoji = false\nascii_title = true\ncss = "
+            ),
             "{toml}"
         );
         assert_eq!(EventFile::parse(&toml).unwrap(), file);
+        // A file that says nothing of the emoji has them.
+        let silent = toml.replace("title_emoji = false\n", "");
+        let read = EventFile::parse(&silent).unwrap().style.unwrap();
+        assert!(read.title_emoji && read.ascii_title);
 
         let (form, lines, looks) = EventFile::parse(&toml).unwrap().into_form().unwrap();
         assert_eq!(lines, "Climbing club, 2\nNaboer, 4");

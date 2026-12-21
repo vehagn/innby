@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select look, ascii_title, css from event where id = $1",
+  "query": "select look, title_emoji, ascii_title, css from event where id = $1",
   "describe": {
     "columns": [
       {
@@ -16,6 +16,17 @@
       },
       {
         "ordinal": 1,
+        "name": "title_emoji",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "event",
+            "name": "title_emoji"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
         "name": "ascii_title",
         "type_info": "Bool",
         "origin": {
@@ -26,7 +37,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "css",
         "type_info": "Text",
         "origin": {
@@ -45,8 +56,9 @@
     "nullable": [
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "c94f4162dc0b67cae32c36210059fc7dd405ab218567b0163434a6404d5da8a2"
+  "hash": "0286a96ed94a813838926218ecdc42e0a5aeeb1e06e13398eff0ad14949eb536"
 }
