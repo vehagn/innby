@@ -1,6 +1,6 @@
 //! The Update answer tab of a guest's pages, `/r/{link}/you`: their answer, with how
 //! many are coming, how their name shows on the guest list and the host's questions,
-//! their name, their e-mail address, whether this device remembers them, and their data
+//! their name if they signed up through a group's link, their e-mail address, whether this device remembers them, and their data
 //! to download or delete. The Event tab asks for the answer until it's given, and then
 //! leads here to change it. The answer is posted to `rsvp::answer`, and the forms for
 //! the address and the device to `email` and `remember`; all come back here. The forms for the
@@ -128,6 +128,9 @@ pub struct NameForm {
     name: String,
 }
 
+/// Changes the name of a guest who signed up through a group's link, where they typed it
+/// themselves. A personal invitation's name is the host's, who knows it by that name, so
+/// its guest's page has no form for this and one sent anyway is refused.
 pub async fn rename(
     State(state): State<AppState>,
     guest: Guest,
@@ -135,6 +138,9 @@ pub async fn rename(
     Form(form): Form<NameForm>,
 ) -> Page {
     let lang = guest.lang;
+    if guest.rsvp.is_invitation() {
+        return Ok(StatusCode::FORBIDDEN.into_response());
+    }
     let Some(name) = rsvp::normalize_name(&form.name, rsvp::NameKind::Person) else {
         return Ok(YouPage::new(&state, lang, &guest, &headers)
             .render_error(StatusCode::UNPROCESSABLE_ENTITY, |t| &t.invalid_name));

@@ -8,9 +8,22 @@ use crate::{
 };
 
 #[sqlx::test]
-async fn guest_can_rename(db: PgPool) {
+async fn an_invited_guest_keeps_the_name_the_host_gave(db: PgPool) {
     let site = Site::new(db);
     let (invite, link) = site.invite("Kari", 1).await;
+    let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
+    assert!(!html.contains(&escape(&en().change_name)), "{html}");
+    let response = site
+        .post(&format!("/r/{link}/name"), "name=Kari+Nordmann")
+        .await;
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert_eq!(site.find(&invite).await.unwrap().name, "Kari");
+}
+
+#[sqlx::test]
+async fn a_guest_who_signed_up_can_rename(db: PgPool) {
+    let site = Site::new(db);
+    let (invite, link) = site.sign_up("Kari").await;
 
     let response = site
         .post(&format!("/r/{link}/name"), "name=++Kari++Nordmann+")
@@ -26,8 +39,8 @@ async fn guest_can_rename(db: PgPool) {
 #[sqlx::test]
 async fn a_guest_changes_their_name_once_an_hour(db: PgPool) {
     let site = Site::new(db);
-    let (invite, link) = site.invite("Kari", 1).await;
-    let (other, other_link) = site.invite("Ola", 1).await;
+    let (invite, link) = site.sign_up("Kari").await;
+    let (other, other_link) = site.sign_up("Ola").await;
     let site = &site;
     let rename = |link: &str, name: &str| {
         let (link, form) = (format!("/r/{link}/name?lang=en"), format!("name={name}"));

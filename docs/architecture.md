@@ -51,8 +51,10 @@ they're one person, with nothing picked or answered. There they:
   where it's open to guests, post and reply too while their name is on the guest list,
   signed with it as the list shows it, and delete their own posts
   ([below](#the-message-board));
-- change any of it until the event, rename themselves once an hour, download everything
-  kept about them as JSON, or delete it all.
+- change any of it until the event, download everything kept about them as JSON, or
+  delete it all. A guest who signed up through a group's link typed their own name, so
+  they may also change it, once an hour; the name on a personal invitation is the
+  host's to change.
 
 Someone with a **group link** (`/join/{link}`) types their name, may have the device
 remember them, and is then sent to a personal link of their own, coming, with a reminder
@@ -473,8 +475,8 @@ time it's read, so only a guest on the list may post or reply: one who hid their
 pointed to Update answer to show it, and one who isn't coming, and so isn't on it, reads
 and votes only. A guest who leaves the list after posting keeps their first name and
 initial on what they wrote, rather than becoming "a guest". And since a new name shows on
-every post at once, a guest may change their name once an hour, counted in memory as
-posts are.
+every post at once, a guest who may change their name can do so once an hour, counted
+in memory as posts are.
 
 Guests sign as the guest list shows them ("A guest" when it doesn't), and see hosts only
 as "The hosts"; hosts see everyone in full. A guest may delete their own posts, and a

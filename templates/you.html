@@ -34,6 +34,8 @@
   {% endif %}
 </section>
 
+{#- A guest the host invited goes by the name the host gave them (`you::rename`). #}
+{% if !rsvp.is_invitation() %}
 <section class="card" aria-labelledby="name-heading">
   <h2 id="name-heading">{{ t.name_heading }}</h2>
   <form method="post" action="{{ links.name }}">
@@ -44,6 +46,7 @@
     <button class="secondary">{{ t.change_name }}</button>
   </form>
 </section>
+{% endif %}
 
 <section class="card" aria-labelledby="email-heading">
   <h2 id="email-heading">{{ t.email_heading }}</h2>

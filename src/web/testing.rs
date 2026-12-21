@@ -79,6 +79,13 @@ impl Site {
         (rsvp, link)
     }
 
+    /// A guest who signed up through a group's link, and their own link.
+    pub async fn sign_up(&self, name: &str) -> (Rsvp, String) {
+        let rsvp = rsvp::tests::sign_up(&self.db, name, 1).await.unwrap();
+        let link = rsvp.link(&self.config.link_key);
+        (rsvp, link)
+    }
+
     pub async fn send(&self, request: Request<Body>) -> Response {
         self.router.clone().oneshot(request).await.unwrap()
     }

@@ -30,20 +30,13 @@ async fn the_host_and_guests_type_only_names_as_names(db: PgPool) {
     ));
     let link = host.value(&filled(&a.link_for, "name", "Kari & Ola Nordmann"));
 
-    // Kari can't rename herself to an emoji or a number; the old name stays.
+    // The name on her invitation is the host's, so Kari's page has no way to change it.
     let mut kari = world.browser();
     kari.open(&link).await;
-    kari.click(&t.tab_you).await;
-    for name in ["Kari 👋", "Kari2", "<script>alert(1)</script>"] {
-        kari.fill(&t.name_heading, name);
-        kari.press(&t.change_name).await.expect(&t.invalid_name);
-        assert_eq!(kari.value(&t.name_heading), "Kari & Ola Nordmann");
-    }
-    kari.fill(&t.name_heading, "Kari Nordmann-Hansen");
-    kari.press(&t.change_name).await.expect(&t.saved);
-    kari.click(&t.tab_event)
+    kari.click(&t.tab_you)
         .await
-        .expect(&filled(&t.greeting, "name", "Kari Nordmann-Hansen"));
+        .expect(&t.details_heading)
+        .expect_not(&t.change_name);
 
     // A group's name may have digits; who signs up through it still needs a name.
     host.click(&a.section_invitations).await;
@@ -57,4 +50,18 @@ async fn the_host_and_guests_type_only_names_as_names(db: PgPool) {
     wang.press(&t.join_button).await.expect(&t.invalid_name);
     wang.fill(&t.your_name, "王小明");
     wang.press(&t.join_button).await.expect(&t.save_link_title);
+
+    // Having typed it, Wang may change it, though not to an emoji or a number; the old
+    // name stays.
+    wang.click(&t.tab_you).await;
+    for name in ["Wang 👋", "Wang2", "<script>alert(1)</script>"] {
+        wang.fill(&t.name_heading, name);
+        wang.press(&t.change_name).await.expect(&t.invalid_name);
+        assert_eq!(wang.value(&t.name_heading), "王小明");
+    }
+    wang.fill(&t.name_heading, "Wang Xiaoming-Li");
+    wang.press(&t.change_name).await.expect(&t.saved);
+    wang.click(&t.tab_event)
+        .await
+        .expect(&filled(&t.greeting, "name", "Wang Xiaoming-Li"));
 }

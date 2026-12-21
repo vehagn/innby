@@ -49,7 +49,8 @@ guest expects to give.
   how the name shows on the guest list, including not at all (Art. 21), the guest list on
   a page of its own so that link previews in chat apps never receive names, a
   `robots.txt` and `noindex` that keep crawlers out, a full notice at `/privacy`,
-  self-service access, export, rectification and deletion on every RSVP page, and
+  self-service access, export and deletion on every RSVP page, rectification there too
+  but for the name on a personal invitation, which the host corrects when asked, and
   objection handled as deletion.
 - *The message board (purpose 5).* Off unless the host turns it on, for one event. Guests
   write only if they choose to, and only while their name is on the guest list, which
