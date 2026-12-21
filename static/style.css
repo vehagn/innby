@@ -161,8 +161,9 @@
   --weight-display: 700;
 }
 
-/* A new home: a red wooden house, and a room in it among the moving boxes (.scenery),
-   the evening of the party in the dark and the same day in light. */
+/* A new home: a block of flats with the party on one of its floors, and a room there
+   among the moving boxes (.scenery), the evening of it in the dark and the same day in
+   light. */
 [data-look="housewarming"] {
   --bg: color-mix(in srgb, #f4f8fa var(--light), #0f1626);
   --surface: color-mix(in srgb, #ffffff var(--light), #172035);
@@ -1860,44 +1861,46 @@ button.vote[aria-pressed="true"] {
   100% { opacity: 0; transform: rotate(-22deg) translateX(-75vw); }
 }
 
-/* Housewarming has the house on the left and a room in it on the right. Each picture is
-   there twice in its file, by night and by day, beside each other or one below the other,
-   and --light moves it to the one that shows: turned about for light, as Party's are,
-   lamplight would come out blue. The box has the shape of one of them, so what moves in
-   it has a place in per cent of it. */
-.house,
+/* Housewarming has a block of flats on the left and a room in it on the right. Each
+   picture is there twice in its file, by night and by day, beside each other or one below
+   the other, and --light moves it to the one that shows: turned about for light, as
+   Party's are, lamplight would come out blue. The box has the shape of one of them, so
+   what moves in it has a place in per cent of it. */
+.flats,
 .lamp,
 .boxes,
-.house::before,
-.house::after,
+.flats::before,
+.flats::after,
+.flats i,
+.flats i::before,
 .boxes::before {
   position: absolute;
   background: var(--light) 0 / 200% 100% no-repeat;
 }
 
-/* --tall is 66 rows of characters. */
-.house {
-  --tall: min(92vh, var(--wide) * 132 / 62);
+/* 62 characters wide and 66 rows of them, each twice as high as it's wide, and never up
+   among the lights. */
+.flats {
   bottom: 0;
   left: calc(var(--side) / 2);
   translate: -50% 0;
-  height: var(--tall);
+  height: min(100vh - 8.5rem, var(--wide) * 132 / 62);
   aspect-ratio: 62 / 132;
-  background-image: url("art/house.svg");
+  background-image: url("art/flats.svg");
 }
 
-/* The guests in its big window dance from one pose to the other. The second one is only
-   there while they do. */
-.house::before,
-.house::after {
+/* The guests, in the windows on the party's floor, dance from one pose to the other. The
+   second one is only there while they do. */
+.flats::before,
+.flats::after {
   content: "";
-  inset: 80.3% 45.2% 15.15% 20.97%;
+  inset: 36.36% 19.35% 59.09%;
   background-image: url("art/guests.svg");
   background-size: 200% 200%;
   animation: dance 1.6s steps(1) infinite;
 }
 
-.house::after {
+.flats::after {
   background-position-y: 100%;
   opacity: 0;
   animation-delay: -0.8s;
@@ -1908,27 +1911,34 @@ button.vote[aria-pressed="true"] {
   50%, to { opacity: 0; }
 }
 
-/* Smoke from the chimney, in letters the size of the picture's. */
-.house i {
-  position: absolute;
-  top: 0;
-  left: 71.8%;
-  font: normal calc(var(--tall) / 79.2) / 1.2 var(--font-mono);
-  color: color-mix(in srgb, #8d9ab8 var(--light), #a3b0d6);
-  opacity: 0;
-  animation: rise 9s linear infinite;
+/* The lift takes two more of them up, three floors of eleven rows each, and comes down
+   empty for the next. */
+.flats i {
+  inset: 83.33% 43.55% 7.58%;
+  background-image: url("art/lift.svg");
+  background-size: 200% 200%;
+  animation: lift 24s ease-in-out infinite;
 }
 
-.house i::before { content: "( )"; }
-.house i:nth-child(2) { animation-delay: -3s; }
-.house i:nth-child(2)::before { content: "(  )"; }
-.house i:nth-child(3) { animation-delay: -6s; }
-.house i:nth-child(3)::before { content: "()"; }
+.flats i::before {
+  content: "";
+  inset: 0;
+  background-image: inherit;
+  background-position-y: 100%;
+  background-size: inherit;
+  animation: step-out 24s linear infinite;
+}
 
-@keyframes rise {
-  from { opacity: 0; transform: translate(-50%, -0.5em) scale(0.7); }
-  12% { opacity: 0.75; }
-  to { opacity: 0; transform: translate(calc(-50% + 2.5em), -11em) scale(2.4); }
+@keyframes lift {
+  from, 12% { transform: none; }
+  40%, 60% { transform: translateY(-550%); }
+  88%, to { transform: none; }
+}
+
+@keyframes step-out {
+  from, 46% { opacity: 1; }
+  50%, 94% { opacity: 0; }
+  98%, to { opacity: 1; }
 }
 
 /* It hangs from the ceiling, and its light, by night, falls on the boxes. */
@@ -2004,7 +2014,7 @@ button.vote[aria-pressed="true"] {
   to { opacity: 0.15; }
 }
 
-/* A few stars over the house by night; by day they're out of sight, off to the left. */
+/* A few stars over the roof by night; by day they're out of sight, off to the left. */
 [data-look="housewarming"] .scenery::before {
   bottom: 45%;
   translate: calc(-1 * var(--light)) 0;
@@ -2014,28 +2024,82 @@ button.vote[aria-pressed="true"] {
   display: none;
 }
 
-/* Where there's no room for the house, the page ends in a street of small ones, at the
-   foot of the screen if it's short. */
+/* Where there's no room beside the page, the flats and the boxes stand at its foot, or
+   the screen's if that's further down. They're as wide together as a phone. */
 @media (max-width: 61.99rem) {
-  [data-look="housewarming"] .scenery {
-    display: none;
-  }
-
   [data-look="housewarming"] body {
+    --foot: min(27rem, 96vw, 92svh);
     position: relative;
     min-height: 100vh;
     min-height: 100svh;
-    padding-bottom: 10rem;
+    padding-bottom: calc(var(--foot) + var(--space-4));
   }
 
-  [data-look="housewarming"] body::after {
-    content: "";
+  [data-look="housewarming"] .scenery {
     position: absolute;
     inset: auto 0 0;
-    z-index: -1;
-    height: 10rem;
-    background: url("art/street.svg") 50% var(--light) / auto 200% repeat-x;
+    height: var(--foot);
   }
+
+  [data-look="housewarming"] .scenery::before {
+    right: 0;
+  }
+
+  .flats {
+    left: calc(50% - 0.52 * var(--foot));
+    translate: none;
+    height: var(--foot);
+  }
+
+  .boxes {
+    right: calc(50% - 0.52 * var(--foot));
+    translate: none;
+    height: calc(0.885 * var(--foot));
+  }
+
+  .lamp {
+    display: none;
+  }
+
+  /* The cat is further down there than a guest sees at first, so it lies on the line
+     above when and where too. Its tail hangs over the edge, where no text comes: between
+     the label and the day. */
+  [data-look="housewarming"] .hero .facts {
+    position: relative;
+  }
+
+  [data-look="housewarming"] .hero .facts::before,
+  [data-look="housewarming"] .hero .facts::after,
+  [data-look="housewarming"] .hero .facts div:first-child::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 2.5rem;
+    width: 6.25rem;
+    height: 1.875rem;
+    background: url("art/nap.svg") var(--light) 0 / 200% 200%;
+  }
+
+  [data-look="housewarming"] .hero .facts div:first-child::before {
+    background-position-y: 100%;
+    opacity: 0;
+    animation: blink 7s steps(1) -3s infinite;
+  }
+
+  [data-look="housewarming"] .hero .facts::after {
+    top: 0;
+    left: 2.7rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: url("art/tail.svg") var(--light) 0 / 200% 100%;
+    transform-origin: 30% 0;
+    animation: flick 3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes flick {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(12deg); }
 }
 
 /* The guest list: a name a line, each after a star. */

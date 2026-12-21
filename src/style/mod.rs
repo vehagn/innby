@@ -29,8 +29,8 @@ pub enum Look {
     Innby,
     /// Dark, with pictures in characters at the sides of the page, and stars.
     Party,
-    /// A house on one side and a room in it on the other, by night in the dark and by day
-    /// in light, under a string of lights.
+    /// A block of flats on one side and a room in it on the other, by night in the dark and
+    /// by day in light, under a string of lights.
     Housewarming,
     Elegant,
     Summer,
@@ -93,7 +93,7 @@ impl Look {
         match self {
             Self::Innby => ("🎉", "🥂"),
             Self::Party => ("🎈", "✨"),
-            Self::Housewarming => ("🏡", "🔑"),
+            Self::Housewarming => ("🛋️", "🔑"),
             Self::Elegant => ("✦", "✦"),
             Self::Summer => ("☀️", "🍉"),
             Self::Garden => ("🌿", "🌼"),

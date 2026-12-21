@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- The cat on the line above when and where, its eyes open and shut, for the Housewarming look (src/http/art.rs):
+     by night, and beside it the same characters by day. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="24" y="9" textLength="90">_____   /\___/\</text>
+<text xml:space="preserve" x="12" y="21" textLength="108">.'     `-(       )</text>
+<text xml:space="preserve" x="6" y="33" textLength="108">(________(,,)-(,,)</text>
+<text xml:space="preserve" x="24" y="45" textLength="90">_____   /\___/\</text>
+<text xml:space="preserve" x="12" y="57" textLength="108">.'     `-( -   - )</text>
+<text xml:space="preserve" x="6" y="69" textLength="108">(________(,,)-(,,)</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="78" y="21" textLength="30">@   @</text>
+</g>
+</defs>
+<path d="M114 13L104 0L97 9H81L74 0L65 13L62 16L54 11C44 7 26 7 18 11C9 16 2 22 2 29V36H112C120 30 119 18 114 13z" fill="#2b2733"/>
+<path d="M114 49L104 36L97 45H81L74 36L65 49L62 52L54 47C44 43 26 43 18 47C9 52 2 58 2 65V72H112C120 66 119 54 114 49z" fill="#2b2733"/>
+<use href="#a" fill="#fff4e0"/>
+<use href="#b" fill="#a8f5b8"/>
+<g transform="translate(120)">
+<path d="M114 13L104 0L97 9H81L74 0L65 13L62 16L54 11C44 7 26 7 18 11C9 16 2 22 2 29V36H112C120 30 119 18 114 13z" fill="#4d4659"/>
+<path d="M114 49L104 36L97 45H81L74 36L65 49L62 52L54 47C44 43 26 43 18 47C9 52 2 58 2 65V72H112C120 66 119 54 114 49z" fill="#4d4659"/>
+<use href="#a" fill="#fff4e0"/>
+<use href="#b" fill="#b9f7c6"/>
+</g>
+</svg>

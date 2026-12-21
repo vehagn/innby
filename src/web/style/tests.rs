@@ -107,7 +107,7 @@ async fn an_events_pages_start_light_or_dark_until_the_guest_picks(db: PgPool) {
     for (look, color_scheme, starts) in [
         (Look::Innby, None, "auto"),
         (Look::Garden, Some(Theme::Dark), "dark"),
-        // A house by night or by day, as the guest's device is.
+        // The evening of the party or the day, as the guest's device is.
         (Look::Housewarming, None, "auto"),
         (Look::Party, None, "dark"),
         (Look::Party, Some(Theme::Light), "light"),
@@ -147,7 +147,7 @@ async fn some_looks_have_scenery_and_each_its_own(db: PgPool) {
         let html = body(site.get(&format!("/r/{link}")).await).await;
         let pictures: &[&str] = match look {
             Look::Party => &["jellyfish", "galaxy", "balloons"],
-            Look::Housewarming => &["house", "lamp", "boxes", "lights"],
+            Look::Housewarming => &["flats", "lamp", "boxes", "lights"],
             _ => &[],
         };
         // Nobody who has the page read out to them hears of it.
@@ -157,7 +157,7 @@ async fn some_looks_have_scenery_and_each_its_own(db: PgPool) {
             "jellyfish",
             "galaxy",
             "balloons",
-            "house",
+            "flats",
             "lamp",
             "boxes",
             "lights",

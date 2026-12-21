@@ -52,14 +52,16 @@ switch at the top of the page.
 
 ## The Housewarming look
 
-It has pictures made of characters too. On the left is a red wooden house with the party
-in its windows, and on the right a lamp over the moving boxes, one with a cat in it. In
-the dark it's the evening of the party, and in light the same house by day. The guests
-dance, the chimney smokes, the lamp swings a little and the cat blinks.
+It has pictures made of characters too. On the left is a block of flats with the party on
+one of its floors, and neighbours who sleep, cook or watch a film on the others. On the
+right is a lamp over the moving boxes, one with a cat in it. In the dark it's the evening
+of the party, and in light the same place by day. The guests dance, the lift brings more
+of them up, the lamp swings a little and the cat blinks.
 
-A string of lights hangs over every page, on a phone too, and goes when the page scrolls.
-In a window without room for the house, a street of small ones stands at the foot of the
-page instead. Guests who've asked their device for less motion have it all at rest.
+A string of lights hangs over every page, and goes when the page scrolls. In a window too
+narrow to have room beside the page, as a phone's is, the flats and the boxes stand at the
+foot of it instead, and the cat lies on the line above when and where as well. Guests
+who've asked their device for less motion have it all at rest.
 
 It's light or dark as the guest's device is, unless you say otherwise.
 
@@ -142,7 +144,7 @@ where), `.title`, `.title-emoji`, `.title-art` (the title as ASCII art, in place
 `.description`, `.card`, `.notice`, `.tabs`, `.answers` (the buttons to answer with),
 `.names` (the guest list), `.confetti`, and in the looks with pictures `.scenery`. In
 Party it has `.jellyfish`, `.galaxy`, `.balloons`, `.stars` and `.shooting-star` in it,
-and in Housewarming `.house`, `.lamp` and `.boxes`, with `.lights` after it. They may
+and in Housewarming `.flats`, `.lamp` and `.boxes`, with `.lights` after it. They may
 change with a new version of Innby, more than the tokens will, so an event with much CSS
 is worth a look after an upgrade.
 

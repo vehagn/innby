@@ -1,7 +1,7 @@
 //! The pictures behind the pages of some looks, drawn in characters (`static/art/`): a
-//! jellyfish, a galaxy, balloons and small stars for Party, and for Housewarming a house
-//! and its guests, a lamp, moving boxes and a cat, a string of lights and a street. Only
-//! the stylesheet names them, by paths beside its own, so both sites answer there, and
+//! jellyfish, a galaxy, balloons and small stars for Party, and for Housewarming a block of
+//! flats, its guests and its lift, a lamp, moving boxes and a cat, and a string of lights.
+//! Only the stylesheet names them, by paths beside its own, so both sites answer there, and
 //! only a page in one of those looks asks.
 //!
 //! They're text in an SVG, a line of it to each row, which takes a few kilobytes gzipped
@@ -21,7 +21,7 @@ use axum::{
 
 use super::compress;
 
-static PICTURES: [(&str, &str); 12] = [
+static PICTURES: [(&str, &str); 14] = [
     (
         "jellyfish.svg",
         include_str!("../../static/art/jellyfish.svg"),
@@ -32,14 +32,16 @@ static PICTURES: [(&str, &str); 12] = [
         include_str!("../../static/art/balloons.svg"),
     ),
     ("stars.svg", include_str!("../../static/art/stars.svg")),
-    ("house.svg", include_str!("../../static/art/house.svg")),
+    ("flats.svg", include_str!("../../static/art/flats.svg")),
     ("guests.svg", include_str!("../../static/art/guests.svg")),
+    ("lift.svg", include_str!("../../static/art/lift.svg")),
     ("lamp.svg", include_str!("../../static/art/lamp.svg")),
     ("boxes.svg", include_str!("../../static/art/boxes.svg")),
     ("blink.svg", include_str!("../../static/art/blink.svg")),
+    ("nap.svg", include_str!("../../static/art/nap.svg")),
+    ("tail.svg", include_str!("../../static/art/tail.svg")),
     ("lights.svg", include_str!("../../static/art/lights.svg")),
     ("glow.svg", include_str!("../../static/art/glow.svg")),
-    ("street.svg", include_str!("../../static/art/street.svg")),
 ];
 
 /// Each picture, gzipped once.
@@ -109,6 +111,6 @@ mod tests {
             }
             both += 1;
         }
-        assert_eq!(both, 7);
+        assert_eq!(both, 9);
     }
 }

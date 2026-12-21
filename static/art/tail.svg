@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- Its tail, which hangs over the line, for the Housewarming look (src/http/art.rs):
+     by night, and beside it the same characters by day. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="6" y="9" textLength="6">(</text>
+<text xml:space="preserve" x="6" y="21" textLength="18">\_)</text>
+</g>
+</defs>
+<path d="M16 0H3C2 5 3 11 6 16C9 21 13 24 18 23C24 22 25 14 20 12C16 12 14 9 15 5C15 3 15 2 16 0z" fill="#2b2733"/>
+<use href="#a" fill="#fff4e0"/>
+<g transform="translate(24)">
+<path d="M16 0H3C2 5 3 11 6 16C9 21 13 24 18 23C24 22 25 14 20 12C16 12 14 9 15 5C15 3 15 2 16 0z" fill="#4d4659"/>
+<use href="#a" fill="#fff4e0"/>
+</g>
+</svg>
