@@ -12,9 +12,9 @@ in five parts:
    dark for *Party*, and for the others whichever the guest's device prefers. A guest can
    always switch, at the top of the page.
 3. **The emoji beside the title**, unless you untick the box.
-4. **The title as ASCII art**, if you tick the box: heavy, jagged
-   [letters](#a-title-as-ascii-art) with spikes that drip and fade out, as on the bulletin
-   boards of the 1990s.
+4. **The title as ASCII art**, unless you leave it in plain text: letters put together
+   from characters, as on the bulletin boards and in the text files of the 1990s, of any
+   of [14 kinds](#a-title-as-ascii-art) from *Elegant* to *Scary*.
 5. **Your own CSS**, if you want more. It goes on top of the look.
 
 *See the saved style* shows the event's page as a guest who hasn't answered yet sees it,
@@ -26,14 +26,15 @@ its file:
 look = "christmas"
 color_scheme = "dark"
 title_emoji = true
-ascii_title = true
+ascii_title = "calligraphy"
 css = '''
 .title { letter-spacing: 0.05em; }
 '''
 ```
 
 `color_scheme` is `light`, `dark`, or `auto` for whichever the guest's device prefers;
-leave it out for what suits the look.
+leave it out for what suits the look. `ascii_title` is the kind of letters, by its
+[code](#a-title-as-ascii-art); leave it out for a title in plain text.
 
 The front page, the privacy notice and the admin UI always look like Innby.
 
@@ -52,15 +53,36 @@ switch at the top of the page.
 
 It takes the place of the title at the top of the event's page and of a group's sign-up
 page, in the colours of the look: the text's, and further down the accent's. The Style
-tab shows how the event's title comes out before you tick the box. The look's emoji stand
-on either side of it, or above it on a phone, unless you've unticked theirs.
+tab shows the event's own title in each kind of letters, to pick from. The look's emoji
+stand on either side of it, or above it on a phone, unless you've unticked theirs.
 
-- It has the letters A to Z, *æ*, *ø* and *å*, the others of the Nordic languages and
-  Northern Sámi, common marks above a letter, as in *café*, digits, and common
+| With serifs | Code | |
+|---|---|---|
+| *Elegant* | `elegant` | thick strokes and hairlines, as on an invitation |
+| *Calligraphy* | `calligraphy` | from a broad pen, a little faded where a stroke starts and ends |
+| *Engraved* | `engraved` | double lines and single ones |
+| *Poster* | `poster` | *Elegant* with a shadow |
+| *Pearls* | `pearls` | *Elegant* in dots |
+| *Typewriter* | `typewriter` | *Elegant* in eights |
+| *Scary* | `scary` | jagged and heavy, with spikes, and dripping |
+
+| Without serifs | Code | |
+|---|---|---|
+| *Modern* | `modern` | strokes of one width, and round corners |
+| *Slanted* | `slanted` | outlines that lean |
+| *Fine line* | `fine-line` | a single line, and much air |
+| *Shadow* | `shadow` | heavy, with a shadow of double lines |
+| *Light bulbs* | `light-bulbs` | *Modern* in dots |
+| *Dollar signs* | `dollar-signs` | *Modern* in dollar signs |
+| *Arcade* | `arcade` | few and large blocks, as in the games of the 1980s |
+
+- They all have the letters A to Z, *æ*, *ø* and *å*, the others of the Nordic languages
+  and Northern Sámi, common marks above a letter, as in *café*, digits, and common
   punctuation. Emoji in the title itself are left out.
 - A title with anything else in it, such as Chinese, a *ç* or a €, stays as it is. So
   does one that wouldn't be readable on a phone: a word of more than about 20 letters, or
-  more than three lines of them.
+  more than three lines of them. Some letters are wider than others, so a long title may
+  fit one kind and not another, and the Style tab says which.
 - An event in several languages has each of its titles drawn, or not, on its own.
 
 It's a drawing, so it looks the same on every device, and guests who have the page read
@@ -141,3 +163,20 @@ reach another.
    at the top of an event file (`src/admin/events/file.rs`).
 
 Events keep the look's code, so one that's been released keeps its name.
+
+## Adding a kind of letters
+
+1. Draw them in a text file, `src/style/ascii/letters/its-code.txt`: letters side by side,
+   above each the characters it's for, and a `·` wherever it's empty. They can be made of
+   blocks (`█▀▄`), shades (`▓▒░`) and the lines that `src/style/ascii/svg.rs` lists. The
+   first two rows are for marks, such as the ring of an *å*, and what's below the feet of
+   the capitals may drip. Letters that are another kind's drawn in another way, as *Pearls*
+   are, need no file.
+2. Add it to `Lettering` in `src/style/ascii/mod.rs`: its code, whether it has serifs, and
+   its `Design`, which says how far apart its letters and lines are, how wide a title may
+   be, and what the blocks are drawn as. The tests say if a letter is missing or uneven,
+   and if a long title would be too small on a phone.
+3. Name it in `src/i18n/messages.rs` and `locales/`, and list it here and in the comment
+   at the top of an event file, as a look is.
+
+Events keep its code too.

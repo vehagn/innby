@@ -27,7 +27,7 @@ use super::{
 use crate::{
     i18n::{Lang, Texts},
     link::{LinkKey, Purpose},
-    style::{Look, PageStyle, Style},
+    style::{Look, PageStyle, Style, ascii::Lettering},
     theme::Theme,
 };
 
@@ -337,7 +337,7 @@ pub async fn find_with_events(
                 look: Look::stored(&row.look),
                 color_scheme: row.color_scheme,
                 title_emoji: row.title_emoji,
-                ascii_title: row.ascii_title,
+                ascii_title: Lettering::stored(row.ascii_title.as_deref()),
                 css: String::new(),
             };
             let version = row.css_version.as_deref();

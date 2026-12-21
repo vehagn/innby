@@ -13,7 +13,7 @@ use crate::{
         qr,
         rsvp::{NameDisplay, Response},
     },
-    style::Look,
+    style::{Look, ascii::Lettering},
     theme::Theme,
 };
 
@@ -473,10 +473,30 @@ pub struct AdminMessages {
     pub style_scheme_device: String,
     pub style_scheme_hint: String,
     pub style_title_emoji: String,
+    /// Over the letters the title can be drawn in, and no such letters.
     pub style_ascii_title: String,
     pub style_ascii_hint: String,
-    /// In place of the drawing, for a title there can't be one of.
+    pub style_ascii_none: String,
+    pub style_ascii_serif: String,
+    pub style_ascii_sans: String,
+    /// Over them all, for a title there can't be a drawing of, and in place of one of them,
+    /// for a title that's too long for it.
     pub style_ascii_unfit: String,
+    pub style_ascii_long: String,
+    pub lettering_elegant: String,
+    pub lettering_calligraphy: String,
+    pub lettering_engraved: String,
+    pub lettering_poster: String,
+    pub lettering_pearls: String,
+    pub lettering_typewriter: String,
+    pub lettering_scary: String,
+    pub lettering_modern: String,
+    pub lettering_slanted: String,
+    pub lettering_fine_line: String,
+    pub lettering_shadow: String,
+    pub lettering_light_bulbs: String,
+    pub lettering_dollar_signs: String,
+    pub lettering_arcade: String,
     pub style_css: String,
     pub style_css_hint: String,
     /// The link to docs/styling.md.
@@ -758,6 +778,25 @@ impl AdminMessages {
             Look::Christmas => &self.look_christmas,
             Look::Halloween => &self.look_halloween,
             Look::Neon => &self.look_neon,
+        }
+    }
+
+    pub fn lettering_name(&self, lettering: impl Borrow<Lettering>) -> &str {
+        match lettering.borrow() {
+            Lettering::Elegant => &self.lettering_elegant,
+            Lettering::Calligraphy => &self.lettering_calligraphy,
+            Lettering::Engraved => &self.lettering_engraved,
+            Lettering::Poster => &self.lettering_poster,
+            Lettering::Pearls => &self.lettering_pearls,
+            Lettering::Typewriter => &self.lettering_typewriter,
+            Lettering::Scary => &self.lettering_scary,
+            Lettering::Modern => &self.lettering_modern,
+            Lettering::Slanted => &self.lettering_slanted,
+            Lettering::FineLine => &self.lettering_fine_line,
+            Lettering::Shadow => &self.lettering_shadow,
+            Lettering::LightBulbs => &self.lettering_light_bulbs,
+            Lettering::DollarSigns => &self.lettering_dollar_signs,
+            Lettering::Arcade => &self.lettering_arcade,
         }
     }
 

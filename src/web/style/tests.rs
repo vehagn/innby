@@ -8,7 +8,7 @@ use crate::{
     db::group,
     link::Purpose,
     paths,
-    style::{Look, Style, ascii},
+    style::{Look, Style, ascii::Lettering},
     theme::Theme,
     web::testing::{Site, body},
 };
@@ -157,20 +157,23 @@ async fn an_events_title_can_be_ascii_art(db: PgPool) {
     let html = body(site.get(&page).await).await;
     assert!(html.contains("title-emoji") && !html.contains("title-art"));
 
-    let style = Style {
-        ascii_title: true,
-        title_emoji: false,
-        ..Style::default()
-    };
     let event = site.event().await.id;
-    db::style::save(&site.db, event, &style).await.unwrap();
-    let html = body(site.get(&page).await).await;
-    // In words too, for a screen reader, and as it is in the browser's tab.
-    let art = ascii::draw(title).unwrap();
-    let heading =
-        format!(r#"<h1 class="title-art"><span class="visually-hidden">{title}</span>{art}</h1>"#);
-    assert!(html.contains(&heading), "{html}");
-    assert!(html.contains(&format!("<title>{title}</title>")), "{html}");
+    for lettering in Lettering::all() {
+        let style = Style {
+            ascii_title: Some(lettering),
+            title_emoji: false,
+            ..Style::default()
+        };
+        db::style::save(&site.db, event, &style).await.unwrap();
+        let html = body(site.get(&page).await).await;
+        // In words too, for a screen reader, and as it is in the browser's tab.
+        let art = lettering.draw(title).unwrap();
+        let heading = format!(
+            r#"<h1 class="title-art"><span class="visually-hidden">{title}</span>{art}</h1>"#
+        );
+        assert!(html.contains(&heading), "{html}");
+        assert!(html.contains(&format!("<title>{title}</title>")), "{html}");
+    }
 
     // One there's no drawing of stays as it is.
     sqlx::query("update event set title = jsonb_build_object(lang, '圣诞晚会')")
@@ -187,7 +190,7 @@ async fn the_emoji_beside_the_title_are_a_choice_of_their_own(db: PgPool) {
     let site = Site::new(db);
     let (_, link) = site.invite("Kari", 2).await;
     let event = site.event().await.id;
-    for ascii_title in [false, true] {
+    for ascii_title in [None, Some(Lettering::Pearls)] {
         for title_emoji in [false, true] {
             let style = Style {
                 title_emoji,
@@ -196,7 +199,8 @@ async fn the_emoji_beside_the_title_are_a_choice_of_their_own(db: PgPool) {
             };
             db::style::save(&site.db, event, &style).await.unwrap();
             let html = body(site.get(&format!("/r/{link}")).await).await;
-            assert_eq!(html.contains("title-art"), ascii_title, "{html}");
+            let drawn = html.contains("title-art");
+            assert_eq!(drawn, ascii_title.is_some(), "{html}");
             let (_, title) = html.split_once("<h1").unwrap();
             let (title, _) = title.split_once("</h1>").unwrap();
             let emoji = title.matches("title-emoji").count();

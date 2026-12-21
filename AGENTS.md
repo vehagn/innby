@@ -118,8 +118,9 @@ src/
   paths.rs           every route pattern, and links built from them
   theme.rs           the colour scheme: the one from ?theme=, or else the event's
   style/             how an event's pages look: the looks, and the style of the page being
-                     made (mod.rs); ascii.rs draws a title as ASCII art; css.rs checks a
-                     host's own CSS
+                     made (mod.rs); ascii/ draws a title as ASCII art, in the letters of
+                     a text file for each kind (ascii/letters/); css.rs checks a host's
+                     own CSS
   version.rs         which build this is: release, commit and date, as build.rs stamps them
   metrics.rs         anonymous metrics for Prometheus, on a port of their own; a Label
                      can't be made from what a request carries

@@ -65,7 +65,7 @@ where id = '00000000-5eed-7000-8000-000000000002';
 
 -- So do two events' pages: a look each, the Christmas party's title as ASCII art, and
 -- some CSS the summer party's hosts have written.
-update event set look = 'christmas', ascii_title = true
+update event set look = 'christmas', ascii_title = 'calligraphy'
 where id = '00000000-5eed-7000-8000-000000000001';
 update event set look = 'summer', css = '/* The bay on a clear day. */
 :root {

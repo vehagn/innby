@@ -1,7 +1,7 @@
 //! An event's Style tab (`admin/style.html`): the look its pages have for guests, light
-//! or dark to start with, whether its title is ASCII art, its host's own CSS on top, and
-//! one of those pages with a made-up guest to see it on. The CSS reaches that page alone,
-//! never the admin UI's own.
+//! or dark to start with, the letters its title is drawn in as ASCII art, if any, its
+//! host's own CSS on top, and one of those pages with a made-up guest to see it on. The
+//! CSS reaches that page alone, never the admin UI's own.
 
 use askama::Template;
 use axum::{
@@ -25,6 +25,7 @@ use crate::{
     paths::{self, EventLinks},
     style::{
         Look, PageStyle, Style,
+        ascii::Lettering,
         css::{self, AT_RULES, MAX_CHARS, Problem},
     },
     theme::Theme,
@@ -37,21 +38,45 @@ struct StylePage {
     links: EventLinks,
     /// As saved, or as sent when there's something to fix.
     style: Style,
+    /// The look and colour scheme the letters are shown in: the saved ones.
+    shown_in: (Look, Theme),
+    /// The letters its title can be drawn in, with serifs and without.
+    letterings: [Vec<Sample>; 2],
     max_css: usize,
     saved: bool,
     error: Option<String>,
 }
 
+/// A kind of letters, with the event's title drawn in them, if it can be.
+struct Sample {
+    lettering: Lettering,
+    art: Option<String>,
+}
+
 impl StylePage {
-    fn new(event: Event, style: Style) -> Self {
+    fn new(event: Event, shown_in: (Look, Theme), style: Style) -> Self {
+        let title = event.details.title(lang::current());
+        let sample = |lettering: Lettering| Sample {
+            lettering,
+            art: lettering.draw(title),
+        };
         Self {
             links: EventLinks::new(event.id),
+            letterings: [Lettering::SERIF, Lettering::SANS]
+                .map(|letterings| letterings.map(sample).into()),
+            shown_in,
             event,
             style,
             max_css: MAX_CHARS,
             saved: false,
             error: None,
         }
+    }
+
+    /// Whether the title can be drawn at all.
+    fn drawable(&self) -> bool {
+        let mut samples = self.letterings.iter().flatten();
+        samples.any(|sample| sample.art.is_some())
     }
 }
 
@@ -65,7 +90,7 @@ pub(super) async fn show(
     let style = db::style::find(&state.db, id).await?;
     let page = StylePage {
         saved: query.saved.is_some(),
-        ..StylePage::new(event, style)
+        ..StylePage::new(event, (style.look, style.theme()), style)
     };
     Ok(render_form(page, false))
 }
@@ -76,9 +101,11 @@ pub(super) struct StyleForm {
     /// Empty for what suits the look.
     #[serde(default)]
     color_scheme: String,
-    /// Ticked boxes.
+    /// A ticked box.
     title_emoji: Option<String>,
-    ascii_title: Option<String>,
+    /// Empty for a title in plain text.
+    #[serde(default)]
+    ascii_title: String,
     #[serde(default)]
     css: String,
 }
@@ -94,16 +121,17 @@ pub(super) async fn edit(
         look: form.look,
         color_scheme: Theme::from_code(&form.color_scheme),
         title_emoji: form.title_emoji.is_some(),
-        ascii_title: form.ascii_title.is_some(),
+        ascii_title: Lettering::from_code(&form.ascii_title),
         // As `css::check` counts its lines, so the one it names is the one shown.
         css: form.css.trim().to_owned(),
     };
     let style = match check(sent.clone()) {
         Ok(style) => style,
         Err(error) => {
+            let saved = db::style::find(&state.db, id).await?;
             let page = StylePage {
                 error: Some(error),
-                ..StylePage::new(event, sent)
+                ..StylePage::new(event, (saved.look, saved.theme()), sent)
             };
             return Ok(render_form(page, true));
         }
@@ -116,7 +144,8 @@ pub(super) async fn edit(
         style.theme().code(),
         !style.css.is_empty(),
     );
-    let (title_emoji, ascii_title) = (style.title_emoji, style.ascii_title);
+    let title_emoji = style.title_emoji;
+    let ascii_title = style.ascii_title.map(Lettering::code);
     tracing::info!(
         event = %id, look, theme, title_emoji, ascii_title, own_css, "event style saved"
     );

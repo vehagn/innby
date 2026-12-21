@@ -116,6 +116,10 @@ mod tests {
             8,
             "8aaf3b543c5e77be927af42fa3e6102ba645d6991842ec6e938555cf8ca0f2229c07de5bc36654ecdc7107af2fa7a2b1",
         ),
+        (
+            9,
+            "ecb651b7e9c4ab23ec04b99800ae266e4d0895af648deeb161a478d15438196c851dd4cbe6a445a68f4db967e406da4e",
+        ),
     ];
 
     #[test]
@@ -146,6 +150,24 @@ mod tests {
             CHECKSUMS.len(),
             "a migration in CHECKSUMS is gone"
         );
+    }
+
+    /// A title that was drawn while there was one kind of letters keeps them.
+    #[sqlx::test(migrations = false)]
+    async fn a_title_that_was_ascii_art_stays_as_it_was(db: PgPool) {
+        MIGRATOR.run_to(8, &db).await.unwrap();
+        sqlx::raw_sql(
+            r#"insert into event (lang, title, starts_at, ascii_title) values
+                ('en', '{"en": "Drawn"}', now(), true), ('en', '{"en": "Plain"}', now(), false)"#,
+        )
+        .execute(&db)
+        .await
+        .unwrap();
+        MIGRATOR.run(&db).await.unwrap();
+        let letterings = "select ascii_title from event order by title ->> 'en'";
+        let letterings: Vec<Option<String>> =
+            sqlx::query_scalar(letterings).fetch_all(&db).await.unwrap();
+        assert_eq!(letterings, [Some("scary".to_owned()), None]);
     }
 
     /// The first install went live on v0.12.1, whose schema is migration 1, so a database

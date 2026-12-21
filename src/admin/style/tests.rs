@@ -159,36 +159,86 @@ async fn takes_the_emoji_off_the_title(db: PgPool) {
     assert!(!html.contains("title-emoji"), "{html}");
 }
 
+/// The letters picked for the title on the Style tab, by their code.
+fn picked(html: &str) -> &str {
+    let mut choices = html.split(r#"name="ascii_title" value=""#).skip(1);
+    let choice = choices.find(|choice| choice.split('>').next().unwrap().contains(" checked"));
+    choice.expect("a choice").split('"').next().unwrap()
+}
+
 #[sqlx::test]
-async fn draws_the_title_as_ascii_art(db: PgPool) {
+async fn draws_the_title_in_the_letters_picked(db: PgPool) {
+    let admin = Admin::new(db);
+    let e = admin.event().await;
+    let page = format!("{e}/style");
+    let id = admin.event_id().await;
+    let title = db::event::find(&admin.db, id).await.unwrap().unwrap();
+    let title = title.details.title(Lang::EN).to_owned();
+    // Every kind there is, on the event's own title, and none until the host picks one.
+    let html = body(admin.get(&page).await).await;
+    for lettering in Lettering::all() {
+        let art = lettering.draw(&title).unwrap();
+        assert!(html.contains(&art), "{}: {html}", lettering.code());
+    }
+    assert_eq!(picked(&html), "");
+
+    let preview = format!("{page}/preview");
+    let with_art = |code: &str, css| format!("{}&ascii_title={code}", form("neon", css));
+    for (sent, kept) in [
+        ("scary", Some(Lettering::Scary)),
+        ("fine-line", Some(Lettering::FineLine)),
+        ("", None),
+        ("runes", None),
+        ("calligraphy", Some(Lettering::Calligraphy)),
+    ] {
+        let response = admin.post(&page, &with_art(sent, "")).await;
+        assert_eq!(location(&response), format!("{page}?saved"));
+        let style = db::style::find(&admin.db, id).await.unwrap();
+        assert_eq!(style.ascii_title, kept, "{sent}");
+        let html = body(admin.get(&page).await).await;
+        assert_eq!(picked(&html), kept.map_or("", Lettering::code), "{sent}");
+        let html = body(admin.get(&preview).await).await;
+        let art = html.contains(r#"<h1 class="title-art">"#);
+        assert_eq!(art, kept.is_some(), "{sent}: {html}");
+    }
+
+    // Kept while there's something to mend, among letters in the saved look's colours.
+    let response = admin.post(&page, &with_art("modern", "a {")).await;
+    let html = body(response).await;
+    assert_eq!(picked(&html), "modern");
+    let shown = r#"<div class="letterings" data-look="neon">"#;
+    assert!(html.contains(shown), "{html}");
+}
+
+#[sqlx::test]
+async fn says_which_letters_a_title_cannot_have(db: PgPool) {
     let admin = Admin::new(db);
     let page = format!("{}/style", admin.event().await);
-    let ticked = r#"name="ascii_title" value="yes" aria-describedby="ascii-hint" checked"#;
-    // The title is there to look at before the box is ticked.
-    let html = body(admin.get(&page).await).await;
-    assert!(html.contains(r#"<div class="title-art"><svg "#), "{html}");
-    assert!(!html.contains(ticked), "{html}");
+    let retitle = async |title: &str| {
+        sqlx::query("update event set title = jsonb_build_object(lang, $1::text)")
+            .bind(title)
+            .execute(&admin.db)
+            .await
+            .unwrap();
+        body(admin.get(&page).await).await
+    };
+    let unfit = escape("title can't be drawn");
+    let long = "The title is too long for these.";
 
-    let with_art = |css| format!("{}&ascii_title=yes", form("neon", css));
-    let response = admin.post(&page, &with_art("")).await;
-    assert_eq!(location(&response), format!("{page}?saved"));
-    let html = body(admin.get(&page).await).await;
-    assert!(html.contains(ticked), "{html}");
-    let html = body(admin.get(&format!("{page}/preview")).await).await;
-    assert!(html.contains(r#"<h1 class="title-art">"#), "{html}");
+    // Some letters are wider than others.
+    let html = retitle("Sommeravslutningsfest").await;
+    let drawn = html.matches(r#"<span class="lettering"><svg "#).count();
+    let missing = html.matches(long).count();
+    assert!(drawn > 0 && missing > 0, "{html}");
+    assert_eq!(drawn + missing, Lettering::all().count());
+    assert!(!html.contains(&unfit), "{html}");
 
-    // Kept while there's something to mend.
-    let response = admin.post(&page, &with_art("a {")).await;
-    assert!(body(response).await.contains(ticked));
-
-    // A title there's no drawing of, said rather than left to wonder about.
-    sqlx::query("update event set title = jsonb_build_object(lang, 'Новый год')")
-        .execute(&admin.db)
-        .await
-        .unwrap();
-    let html = body(admin.get(&page).await).await;
-    assert!(!html.contains("title-art"), "{html}");
-    assert!(html.contains(&escape("title can't be drawn")), "{html}");
+    // A title there's no drawing of at all is said once, and the choice still there, for the
+    // event's other languages.
+    let html = retitle("Новый год").await;
+    assert_eq!(html.matches(&unfit).count(), 1, "{html}");
+    assert!(!html.contains(long), "{html}");
+    assert!(html.contains(r#"value="elegant""#), "{html}");
 }
 
 #[sqlx::test]

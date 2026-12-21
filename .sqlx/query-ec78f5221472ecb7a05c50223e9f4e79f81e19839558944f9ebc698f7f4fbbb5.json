@@ -453,7 +453,7 @@
       {
         "ordinal": 36,
         "name": "ascii_title",
-        "type_info": "Bool",
+        "type_info": "Text",
         "origin": {
           "Table": {
             "table": "event",
@@ -515,7 +515,7 @@
       false,
       true,
       false,
-      false,
+      true,
       true
     ]
   },

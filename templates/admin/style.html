@@ -35,14 +35,35 @@
     </select>
     <p class="hint" id="scheme-hint">{{ a.style_scheme_hint }}</p>
     <label class="checkbox"><input type="checkbox" name="title_emoji" value="yes"{% if style.title_emoji %} checked{% endif %}> {{ a.style_title_emoji }}</label>
-    <label class="checkbox"><input type="checkbox" name="ascii_title" value="yes" aria-describedby="ascii-hint"{% if style.ascii_title %} checked{% endif %}> {{ a.style_ascii_title }}</label>
-    <p class="hint" id="ascii-hint">{{ a.style_ascii_hint }}</p>
-    {#- The event's own title, to show what the box does, or that it does nothing. #}
-    {% if let Some(art) = crate::style::ascii::draw(event.details.title(crate::admin::lang::current())) %}
-    <div class="title-art">{{ art|safe }}</div>
-    {% else %}
-    <p class="notice">{{ a.style_ascii_unfit }}</p>
-    {% endif %}
+    <fieldset aria-describedby="ascii-hint">
+      <legend>{{ a.style_ascii_title }}</legend>
+      <p class="hint" id="ascii-hint">{{ a.style_ascii_hint }}</p>
+      {% if !self.drawable() %}<p class="notice">{{ a.style_ascii_unfit }}</p>{% endif %}
+      {#- Each choice is the event's own title, in the letters it's a choice of. #}
+      <div class="letterings" data-look="{{ shown_in.0.code() }}"{% if shown_in.1 != crate::theme::Theme::Auto %} data-theme="{{ shown_in.1.code() }}"{% endif %}>
+        <label class="look">
+          <input type="radio" name="ascii_title" value=""{% if style.ascii_title.is_none() %} checked{% endif %}>
+          <span class="look-name">{{ a.style_ascii_none }}</span>
+          <span class="lettering" aria-hidden="true">{{ event.details.title(crate::admin::lang::current()) }}</span>
+        </label>
+        {% for samples in letterings %}
+        <fieldset>
+          <legend>{% if loop.first %}{{ a.style_ascii_serif }}{% else %}{{ a.style_ascii_sans }}{% endif %}</legend>
+          {% for sample in samples %}
+          <label class="look">
+            <input type="radio" name="ascii_title" value="{{ sample.lettering.code() }}"{% if style.ascii_title.as_ref() == Some(sample.lettering) %} checked{% endif %}>
+            <span class="look-name">{{ a.lettering_name(sample.lettering) }}</span>
+            {% if let Some(art) = sample.art %}
+            <span class="lettering">{{ art|safe }}</span>
+            {% else if self.drawable() %}
+            <span class="hint">{{ a.style_ascii_long }}</span>
+            {% endif %}
+          </label>
+          {% endfor %}
+        </fieldset>
+        {% endfor %}
+      </div>
+    </fieldset>
     <details{% if !style.css.is_empty() %} open{% endif %}>
       <summary>{{ a.style_css }}</summary>
       <p class="hint" id="css-hint">{{ a.style_css_hint }}{% if let Some(guide) = crate::version::file_url("docs/styling.md") %} <a href="{{ guide }}">{{ a.style_css_guide }}</a>{% endif %}</p>

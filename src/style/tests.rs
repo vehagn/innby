@@ -138,7 +138,7 @@ fn a_page_has_the_style_of_its_event_and_no_other() {
         look: Look::stored("neon"),
         color_scheme: Some(Theme::Dark),
         title_emoji: false,
-        ascii_title: true,
+        ascii_title: Some(Lettering::Elegant),
         css: String::new(),
     };
     let style = PageStyle::of_event(event, neon, Some("abc123"));

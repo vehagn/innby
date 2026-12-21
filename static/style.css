@@ -1495,9 +1495,11 @@ button.vote[aria-pressed="true"] {
   font-size: 2rem;
 }
 
+/* Lines at the edge of the drawing are half outside it. */
 .title-art svg {
   flex: 0 1 36rem;
   min-width: 0;
+  overflow: visible;
   filter: drop-shadow(var(--glow));
 }
 
@@ -1514,7 +1516,7 @@ button.vote[aria-pressed="true"] {
 }
 
 /* What its letters are drawn in: the title's colour, and the look's own coming in from
-   below. */
+   below. Those that are text have it row by row, in groups from the top down. */
 .art-ink stop {
   stop-color: currentColor;
 }
@@ -1522,6 +1524,26 @@ button.vote[aria-pressed="true"] {
 .art-ink stop:nth-child(4n - 1),
 .art-ink stop:nth-child(4n) {
   stop-color: var(--accent-text);
+}
+
+/* With an outline, as bold isn't bold enough for letters made of letters. */
+.art-text g {
+  fill: currentColor;
+  stroke: currentColor;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.art-text g:nth-child(2) {
+  color: color-mix(in srgb, currentColor, var(--accent-text) 33%);
+}
+
+.art-text g:nth-child(3) {
+  color: color-mix(in srgb, currentColor, var(--accent-text) 67%);
+}
+
+.art-text g:nth-child(4) {
+  color: var(--accent-text);
 }
 
 /* With room around it for the glow. */
@@ -1926,6 +1948,7 @@ input.emoji {
   background: var(--bg) var(--backdrop) no-repeat;
   color: var(--text);
   cursor: pointer;
+  overflow: hidden;
 }
 
 .look:has(:checked) {
@@ -1945,6 +1968,49 @@ input.emoji {
   background: var(--accent);
   color: var(--on-accent);
   text-align: center;
+}
+
+/* The letters its title can be drawn in, each on that title and in the event's own look:
+   those with serifs beside those without, or above them on a phone. */
+.letterings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-3);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+@media (max-width: 36rem) {
+  .letterings {
+    grid-template-columns: 1fr;
+  }
+}
+
+.letterings > .look {
+  grid-column: 1 / -1;
+}
+
+.letterings fieldset {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* The title in them, or in plain text. */
+.lettering {
+  grid-column: 1 / -1;
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  text-align: center;
+  text-shadow: var(--glow);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.lettering svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--glow));
 }
 
 /* CSS to write or paste: in one width, as wide as the card. */

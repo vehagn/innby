@@ -6,7 +6,7 @@ use sqlx::PgExecutor;
 use uuid::Uuid;
 
 use crate::{
-    style::{Look, PageStyle, Style},
+    style::{Look, PageStyle, Style, ascii::Lettering},
     theme::Theme,
 };
 
@@ -23,7 +23,7 @@ pub async fn find(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Style
         look: Look::stored(&row.look),
         color_scheme: row.color_scheme,
         title_emoji: row.title_emoji,
-        ascii_title: row.ascii_title,
+        ascii_title: Lettering::stored(row.ascii_title.as_deref()),
         css: row.css,
     })
 }
@@ -43,7 +43,7 @@ pub async fn page(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<PageS
         look: Look::stored(&row.look),
         color_scheme: row.color_scheme,
         title_emoji: row.title_emoji,
-        ascii_title: row.ascii_title,
+        ascii_title: Lettering::stored(row.ascii_title.as_deref()),
         css: String::new(),
     };
     let version = row.css_version.as_deref();
@@ -75,7 +75,7 @@ pub async fn save(db: impl PgExecutor<'_>, event_id: Uuid, style: &Style) -> sql
         style.look.code(),
         style.color_scheme as Option<Theme>,
         style.title_emoji,
-        style.ascii_title,
+        style.ascii_title.map(Lettering::code),
         style.css,
     )
     .execute(db)
@@ -101,7 +101,7 @@ mod tests {
             look: Look::Garden,
             color_scheme: Some(Theme::Light),
             title_emoji: false,
-            ascii_title: true,
+            ascii_title: Some(Lettering::Calligraphy),
             css: "a { color: red }".into(),
         };
         assert!(save(&db, event, &style).await.unwrap());
@@ -110,7 +110,8 @@ mod tests {
         assert_eq!(kept, style.css);
         let shown = page(&db, event).await.unwrap();
         assert_eq!((shown.look, shown.theme), (Look::Garden, Theme::Light));
-        assert!(shown.ascii_title && !shown.title_emoji);
+        assert_eq!(shown.ascii_title, Some(Lettering::Calligraphy));
+        assert!(!shown.title_emoji);
         assert_eq!(shown.css, Some(format!("/styles/{event}?v={first}")));
 
         // Other CSS is at another address, so a browser that kept the first fetches it.
@@ -124,14 +125,16 @@ mod tests {
     async fn an_unknown_look_shows_as_innbys_own(db: PgPool) {
         let event = event(&db).await.id;
         // From a newer version, say; the database takes any that looks like a code.
-        sqlx::query("update event set look = 'midsummer'")
+        sqlx::query("update event set look = 'midsummer', ascii_title = 'runes'")
             .execute(&db)
             .await
             .unwrap();
-        assert_eq!(page(&db, event).await.unwrap().look, Look::Innby);
+        assert_eq!(page(&db, event).await.unwrap(), PageStyle::default());
         for wrong in [
             "look = 'No look'",
             "look = ''",
+            "ascii_title = 'No letters'",
+            "ascii_title = ''",
             "css = repeat('x', 20001)",
             r"css = E'a {}\x07'",
         ] {

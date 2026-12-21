@@ -343,7 +343,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
     let css = ".title {\n  color: red;\n}";
     host.check(&a.look_christmas)
         .select(&a.style_scheme, &en().theme_dark)
-        .check(&a.style_ascii_title)
+        .check(&a.lettering_engraved)
         .uncheck(&a.style_title_emoji)
         .fill(&a.style_css, css);
     host.press(&a.style_save).await.expect(&a.style_saved);
@@ -368,7 +368,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
         "look = \"christmas\"",
         "color_scheme = \"dark\"",
         "title_emoji = false",
-        "ascii_title = true",
+        "ascii_title = \"engraved\"",
         "color: red;",
     ] {
         assert!(file.contains(expected), "{expected} in {file}");
@@ -428,7 +428,7 @@ async fn the_host_carries_an_event_into_next_year(db: PgPool) {
     for picked in [
         r#"value="christmas" checked"#,
         r#"value="dark" selected"#,
-        r#"aria-describedby="ascii-hint" checked"#,
+        r#"value="engraved" checked"#,
     ] {
         assert!(style.body.contains(picked), "{picked}: {}", style.body);
     }

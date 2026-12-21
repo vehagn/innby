@@ -1,6 +1,6 @@
 //! How an event's pages look to its guests: one of the looks the stylesheet has
-//! (`Look`), light or dark to start with, the title as ASCII art if the host wants it so
-//! (`ascii`), and the host's own CSS on top, if they write any, which `css` checks.
+//! (`Look`), light or dark to start with, the title as ASCII art if the host picks letters
+//! for it (`ascii`), and the host's own CSS on top, if they write any, which `css` checks.
 //!
 //! An event's pages find out whose they are from the link in their address, so its style
 //! is installed for the request then (`PageStyle`), as its languages are, and the base
@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{paths, theme::Theme};
+use ascii::Lettering;
 
 /// A ready-made look: the stylesheet has the colours, type and corners of each, under
 /// `[data-look="…"]`.
@@ -112,8 +113,9 @@ pub struct Style {
     pub color_scheme: Option<Theme>,
     /// Whether the look's emoji stand beside the event's title.
     pub title_emoji: bool,
-    /// Whether the event's title is drawn as ASCII art, where it can be.
-    pub ascii_title: bool,
+    /// The letters the event's title is drawn in as ASCII art, where it can be; none for
+    /// plain text.
+    pub ascii_title: Option<Lettering>,
     /// The host's own CSS, checked by `css::check`; empty for none.
     pub css: String,
 }
@@ -124,7 +126,7 @@ impl Default for Style {
             look: Look::default(),
             color_scheme: None,
             title_emoji: true,
-            ascii_title: false,
+            ascii_title: None,
             css: String::new(),
         }
     }
@@ -144,7 +146,7 @@ pub struct PageStyle {
     /// The colour scheme it's in unless the guest picks another (`Theme::current`).
     pub theme: Theme,
     pub title_emoji: bool,
-    pub ascii_title: bool,
+    pub ascii_title: Option<Lettering>,
     /// The address of the event's own CSS, if it has any. A stylesheet of its own rather
     /// than a `<style>`, since the Content Security Policy allows no inline styles.
     pub css: Option<String>,
@@ -209,7 +211,7 @@ impl PageStyle {
 
     /// The event's title as ASCII art, if its host wants it so and it can be drawn.
     pub fn title_art(&self, title: &str) -> Option<String> {
-        self.ascii_title.then(|| ascii::draw(title)).flatten()
+        self.ascii_title?.draw(title)
     }
 
     /// Runs `make` with this style, for a page made outside `scope`.

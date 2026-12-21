@@ -111,7 +111,7 @@ async fn the_host_gives_an_event_a_style_of_its_own(db: PgPool) {
 
     let css = ".hero {\n  background: linear-gradient(#b71c1c, transparent);\n}";
     host.fill(&a.style_css, css)
-        .check(&a.style_ascii_title)
+        .check(&a.lettering_calligraphy)
         .select(&a.style_scheme, &t.theme_dark);
     host.press(&a.style_save).await.expect(&a.style_saved);
     host.click(&a.style_preview)

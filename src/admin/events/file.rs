@@ -23,7 +23,7 @@
 //! look = "christmas"
 //! color_scheme = "dark"
 //! title_emoji = true
-//! ascii_title = false
+//! ascii_title = "calligraphy"
 //! css = ".title { letter-spacing: 0.05em }"
 //!
 //! [[groups]]
@@ -52,7 +52,7 @@ use crate::{
         qr::{self, Icon, Shape},
     },
     i18n::{Lang, LangSet, Texts, fill, filled},
-    style::{Look, Style},
+    style::{Look, Style, ascii::Lettering},
     theme::Theme,
 };
 
@@ -159,9 +159,9 @@ pub struct StyleEntry {
     /// Whether the look's emoji stand beside the title.
     #[serde(default = "with_emoji")]
     pub title_emoji: bool,
-    /// Whether the title is drawn as ASCII art.
-    #[serde(default)]
-    pub ascii_title: bool,
+    /// The letters the title is drawn in as ASCII art; left out for plain text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ascii_title: Option<Lettering>,
     /// The host's own CSS, which may load nothing.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub css: String,
@@ -275,8 +275,10 @@ const HEADER: &str = "\
 # garden, christmas, halloween, neon), color_scheme, what they start in: light, dark, or
 # auto for what the guest's device prefers; without it, what suits the look, which is dark
 # for party and auto for the others. title_emoji is whether the look's emoji stand beside
-# the title, ascii_title whether the title is drawn as ASCII art, and css the host's own,
-# which may not load anything.
+# the title. ascii_title is the letters the title is drawn in as ASCII art (elegant,
+# calligraphy, engraved, poster, pearls, typewriter, scary, modern, slanted, fine-line,
+# shadow, light-bulbs, dollar-signs, arcade); without it, it's in plain text. css is the
+# host's own, which may not load anything.
 
 ";
 
@@ -514,7 +516,7 @@ mod tests {
             look: Look::Christmas,
             color_scheme: Some(Theme::Dark),
             title_emoji: false,
-            ascii_title: true,
+            ascii_title: Some(Lettering::FineLine),
             css: ".title {\n  content: \"\\2014 ''' \";\n}".into(),
         };
         let file = EventFile::new(&details, &groups, &qr, &style);
@@ -558,21 +560,32 @@ mod tests {
         assert!(
             toml.contains(
                 "[style]\nlook = \"christmas\"\ncolor_scheme = \"dark\"\n\
-                 title_emoji = false\nascii_title = true\ncss = "
+                 title_emoji = false\nascii_title = \"fine-line\"\ncss = "
             ),
             "{toml}"
         );
         assert_eq!(EventFile::parse(&toml).unwrap(), file);
-        // A file that says nothing of the emoji has them, and one that says nothing of
-        // light or dark has what suits the look.
+        // A file that says nothing of the emoji has them, one that says nothing of light or
+        // dark has what suits the look, and one that names no letters has a plain title.
         let silent = toml
             .replace("title_emoji = false\n", "")
-            .replace("color_scheme = \"dark\"\n", "");
+            .replace("color_scheme = \"dark\"\n", "")
+            .replace("ascii_title = \"fine-line\"\n", "");
         let read = EventFile::parse(&silent).unwrap();
         let style_read = read.style.as_ref().unwrap();
-        assert!(style_read.title_emoji && style_read.ascii_title);
+        assert!(style_read.title_emoji);
         assert_eq!(style_read.color_scheme, None);
-        assert!(!read.to_toml().contains("color_scheme ="));
+        assert_eq!(style_read.ascii_title, None);
+        for unset in ["color_scheme =", "ascii_title ="] {
+            assert!(!read.to_toml().contains(unset), "{unset}");
+        }
+        // Its comment names every look and kind of letters there is.
+        let comment = toml.replace("\n# ", " ");
+        let looks = Look::ALL.map(Look::code).join(", ");
+        let letterings: Vec<_> = Lettering::all().map(Lettering::code).collect();
+        for codes in [looks, letterings.join(", ")] {
+            assert!(comment.contains(&format!("({codes})")), "{codes}");
+        }
 
         let (form, lines, looks) = EventFile::parse(&toml).unwrap().into_form().unwrap();
         assert_eq!(lines, "Climbing club, 2\nNaboer, 4");

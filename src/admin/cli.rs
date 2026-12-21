@@ -134,7 +134,7 @@ mod tests {
         config::tests::config,
         db::event::tests::{details, event as test_event},
         link::{IdLink, Purpose},
-        style::{Look, Style},
+        style::{Look, Style, ascii::Lettering},
         theme::Theme,
     };
 
@@ -186,7 +186,7 @@ mod tests {
             look: Look::Garden,
             color_scheme: Some(Theme::Auto),
             title_emoji: false,
-            ascii_title: true,
+            ascii_title: Some(Lettering::Arcade),
             css: ".title {\n  color: green;\n}".into(),
         };
         style::save(&db, event.id, &pages).await.unwrap();

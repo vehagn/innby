@@ -35,7 +35,7 @@ use crate::{
     http::render_form,
     i18n::{LangSet, filled},
     paths,
-    style::{Look, Style},
+    style::{Look, Style, ascii::Lettering},
     theme::Theme,
 };
 
@@ -191,7 +191,7 @@ fn carried_looks(fields: &HashMap<String, String>) -> Looks {
             look: Look::from_code(get("look")?)?,
             color_scheme: get("color_scheme").and_then(Theme::from_code),
             title_emoji: get("title_emoji").is_some(),
-            ascii_title: get("ascii_title").is_some(),
+            ascii_title: get("ascii_title").and_then(Lettering::from_code),
             css: get("css").unwrap_or_default().to_owned(),
         })
     };
