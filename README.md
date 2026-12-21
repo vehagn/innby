@@ -19,14 +19,98 @@ An RSVP site for a host's events that keeps as little about its guests as it can
   codes, the headcount and reminders, a question of their own for guests, with a built-in login or single sign-on. An event
   and its group links go into a versioned TOML file, to keep, or to import as next
   year's.
-- **Each event looks its own:** a ready-made look, from *Elegant* to *Halloween*, the
-  title as ASCII art in one of 14 kinds of letters if you like, and
-  [the host's own CSS](docs/styling.md) on top.
+- **Each event looks its own:** [a ready-made look](#the-looks), from *Elegant* to
+  *Halloween*, with pictures in ASCII art, the title in one of 14 kinds of ASCII letters if
+  you like, and [the host's own CSS](docs/styling.md) on top.
 - **Minigames, if the host wants them:** any web page on an origin of its own can be one,
   with a high score table on each guest's page.
 
 It's one Rust binary on Postgres, run as a few small workloads, with a Helm chart for
 Kubernetes.
+
+## The looks
+
+A guest's page in each of them, dark or light as GitHub is for you. The pictures are made
+of characters, and [move a little](docs/styling.md#the-pictures). A host can leave them out.
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/innby-dark.webp">
+        <img src="docs/pictures/innby-light.webp" alt="An event in the Innby look, with ASCII art beside it: a door ajar with a party behind it, a paper plane, and a letterbox full of invitations">
+      </picture>
+      <br><em>Innby</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/party-dark.webp">
+        <img src="docs/pictures/party-light.webp" alt="An event in the Party look, with ASCII art beside it: a jellyfish, a galaxy and balloons">
+      </picture>
+      <br><em>Party</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/housewarming-dark.webp">
+        <img src="docs/pictures/housewarming-light.webp" alt="An event in the Housewarming look, with ASCII art beside it: a block of flats, and a lamp over moving boxes with a cat in one">
+      </picture>
+      <br><em>Housewarming</em>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/elegant-dark.webp">
+        <img src="docs/pictures/elegant-light.webp" alt="An event in the Elegant look, with ASCII art beside it: a tower of champagne glasses, a chandelier and a candelabra">
+      </picture>
+      <br><em>Elegant</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/summer-dark.webp">
+        <img src="docs/pictures/summer-light.webp" alt="An event in the Summer look, with ASCII art beside it: palms, the sun and a beach">
+      </picture>
+      <br><em>Summer</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/garden-dark.webp">
+        <img src="docs/pictures/garden-light.webp" alt="An event in the Garden party look, with ASCII art beside it: sunflowers, paper lanterns, and cake and tea">
+      </picture>
+      <br><em>Garden party</em>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/christmas-dark.webp">
+        <img src="docs/pictures/christmas-light.webp" alt="An event in the Christmas look, with ASCII art beside it: a tree with presents, baubles, and a fire with stockings">
+      </picture>
+      <br><em>Christmas</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/halloween-dark.webp">
+        <img src="docs/pictures/halloween-light.webp" alt="An event in the Halloween look, with ASCII art beside it: a haunted house, the moon with a bat, and pumpkins">
+      </picture>
+      <br><em>Halloween</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/neon-dark.webp">
+        <img src="docs/pictures/neon-light.webp" alt="An event in the Neon look, with ASCII art beside it: a stack of speakers, a mirror ball and a boombox">
+      </picture>
+      <br><em>Neon</em>
+    </td>
+  </tr>
+</table>
+
+On a phone, two of the pictures stand below the page, in all but *Party*:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/phones-dark.webp">
+  <img src="docs/pictures/phones-light.webp" alt="Events in the Housewarming, Garden party, Christmas and Halloween looks on a phone, each with its ASCII art below">
+</picture>
 
 ## Try it
 

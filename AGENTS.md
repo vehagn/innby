@@ -147,7 +147,8 @@ games/               example minigames on an origin of their own (docs/games.md)
                      balloon/ the same, its rules in Rust built to WebAssembly
                      (`just games`); lib/ what they share; serve.js serves them
 charts/innby/        the Helm chart; deploy/ is one homelab's install of it
-docs/                the guides for people, and ropa.md, the GDPR record of processing
+docs/                the guides for people, and ropa.md, the GDPR record of processing;
+                     pictures/ has the README's, each look at 1440×900 by night and by day
 ```
 
 Every module starts with a `//!` comment saying what it holds, and a `mod.rs` lists its

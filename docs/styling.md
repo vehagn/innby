@@ -43,7 +43,8 @@ The front page, the privacy notice and the admin UI always look like Innby.
 
 ## The pictures
 
-Each look has some around the page, made of characters:
+Each look has some around the page, made of characters. The
+[README](../README.md#the-looks) shows them all.
 
 | Look | On the left | On the right | Above when and where |
 |---|---|---|---|
