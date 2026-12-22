@@ -92,6 +92,8 @@ pub const EVENT_BOARD_VOTE: &str = "/events/{event}/board/{post}/vote";
 pub const EVENT_ACCESS: &str = "/events/{event}/access";
 pub const EVENT_ACCESS_REMOVE: &str = "/events/{event}/access/remove";
 pub const GUEST: &str = "/guests/{guest}";
+/// The hosts' note on the guest.
+pub const GUEST_NOTE: &str = "/guests/{guest}/note";
 pub const GUEST_REVOKE: &str = "/guests/{guest}/revoke";
 pub const GUEST_DELETE: &str = "/guests/{guest}/delete";
 pub const GUEST_QR: &str = "/guests/{guest}/qr.svg";

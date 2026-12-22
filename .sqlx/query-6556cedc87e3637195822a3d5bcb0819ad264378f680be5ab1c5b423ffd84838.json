@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select host_note from rsvp where id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "host_note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "rsvp",
+            "name": "host_note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "6556cedc87e3637195822a3d5bcb0819ad264378f680be5ab1c5b423ffd84838"
+}

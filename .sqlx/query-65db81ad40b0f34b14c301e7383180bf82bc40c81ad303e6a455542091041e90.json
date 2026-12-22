@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "select id, host_note as \"note!\" from rsvp\n        where event_id = $1 and host_note is not null",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "rsvp",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "note!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "rsvp",
+            "name": "host_note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "65db81ad40b0f34b14c301e7383180bf82bc40c81ad303e6a455542091041e90"
+}

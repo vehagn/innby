@@ -12,8 +12,8 @@ ignored, so the same claim can carry other things.
 
 | Role | May |
 |---|---|
-| `viewer` | See the events, their headcounts and who's coming. Not the personal links, e-mail status or the guest export, since those let you act as a guest. |
-| `organiser` | Also run each event's message board, send reminders, and download the guest list, without the links and addresses that would let you act as a guest |
+| `viewer` | See the events, their headcounts, who's coming and the hosts' notes on them. Not the personal links, e-mail status or the guest export, since those let you act as a guest. |
+| `organiser` | Also run each event's message board, send reminders, write the notes on guests, and download the guest list, without the links and addresses that would let you act as a guest |
 | `editor` | Also run the events: invitations, group links, guests, reminders, the guest export, each event's details, its style and its QR codes', and its event file |
 | `creator` | Also make new events: by hand, by copying one, or from an event file; and delete the events they made, and give roles for them |
 | `admin` | Also delete any event and give roles for any, delete scores in the minigames, make password users, and pick the languages the site offers |

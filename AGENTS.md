@@ -74,7 +74,8 @@ src/
       details.rs     an event's Details tab: change it, download its file, delete it
       form.rs        the event form, checked into an event's details
       file.rs        an event as a versioned TOML file (apiVersion innby/v1, kind Event)
-    guests.rs        an event's Guests tab, a guest's page, CSV export, reminders
+    guests.rs        an event's Guests tab, a guest's page with the hosts' note on them,
+                     CSV export, reminders
     responses.rs     the Responses tab: the answers added up, question by question
     invitations.rs   the Invitation links tab: invitations in a batch
     groups.rs        the Group links tab, and each group's page
@@ -103,7 +104,8 @@ src/
                      posts and votes, and its threads in page order; admin_form.rs: create forms
                      sent, so one sent twice makes once; languages.rs: the languages
                      the site offers); rsvp/ splits into the row,
-                     names.rs and guest_list.rs
+                     names.rs, guest_list.rs and note.rs, the hosts' notes, which the row
+                     leaves out so the guest's side never has them
   mailer/            the outbox worker; compose.rs writes the mails
   janitor.rs         deletes what retention says is due
   config/            settings from INNBY_* variables: mod.rs (site), admin.rs, mail.rs,

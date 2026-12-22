@@ -124,6 +124,10 @@ mod tests {
             10,
             "136251db7248efa852a6ad12e80579a32a8caa4b62354a55f4383852df5f38b7ffcbdca3ca7ae6acc81b49d100247275",
         ),
+        (
+            11,
+            "4e6dfb05ee3f521faebf57e172e3c32cf9821347fbb79362936f0fb4667ce25175f84e2af941c3c3fc7b596cc10b3350",
+        ),
     ];
 
     #[test]

@@ -437,3 +437,55 @@ async fn answers_follow_their_questions(pool: PgPool) -> sqlx::Result<()> {
     .await?;
     Ok(())
 }
+
+/// The hosts' note is kept by guest and event, taken away by an empty one, survives what
+/// the guest does to their answer, and goes with the guest.
+#[sqlx::test]
+async fn a_note_stays_with_its_guest(pool: PgPool) -> sqlx::Result<()> {
+    let event = crate::db::event::tests::event(&pool).await;
+    let kari = create_invite(&pool, event.id, "Kari", 1).await?;
+    let per = sign_up(&pool, "Per", 1).await?;
+    let other = crate::db::event::create(&pool, &crate::db::event::tests::details()).await?;
+    let ola = create_invite(&pool, other.id, "Ola", 1).await?;
+    assert_eq!(note(&pool, kari.id).await?, "");
+
+    // On an invitation and a sign-up alike.
+    for (guest, text) in [(&kari, "Late"), (&per, "Seat by Kari"), (&ola, "Elsewhere")] {
+        assert!(set_note(&pool, guest.id, text).await?);
+    }
+    assert_eq!(note(&pool, kari.id).await?, "Late");
+    let of_event = notes(&pool, event.id).await?;
+    assert_eq!(of_event.len(), 2, "{of_event:?}");
+    assert_eq!(of_event[&per.id], "Seat by Kari");
+
+    withdraw(&pool, kari.id).await?;
+    assert_eq!(note(&pool, kari.id).await?, "Late");
+    assert!(set_note(&pool, kari.id, "").await?);
+    assert_eq!(note(&pool, kari.id).await?, "");
+    assert!(!notes(&pool, event.id).await?.contains_key(&kari.id));
+
+    delete(&pool, per.id).await?;
+    assert_eq!(note(&pool, per.id).await?, "");
+    assert!(!set_note(&pool, per.id, "Gone").await?);
+
+    // The database holds a note to what `normalize_note` lets through.
+    for text in ["x".repeat(MAX_NOTE + 1), "a\u{7}b".to_owned()] {
+        let err = set_note(&pool, kari.id, &text).await.unwrap_err();
+        assert!(is_check_violation(&err), "{err}");
+    }
+    Ok(())
+}
+
+#[test]
+fn normalizes_notes() {
+    assert_eq!(
+        normalize_note("  Late.\r\nBy the door \n").as_deref(),
+        Some("Late.\nBy the door")
+    );
+    assert_eq!(normalize_note(" \r\n ").as_deref(), Some(""));
+    // Counted in characters, as the database does.
+    let long = "ø".repeat(MAX_NOTE);
+    assert_eq!(normalize_note(&long).as_deref(), Some(long.as_str()));
+    assert_eq!(normalize_note(&"ø".repeat(MAX_NOTE + 1)), None);
+    assert_eq!(normalize_note("a\u{7}b"), None);
+}

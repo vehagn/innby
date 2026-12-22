@@ -1,9 +1,9 @@
 -- What `just bench` loads on top of seed/sample.sql: an event fifteen times the size
 -- Innby is made for, "Bryllup", with 1000 invitations (a third with a confirmed address,
--- answers in every state) and 10 group links of 50 sign-ups each, and an open message
--- board of 500 posts, 150 threads and their replies, with votes, some below zero; 50 more
--- events, for the list of events; and helper, a user in .env.example with no role of
--- their own, as an editor of the wedding.
+-- answers in every state) and 10 group links of 50 sign-ups each, a note of the hosts' on
+-- every third guest, and an open message board of 500 posts, 150 threads and their
+-- replies, with votes, some below zero; 50 more events, for the list of events; and
+-- helper, a user in .env.example with no role of their own, as an editor of the wedding.
 insert into event (id, lang, title, description, location, starts_at, rsvp_deadline)
 values ('00000000-be4c-7000-8000-000000000001', 'nb',
         '{"nb": "Bryllup", "en": "Wedding"}',
@@ -32,6 +32,9 @@ select '00000000-be4c-7000-8000-000000000001',
        ('00000000-be4c-7000-8000-' || lpad((1001 + i % 10)::text, 12, '0'))::uuid,
        'Påmeldt ' || i, 'attending', 1 + i % 2, 2, 'partial', '2026-11-04', now(), 'nb'
 from generate_series(1, 500) i;
+
+update rsvp set host_note = 'Sitter ved bord ' || 1 + max_party_size || ', helst nær døren.'
+where event_id = '00000000-be4c-7000-8000-000000000001' and split_part(name, ' ', 2)::int % 3 = 0;
 
 insert into event (lang, title, starts_at)
 select 'nb', jsonb_build_object('nb', 'Fest ' || i), now() + make_interval(days => i)

@@ -87,7 +87,8 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
         db,
         auth: Arc::clone(&auth),
     };
-    // Each path needs one role for all its methods; see `role` for what each may do.
+    // Each path needs one role for all its methods, but for a guest's page, which every
+    // host of the event reads and an editor changes; see `role` for what each may do.
     // The list of events is for anyone logged in, and shows each the events they may see.
     let anyone = Router::new()
         .route(paths::HOME, get(events::list))
@@ -97,6 +98,8 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
     let viewer = Router::new()
         .route(paths::EVENT, get(guests::list))
         .route(paths::EVENT_RESPONSES, get(responses::show))
+        // Without the guest's link and address, unless the host is an editor.
+        .route(paths::GUEST, get(guests::show))
         // Every host of an event may play its games.
         .route(paths::EVENT_GAMES, get(games::show))
         .route(paths::EVENT_GAMES_PLAYERS, post(games::create))
@@ -105,6 +108,7 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
     let organiser = Router::new()
         .route(paths::EVENT_CSV, get(guests::csv))
         .route(paths::EVENT_REMINDERS, post(guests::remind))
+        .route(paths::GUEST_NOTE, post(guests::note))
         .route(paths::EVENT_BOARD, get(board::show).post(board::edit))
         .route(paths::EVENT_BOARD_POSTS, post(board::create))
         .route(paths::EVENT_BOARD_DELETE, post(board::delete))
@@ -124,7 +128,7 @@ pub(crate) fn router(config: Config, admin_config: &AdminConfig, db: PgPool) -> 
         .route(paths::GROUP, get(groups::show).post(groups::edit))
         .route(paths::GROUP_REVOKE, post(groups::revoke))
         .route(paths::GROUP_DELETE, post(groups::delete))
-        .route(paths::GUEST, get(guests::show).post(guests::edit))
+        .route(paths::GUEST, post(guests::edit))
         .route(paths::GUEST_REVOKE, post(guests::revoke))
         .route(paths::GUEST_DELETE, post(guests::delete))
         .route(paths::GUEST_QR, get(guests::qr))

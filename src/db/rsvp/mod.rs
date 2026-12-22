@@ -5,12 +5,15 @@
 //! - `names`: cleaning up names and e-mail addresses, and how a name shows on the guest
 //!   list (`NameDisplay`).
 //! - `guest_list`: the guest list and the headcount of an event, or of them all.
+//! - `note`: the hosts' notes on their guests, kept out of `Rsvp`.
 
 mod guest_list;
 mod names;
+mod note;
 
 pub use guest_list::{Headcount, guest_list, headcount, headcounts};
 pub use names::{NameDisplay, NameKind, normalize_email, normalize_name};
+pub use note::{MAX_NOTE, normalize_note, note, notes, set_note};
 
 use jiff::Timestamp;
 use serde::Serialize;

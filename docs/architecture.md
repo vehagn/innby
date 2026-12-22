@@ -76,9 +76,12 @@ section with more than one shows them as a quieter row of sub-tabs under it, so 
 fits on a phone. The pages are:
 
 - **Guests:** the headcount (coming, no answer, not coming), every guest in a table with
-  their pick for the host's question, a CSV export, and *Send reminders*. A guest's page
-  edits their name and party size, makes them a new link (if theirs leaked), shows their
-  QR code, or deletes them.
+  their pick for the host's question and the hosts' note on them, a CSV export, and *Send
+  reminders*. A guest's page has the **note**, up to 500 characters that the hosts keep
+  for each other, on an invitation or a sign-up alike: whoever may see the event reads it,
+  an organiser writes it, and the guest never sees it. For an editor the page also edits
+  their name and party size, makes them a new link (if theirs leaked), shows their QR
+  code, or deletes them.
 - **Responses:** what the guests answered, added up: the headcount again, how many people
   of those coming each of the host's choices is for and who picked it, and every answer to
   the open questions, under its question. Only here, so there's one count to plan by.
@@ -431,10 +434,11 @@ on each request. A provider's login has `provider: true`, Innby's own, as no sta
 names it, and the role the provider gave in `roles` (RFC 9068), which Innby takes at its
 word until the token expires.
 
-**Roles:** a *viewer* sees events, headcounts and who's coming, but not links, e-mail
-status or the guest export, since those let you act as a guest. An *organiser* also runs
-the event's message board, sends reminders and downloads the guest list, without the
-links and addresses, which would let them act as a guest. An *editor* also runs
+**Roles:** a *viewer* sees events, headcounts, who's coming and the hosts' notes on them,
+but not links, e-mail status or the guest export, since those let you act as a guest. An
+*organiser* also runs the event's message board, sends reminders, writes the notes and
+downloads the guest list, without the links and addresses, which would let them act as a
+guest. An *editor* also runs
 events: invitations, group links, guests, reminders, the guest export, the details, the
 style of the pages and the QR codes, and the event file. A *creator* also makes new events, by hand, by
 copying one or from a file, and deletes the events they made and gives roles for them.
@@ -596,6 +600,7 @@ erDiagram
         timestamptz created_at
         smallint choice "the host's question"
         text_array answers "the open questions"
+        text host_note "the hosts', never the guest's to see"
         text sign_up_token
     }
     outbox {
@@ -694,7 +699,7 @@ In short:
 | Table | Holds |
 |---|---|
 | `event` | the language it's written in and those its pages are offered in, title and description (maps by language code, with that language always there), place, start and any end, time zone, answer deadline, when its time or place last changed, the host's question and its choices, its open questions, the style of its QR codes, its pages' look, whether they start light or dark, whether their title has emoji beside it, the letters it's drawn in if it's ASCII art, and the host's own CSS |
-| `rsvp` | each invitation or sign-up: name, answer, party size and its maximum, link nonce, language, optional e-mail and its status and consent time, privacy notice version, how the name shows, the group it came through, the pick for the host's question, the answers to its open questions |
+| `rsvp` | each invitation or sign-up: name, answer, party size and its maximum, link nonce, language, optional e-mail and its status and consent time, privacy notice version, how the name shows, the group it came through, the pick for the host's question, the answers to its open questions, the hosts' note on the guest |
 | `invite_group` | group links: name, maximum party size, link nonce |
 | `event_access` | roles for one event: the name a host logs in with, viewer, organiser or editor |
 | `event_game`, `game_score` | the minigames an event offers, and each guest's best score in each |

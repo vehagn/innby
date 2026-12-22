@@ -2,11 +2,11 @@
 //! the config gives them (the built-in user is an admin); a single sign-on user gets the
 //! highest role their identity provider lists for Innby. Either may have none.
 //!
-//! - **viewer** sees the events, their headcounts and who's coming, and plays their
-//!   minigames. Not the personal links, e-mail addresses or the guest export: those let
-//!   you act as a guest.
-//! - **organiser** also runs the event's message board, sends reminders, and downloads
-//!   the guest list without the links and addresses.
+//! - **viewer** sees the events, their headcounts, who's coming and the hosts' notes on
+//!   them, and plays their minigames. Not the personal links, e-mail addresses or the guest
+//!   export: those let you act as a guest.
+//! - **organiser** also runs the event's message board, sends reminders, writes the notes
+//!   on guests, and downloads the guest list without the links and addresses.
 //! - **editor** runs events that exist: invites guests, makes group links, sends
 //!   reminders, downloads the guest list, and changes an event's details and the style
 //!   of its QR codes.
@@ -186,8 +186,8 @@ impl Role {
         HOST.try_with(|host| host.role).ok().flatten()
     }
 
-    /// Whether the request may run an event's message board, send reminders and download
-    /// its guest list.
+    /// Whether the request may run an event's message board, send reminders, write notes on
+    /// its guests and download its guest list.
     pub fn can_organise() -> bool {
         Role::current() >= Some(Role::Organiser)
     }

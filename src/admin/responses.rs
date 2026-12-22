@@ -224,9 +224,9 @@ mod tests {
         assert!(!html.contains(r#"class="status attending""#), "{html}");
         assert!(!html.contains("<b>Nuts") && !html.contains("Silent"));
 
-        // A viewer reads the same, without links to the guests' pages.
+        // A viewer reads the same.
         let viewer = Admin::as_role(admin.db.clone(), Role::Viewer);
         let html = body(viewer.get(&page).await).await;
-        assert!(html.contains("Milk\nand eggs") && !html.contains("/guests/"));
+        assert!(html.contains("Milk\nand eggs") && html.contains("/guests/"));
     }
 }

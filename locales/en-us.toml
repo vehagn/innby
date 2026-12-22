@@ -34,9 +34,9 @@ rsvp_hint = "Got an invite? Use your link to RSVP."
 greeting = "Hi, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-You're invited! We save your name and what you add here, and delete it all 30 days after \
-the party. Other guests see your first name and initial, then your full name once you're \
-going. You can change that."""
+You're invited! We save your name, what you add here, and any note the hosts make, and \
+delete it all 30 days after the party. Other guests see your first name and initial, then \
+your full name once you're going. You can change that."""
 keep_link = "This is your page. Keep the link to change your answer. Don't share it."
 # On a phone, the link at the top of the page to the answer's form.
 answer_invitation = "RSVP now"
@@ -54,7 +54,7 @@ attend_two = "Two of us are going"
 decline = "Can't go"
 reply_by = "RSVP by {deadline}"
 answers_closed = "RSVPs are closed. Ask the host if something changed."
-data_text = "Download or delete everything we have on you."
+data_text = "Download everything we have on you, except any note the hosts made (ask them for that), or delete it all."
 delete_confirm = "Yes, delete my RSVP and all my data"
 save_link_title = "Save your link!"
 save_link_text = """
@@ -108,8 +108,9 @@ join_group = "Invited with: {group}"
 join_heading = "RSVP"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-We save your name, and what you add on your page. Others see your full name, which you can \
-change there. It's deleted 30 days after the party, or anytime you want."""
+We save your name, what you add on your page, and any note the hosts make. Others see \
+your full name, which you can change there. It's deleted 30 days after the party, or \
+anytime you want."""
 join_button = "I'm going!"
 
 # Errors and outcomes
@@ -247,6 +248,7 @@ guest_link_hint = "Anyone with this link can answer for this guest. Only send it
 new_link = "New link"
 new_link_hint = "The old link stops working."
 delete_guest = "Delete {name} and all their data"
+note_hint = "Only the event's hosts see this. The guest doesn't, but can still ask what it says. Don't write about health, diet, religion, or anything like that. Leave it empty to delete it."
 subscribers_one = "{n} guest has a confirmed email."
 subscribers_other = "{n} guests have a confirmed email."
 reminders_hint = "Everyone who hasn't said no gets one reminder."

@@ -73,27 +73,37 @@ async fn a_host_logs_in_through_the_provider_with_their_role(db: PgPool) {
 async fn a_viewer_sees_whos_coming_but_not_their_links(db: PgPool) {
     let world = World::with_sso(db, false).await;
     world.invite("Ola Nordmann", 2).await;
-    world.provider().log_in("per", json!(["viewer"]));
     let a = admin();
+    let note = "Comes straight from the airport.";
+
+    // An organiser leaves a note on Ola for the other hosts.
+    world.provider().log_in("kari", json!(["organiser"]));
+    let mut kari = world.browser();
+    kari.open(ADMIN).await.expect(&a.events);
+    kari.click("Christmas party").await;
+    kari.click("Ola Nordmann").await.expect_not(&a.guest_link);
+    kari.fill(&a.note_label, note);
+    kari.press(&a.save_note).await.expect(&a.saved);
+
+    world.provider().log_in("per", json!(["viewer"]));
 
     let mut per = world.browser();
     per.open(ADMIN).await.expect(&a.events);
     per.click("Christmas party")
         .await
-        .expect("Ola Nordmann")
+        .expect(note)
         .expect_not(&a.section_invitations)
         .expect_not(&a.download_csv)
         .expect_not(&a.send_reminders);
-    assert!(
-        per.page()
-            .doc
-            .links
-            .iter()
-            .all(|link| link.text != "Ola Nordmann")
-    );
+    let invitations = format!("{}/invitations", per.page().url);
+    per.click("Ola Nordmann")
+        .await
+        .expect(note)
+        .expect_not(&a.save_note)
+        .expect_not(&a.guest_link)
+        .expect_not(&a.edit);
 
     // Typing the address of a page for editors doesn't help.
-    let invitations = format!("{}/invitations", per.page().url);
     let page = per.open(&invitations).await;
     assert_eq!(page.status, StatusCode::FORBIDDEN);
     page.expect(&a.forbidden);

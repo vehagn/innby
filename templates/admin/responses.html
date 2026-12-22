@@ -37,7 +37,7 @@
       <tr>
         <td>{{ pick.choice }}</td>
         <td>{{ pick.people }}</td>
-        <td class="wrap">{% for guest in pick.guests %}{% if !loop.first %}, {% endif %}{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% endfor %}</td>
+        <td class="wrap">{% for guest in pick.guests %}{% if !loop.first %}, {% endif %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% endfor %}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -61,7 +61,7 @@
     <tbody>
       {% for (guest, answer) in question.answers %}
       <tr>
-        <td class="wrap">{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% if guest.status != "attending" %} <span class="status {{ guest.status }}">{{ guest.answer }}</span>{% endif %}</td>
+        <td class="wrap"><a href="{{ guest.path }}">{{ guest.name }}</a>{% if guest.status != "attending" %} <span class="status {{ guest.status }}">{{ guest.answer }}</span>{% endif %}</td>
         <td class="written">{{ answer }}</td>
       </tr>
       {% endfor %}

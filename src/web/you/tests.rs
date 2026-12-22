@@ -89,6 +89,47 @@ async fn guest_can_export_their_data(db: PgPool) {
     assert_eq!(json["name_display"], serde_json::Value::Null);
 }
 
+/// What the hosts write about a guest is for each other: it's on none of the guest's
+/// pages, and in none of the files they can download.
+#[sqlx::test]
+async fn the_hosts_note_never_reaches_the_guest(db: PgPool) {
+    let site = Site::new(db);
+    let (invite, link) = site.invite("Kari", 1).await;
+    rsvp::respond(
+        &site.db,
+        invite.id,
+        rsvp::Response::Attending,
+        Lang::EN,
+        crate::web::PRIVACY_VERSION,
+    )
+    .await
+    .unwrap();
+    let note = "Zebra-by-the-door";
+    assert!(rsvp::set_note(&site.db, invite.id, note).await.unwrap());
+    for page in [
+        "",
+        "/you",
+        "/guests",
+        "/export",
+        "/event.ics",
+        "/event.ics?link=yes",
+    ] {
+        let response = site.get(&format!("/r/{link}{page}")).await;
+        assert_eq!(response.status(), StatusCode::OK, "{page}");
+        let shown = body(response).await;
+        assert!(
+            !shown.contains(note) && !shown.contains("host_note"),
+            "{page}: {shown}"
+        );
+    }
+    // The page that offers the download says so.
+    let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
+    assert!(
+        html.contains("except any note the hosts have made"),
+        "{html}"
+    );
+}
+
 #[sqlx::test]
 async fn guest_can_delete_everything(db: PgPool) {
     let site = Site::new(db);

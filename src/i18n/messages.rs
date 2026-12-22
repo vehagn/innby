@@ -687,6 +687,10 @@ pub struct AdminMessages {
     pub save: String,
     pub delete: String,
     pub delete_guest: String,
+    /// The hosts' note on a guest: its field, under the heading `col_note`, and who reads it.
+    pub note_label: String,
+    pub note_hint: String,
+    pub save_note: String,
 
     // Reminders
     pub reminders: String,
@@ -728,6 +732,7 @@ pub struct AdminMessages {
     pub col_signed_up: String,
     pub col_people_each: String,
     pub col_link: String,
+    pub col_note: String,
 
     // A guest's row
     pub answer_pending: String,
@@ -749,6 +754,7 @@ pub struct AdminMessages {
     /// A batch line that needs fixing: "Line {n}: {error}".
     pub error_line: String,
     pub error_no_names: String,
+    pub error_note: String,
     pub error_confirm_delete: String,
     pub error_group_in_use: String,
     pub error_qr_color: String,

@@ -59,9 +59,10 @@ rsvp_hint = "Har du fått en invitasjon? Bruk lenken du fikk for å svare."
 greeting = "Hei, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-Du er invitert! For å planlegge festen lagrer vi navnet ditt og det du legger inn her, og \
-sletter alt 30 dager etter. Andre gjester ser fornavnet og initialen din, og hele navnet \
-når du har sagt at du kommer, med mindre du velger noe annet."""
+Du er invitert! For å planlegge festen lagrer vi navnet ditt, det du legger inn her og et \
+eventuelt notat fra vertskapet, og sletter alt 30 dager etter. Andre gjester ser fornavnet \
+og initialen din, og hele navnet når du har sagt at du kommer, med mindre du velger noe \
+annet."""
 keep_link = """
 Dette er din personlige side. Ta vare på lenken for å endre svaret senere, og ikke del \
 den med andre."""
@@ -110,7 +111,7 @@ change_name = "Endre navn"
 name_once_an_hour = "Du kan endre navnet ditt én gang i timen."
 name_error_busy = "Du endret navnet ditt for under en time siden. Prøv igjen senere."
 data_heading = "Dine data"
-data_text = "Du kan laste ned alt vi har lagret om deg, eller slette det nå."
+data_text = "Du kan laste ned alt vi har lagret om deg, unntatt et eventuelt notat fra vertskapet, som du kan be dem om, eller slette alt nå."
 export = "Last ned (JSON)"
 delete_confirm = "Ja, slett svaret mitt og alt som er lagret om meg"
 delete = "Slett"
@@ -253,9 +254,10 @@ join_group = "Invitert via: {group}"
 join_heading = "Si at du kommer"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-For å planlegge festen lagrer vi navnet ditt og det du legger inn på siden din. Andre \
-gjester ser hele navnet ditt på gjestelisten, og det kan du endre på siden din. Alt \
-slettes 30 dager etter festen, og du kan slette det selv når som helst."""
+For å planlegge festen lagrer vi navnet ditt, det du legger inn på siden din og et \
+eventuelt notat fra vertskapet. Andre gjester ser hele navnet ditt på gjestelisten, og det \
+kan du endre på siden din. Alt slettes 30 dager etter festen, og du kan slette det selv \
+når som helst."""
 your_name = "Navnet ditt"
 join_button = "Jeg kommer!"
 
@@ -577,10 +579,10 @@ role_viewer = "Leser"
 role_organiser = "Arrangør"
 role_editor = "Redaktør"
 roles_hint = """
-En leser ser hvem som kommer, men ikke lenkene eller e-postadressene deres. En arrangør \
-driver også oppslagstavlen, sender påminnelser og laster ned gjestelisten, fortsatt uten \
-lenker og adresser. En redaktør inviterer også gjester, lager gruppelenker og endrer \
-arrangementet."""
+En leser ser hvem som kommer og vertskapets notater om dem, men ikke lenkene eller \
+e-postadressene deres. En arrangør skriver også notatene, driver oppslagstavlen, sender \
+påminnelser og laster ned gjestelisten, fortsatt uten lenker og adresser. En redaktør \
+inviterer også gjester, lager gruppelenker og endrer arrangementet."""
 give_access = "Gi tilgang"
 remove_access = "Fjern"
 error_user_name = "Skriv brukernavnet de logger inn med, på én linje og med høyst {max} tegn."
@@ -595,7 +597,7 @@ create_user = "Opprett brukeren"
 role_admin = "Administrator"
 role_creator = "Skaper"
 role_none = "Ingen egen rolle"
-users_roles_hint = "En leser ser hvem som kommer; en arrangør driver også oppslagstavlene og sender påminnelser; en redaktør driver også arrangementene; en skaper lager også nye, og sletter og gir tilgang til dem de har laget; en administrator gjør det for alle arrangementer, og lager brukere. Uten en egen rolle ser de bare arrangementene som gir dem en."
+users_roles_hint = "En leser ser hvem som kommer og vertskapets notater om dem; en arrangør skriver også notatene, driver oppslagstavlene og sender påminnelser; en redaktør driver også arrangementene; en skaper lager også nye, og sletter og gir tilgang til dem de har laget; en administrator gjør det for alle arrangementer, og lager brukere. Uten en egen rolle ser de bare arrangementene som gir dem en."
 password_hint = "Minst 10 tegn. Fortell dem passordet, og hvordan de kommer hit."
 new_password = "Nytt passord"
 new_password_hint = "Et nytt passord logger dem ut overalt."
@@ -672,6 +674,10 @@ max_people = "Maks antall personer"
 save = "Lagre"
 delete = "Slett"
 delete_guest = "Slett {name} og alt som er lagret om dem"
+# The hosts' note on a guest, on the guest's page, under the heading col_note.
+note_label = "Til vertskapet"
+note_hint = "Bare vertskapet ser dette, ikke gjesten, som likevel kan be om å få vite hva som står her. Ikke skriv om helse, kosthold, tro eller lignende. La feltet stå tomt for å slette notatet."
+save_note = "Lagre notatet"
 
 # Reminders
 reminders = "Påminnelser"
@@ -710,6 +716,7 @@ col_group = "Gruppe"
 col_signed_up = "Påmeldt"
 col_people_each = "Personer hver"
 col_link = "Lenke"
+col_note = "Notat"
 
 # A guest's row
 answer_pending = "ikke svart"
@@ -731,6 +738,7 @@ error_group_name = "Skriv gruppenavnet med bokstaver, tall, mellomrom og eventue
 # A line of a batch that needs fixing.
 error_line = "Linje {n}: {error}"
 error_no_names = "Skriv inn minst ett navn."
+error_note = "Notatet kan være opptil {max} tegn."
 error_confirm_delete = "Kryss av i boksen for å bekrefte slettingen."
 error_group_in_use = "Noen har meldt seg på via denne gruppen, så den kan ikke slettes."
 error_qr_color = "Velg en mørkere farge, så telefoner kan lese koden."

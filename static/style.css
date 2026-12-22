@@ -1008,6 +1008,16 @@ td {
   white-space: normal;
 }
 
+/* The hosts' note on a guest, under the name in the table: a column of its own would be
+   out of sight to the side on a phone. It wraps at the width of the names, or of a few
+   words if they're short, rather than widen their column to its longest line. */
+.note {
+  width: 0;
+  min-width: max(100%, 12rem);
+  margin: 0;
+  color: var(--text-muted);
+}
+
 /* A table whose last column is a link to copy. On a phone that column would be out of
    sight to the side, so each row becomes a block: its name on a line, its other cells
    under it, each named as the hidden header names it, and the link the width of the

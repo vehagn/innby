@@ -1,5 +1,7 @@
-//! An event's guests: the Guests tab with its headcount, each guest's page (edit, new
-//! link, delete, QR code), the CSV export and reminders.
+//! An event's guests: the Guests tab with its headcount, each guest's page (the hosts'
+//! note, edit, new link, delete, QR code), the CSV export and reminders.
+
+use std::collections::HashMap;
 
 use askama::Template;
 use axum::{
@@ -26,10 +28,12 @@ use crate::{
         event::Event,
         group::{self, Group},
         outbox,
-        rsvp::{self, EmailStatus, Headcount, MAX_PARTY_SIZE, NameDisplay, NameKind, Rsvp},
+        rsvp::{
+            self, EmailStatus, Headcount, MAX_NOTE, MAX_PARTY_SIZE, NameDisplay, NameKind, Rsvp,
+        },
     },
     http::{render, render_with},
-    i18n::{count, filled},
+    i18n::{count, fill, filled},
     paths::{self, AdminLinks, EventLinks},
 };
 
@@ -41,7 +45,7 @@ pub(super) struct GuestRow {
     /// An invitation, or which group link the guest signed up through: those the row is
     /// given are the event's, or the one it's shown under.
     pub(super) source: String,
-    /// The admin page of that group.
+    /// The admin page of that group, for an editor, who alone may open it.
     pub(super) group_path: Option<String>,
     pub(super) answer: &'static str,
     /// The answer as a class for its colour: `pending`, `attending` or `declined`.
@@ -54,6 +58,8 @@ pub(super) struct GuestRow {
     pub(super) created: String,
     /// Their pick for the host's question, if the event asks one; see `with_choice`.
     pub(super) choice: String,
+    /// The hosts' note on them, where the row is shown with it; see `with_note`.
+    pub(super) note: String,
 }
 
 impl GuestRow {
@@ -69,6 +75,7 @@ impl GuestRow {
             },
             group_path: rsvp
                 .group_id
+                .filter(|_| Role::can_edit())
                 .map(|id| paths::admin(&paths::path(paths::GROUP, id))),
             answer: match rsvp.response {
                 rsvp::Response::Pending => &text.answer_pending,
@@ -93,6 +100,7 @@ impl GuestRow {
                 .unwrap_or_default(),
             created: timestamp(rsvp.created_at, tz),
             choice: String::new(),
+            note: String::new(),
         }
     }
 
@@ -102,6 +110,12 @@ impl GuestRow {
             .pick()
             .and_then(|pick| choices.get(pick))
             .map_or_else(String::new, |choice| (*choice).to_owned());
+        self
+    }
+
+    /// The row with the hosts' note on the guest, from `notes`, which has the event's.
+    fn with_note(mut self, notes: &mut HashMap<Uuid, String>, rsvp: &Rsvp) -> Self {
+        self.note = notes.remove(&rsvp.id).unwrap_or_default();
         self
     }
 }
@@ -154,10 +168,11 @@ pub(super) async fn list(
     Query(query): Query<GuestsQuery>,
 ) -> Result<Response, PageError> {
     let event = load_event(&state, id).await?;
-    let (rsvps, headcount, groups) = tokio::try_join!(
+    let (rsvps, headcount, groups, mut notes) = tokio::try_join!(
         rsvp::list(&state.db, id),
         rsvp::headcount(&state.db, id),
         group::list(&state.db, id),
+        rsvp::notes(&state.db, id),
     )?;
     let show = rsvp::Response::ALL
         .into_iter()
@@ -171,7 +186,11 @@ pub(super) async fn list(
     let rows = rsvps
         .iter()
         .filter(|rsvp| show.is_none_or(|show| rsvp.response == show))
-        .map(|rsvp| GuestRow::new(rsvp, tz, &groups).with_choice(choices, rsvp))
+        .map(|rsvp| {
+            GuestRow::new(rsvp, tz, &groups)
+                .with_choice(choices, rsvp)
+                .with_note(&mut notes, rsvp)
+        })
         .collect();
     let question = question
         .as_ref()
@@ -200,6 +219,15 @@ pub(super) async fn list(
     }))
 }
 
+/// A guest's own link, and the QR code of it.
+pub(super) struct GuestLink {
+    pub(super) url: String,
+    pub(super) qr: String,
+}
+
+/// A guest's page, as much of it as the host's role may see: a viewer reads what's on
+/// the Guests and Responses tabs and the hosts' note, an organiser writes the note, and
+/// an editor has the rest.
 #[derive(Template)]
 #[template(path = "admin/guest.html")]
 pub(super) struct GuestPage {
@@ -207,8 +235,14 @@ pub(super) struct GuestPage {
     pub(super) rsvp: Rsvp,
     pub(super) row: GuestRow,
     pub(super) links: AdminLinks,
-    pub(super) url: String,
-    pub(super) qr: String,
+    /// For an editor alone, since whoever has it can answer as the guest: the page of a
+    /// host with a lower role is made without it, rather than leaving it out as it's drawn.
+    pub(super) link: Option<GuestLink>,
+    /// The hosts' note, or what a host wrote for one, to fix; empty for none.
+    pub(super) note: String,
+    /// Where the note's form goes.
+    pub(super) note_link: String,
+    pub(super) max_note: usize,
     /// The open questions the guest answered, each with their answer.
     pub(super) answers: Vec<(String, String)>,
     pub(super) max_party_size: i32,
@@ -221,10 +255,15 @@ impl GuestPage {
         config: &Config,
         event: Event,
         rsvp: Rsvp,
+        note: String,
         groups: &[Group],
         style: &db::qr::Style,
     ) -> Self {
-        let url = guest_url(config, &rsvp);
+        let link = Role::can_edit().then(|| {
+            let url = guest_url(config, &rsvp);
+            let qr = super::qr::svg(&url, style, None);
+            GuestLink { url, qr }
+        });
         let answers = event
             .details
             .open_questions(lang::current())
@@ -238,8 +277,10 @@ impl GuestPage {
             row: GuestRow::new(&rsvp, event.details.starts_at.time_zone(), groups),
             event,
             links: AdminLinks::guest(rsvp.id),
-            qr: super::qr::svg(&url, style, None),
-            url,
+            link,
+            note,
+            note_link: paths::admin(&paths::path(paths::GUEST_NOTE, rsvp.id)),
+            max_note: MAX_NOTE,
             rsvp,
             max_party_size: MAX_PARTY_SIZE,
             saved: false,
@@ -247,17 +288,18 @@ impl GuestPage {
         }
     }
 
-    /// The guest's page again with an error, for an invalid form.
     pub(super) async fn load(state: &AdminState, id: Uuid) -> Result<Self, PageError> {
         let rsvp = load_guest(state, id).await?;
-        let (event, groups, style) = tokio::try_join!(
+        let (event, note, groups, style) = tokio::try_join!(
             load_event(state, rsvp.event_id),
+            async { Ok::<_, PageError>(rsvp::note(&state.db, id).await?) },
             async { Ok::<_, PageError>(group::list(&state.db, rsvp.event_id).await?) },
             async { Ok::<_, PageError>(db::qr::style(&state.db, rsvp.event_id).await?) },
         )?;
-        Ok(Self::new(&state.config, event, rsvp, &groups, &style))
+        Ok(Self::new(&state.config, event, rsvp, note, &groups, &style))
     }
 
+    /// The guest's page again with an error, for an invalid form.
     pub(super) async fn render_error(
         state: &AdminState,
         id: Uuid,
@@ -312,6 +354,30 @@ pub(super) async fn edit(
     Ok(saved(paths::GUEST, id))
 }
 
+#[derive(Deserialize)]
+pub(super) struct NoteForm {
+    note: String,
+}
+
+/// Keeps the hosts' note on the guest; an empty one takes it away.
+pub(super) async fn note(
+    State(state): State<AdminState>,
+    Path(id): Path<Uuid>,
+    Form(form): Form<NoteForm>,
+) -> Result<Response, PageError> {
+    let Some(note) = rsvp::normalize_note(&form.note) else {
+        let mut page = GuestPage::load(&state, id).await?;
+        page.error = Some(fill(&lang::text().error_note, &[("max", &MAX_NOTE)]));
+        // As they wrote it, to shorten rather than write again.
+        page.note = form.note;
+        return Ok(render_with(StatusCode::UNPROCESSABLE_ENTITY, page));
+    };
+    if !rsvp::set_note(&state.db, id, &note).await? {
+        return Err(PageError::Missing);
+    }
+    Ok(saved(paths::GUEST, id))
+}
+
 pub(super) async fn revoke(
     State(state): State<AdminState>,
     Path(id): Path<Uuid>,
@@ -349,14 +415,19 @@ fn drop_columns<'a>(columns: Vec<&'a str>, places: &[usize]) -> Vec<&'a str> {
         .collect()
 }
 
-/// The event's guests as CSV, with each guest's address and link for a mail merge; for an
-/// organiser, without those, which would let them act as a guest.
+/// The event's guests as CSV, with the hosts' notes, and with each guest's address and
+/// link for a mail merge; for an organiser, without those two, which would let them act as
+/// a guest.
 pub(super) async fn csv(
     State(state): State<AdminState>,
     Path(id): Path<Uuid>,
 ) -> Result<Response, PageError> {
     let event = load_event(&state, id).await?;
-    let (rsvps, groups) = tokio::try_join!(rsvp::list(&state.db, id), group::list(&state.db, id))?;
+    let (rsvps, groups, mut notes) = tokio::try_join!(
+        rsvp::list(&state.db, id),
+        group::list(&state.db, id),
+        rsvp::notes(&state.db, id),
+    )?;
     let tz = event.details.starts_at.time_zone();
     let text = lang::text();
     let question = event.details.question(lang::current());
@@ -386,12 +457,16 @@ pub(super) async fn csv(
     }
     let open_questions = event.details.open_questions(lang::current());
     header.extend(&open_questions);
+    // Last, so the columns before it are where they were before there were notes.
+    header.push(&text.col_note);
     csv_line(&mut csv, &header);
     let choices = question
         .as_ref()
         .map_or(&[][..], |(_, choices)| &choices[..]);
     for rsvp in &rsvps {
-        let row = GuestRow::new(rsvp, tz, &groups).with_choice(choices, rsvp);
+        let row = GuestRow::new(rsvp, tz, &groups)
+            .with_choice(choices, rsvp)
+            .with_note(&mut notes, rsvp);
         let (party, max, url) = (
             rsvp.party_size.to_string(),
             rsvp.max_party_size.to_string(),
@@ -415,6 +490,7 @@ pub(super) async fn csv(
             line.push(&row.choice);
         }
         line.extend((0..open_questions.len()).map(|i| rsvp.answer(i)));
+        line.push(&row.note);
         csv_line(&mut csv, &line);
     }
     Ok((
@@ -576,5 +652,120 @@ mod tests {
         assert!(lines[1].starts_with(r#""'=cmd|' /C calc'!A0","invitation","no answer","1","1""#));
         assert!(lines[2].starts_with(r#""Kari ""K"" Ø","#));
         assert!(lines[2].contains(r#""https://fest.example.com/r/"#));
+    }
+
+    /// Organisers write the hosts' note on a guest and viewers read it, on the guest's
+    /// page and in the table; the page gives neither what an editor alone may have.
+    #[sqlx::test]
+    async fn organisers_write_notes_that_viewers_read(db: PgPool) {
+        let admin = Admin::new(db.clone());
+        let organiser = Admin::as_role(db.clone(), Role::Organiser);
+        let viewer = Admin::as_role(db.clone(), Role::Viewer);
+        let e = admin.event().await;
+        let kari = admin.invite("Kari", 2).await;
+        let per = rsvp::tests::sign_up(&db, "Per", 1).await.unwrap();
+        rsvp::set_email(
+            &db,
+            kari.id,
+            "kari@example.com",
+            crate::i18n::Lang::EN,
+            crate::web::PRIVACY_VERSION,
+        )
+        .await
+        .unwrap();
+        let page = format!("/guests/{}", kari.id);
+        let form = format!("{page}/note");
+
+        // Nobody's written one: nothing to read.
+        let html = body(viewer.get(&page).await).await;
+        assert!(!html.contains("<h2>Note</h2>"), "{html}");
+        assert!(!body(viewer.get(&e).await).await.contains("written note"));
+
+        let sent = "note=+Late,+from+%3Cb%3Ework%3C%2Fb%3E.%0D%0ABy+the+door.+";
+        assert_eq!(
+            viewer.post(&form, sent).await.status(),
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(rsvp::note(&db, kari.id).await.unwrap(), "");
+        let response = organiser.post(&form, sent).await;
+        assert_eq!(location(&response), format!("{page}?saved"));
+        let note = "Late, from <b>work</b>.\nBy the door.";
+        assert_eq!(rsvp::note(&db, kari.id).await.unwrap(), note);
+
+        // Both read it, as text; the organiser in the form it's changed in.
+        let shown = crate::testing::escape(note);
+        let html = body(viewer.get(&page).await).await;
+        assert!(
+            html.contains(&format!(r#"<p class="written">{shown}</p>"#)),
+            "{html}"
+        );
+        assert!(!html.contains("<form method=\"post\""), "{html}");
+        let html = body(organiser.get(&page).await).await;
+        assert!(html.contains(&format!("{shown}</textarea>")), "{html}");
+        let html = body(viewer.get(&e).await).await;
+        let row = format!(r#">Kari</a><p class="written note">{shown}</p></td>"#);
+        assert!(html.contains(&row), "{html}");
+
+        // What lets someone act as a guest, or is an editor's to change, stays an
+        // editor's, on an invitation's page and a sign-up's.
+        for host in [&viewer, &organiser] {
+            for guest in [&kari, &per] {
+                let html = body(host.get(&format!("/guests/{}", guest.id)).await).await;
+                for hidden in [
+                    guest.link(&host.config.link_key).as_str(),
+                    "/r/",
+                    "class=\"qr\"",
+                    "qr.svg",
+                    "/revoke",
+                    "/delete",
+                    "/groups/",
+                    "name=\"max_party_size\"",
+                    "E-mail",
+                    "unconfirmed",
+                ] {
+                    assert!(!html.contains(hidden), "{hidden}: {html}");
+                }
+            }
+            let response = host.post(&page, "name=Mallory&max_party_size=2").await;
+            assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        }
+        let html = body(admin.get(&page).await).await;
+        assert!(html.contains("/r/") && html.contains("/revoke"), "{html}");
+
+        // One too long comes back to be shortened, and the one there was stays.
+        let long = "x".repeat(MAX_NOTE + 1);
+        let response = organiser.post(&form, &format!("note={long}")).await;
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        let html = body(response).await;
+        assert!(
+            html.contains("Keep the note to 500 characters.") && html.contains(&long),
+            "{html}"
+        );
+        assert_eq!(rsvp::note(&db, kari.id).await.unwrap(), note);
+
+        organiser.post(&form, "note=+").await;
+        assert_eq!(rsvp::note(&db, kari.id).await.unwrap(), "");
+        let missing = format!("/guests/{}/note", Uuid::nil());
+        assert_eq!(
+            organiser.post(&missing, "note=Hi").await.status(),
+            StatusCode::NOT_FOUND
+        );
+    }
+
+    #[sqlx::test]
+    async fn exports_the_notes(db: PgPool) {
+        let organiser = Admin::as_role(db, Role::Organiser);
+        let e = organiser.event().await;
+        let kari = organiser.invite("Kari", 1).await;
+        organiser.invite("Ola", 1).await;
+        let note = "=1+1, \"late\"\nBy the door";
+        rsvp::set_note(&organiser.db, kari.id, note).await.unwrap();
+        let csv = body(organiser.get(&format!("{e}/guests.csv")).await).await;
+        assert!(csv.contains(",\"Note\"\r\n"), "{csv}");
+        assert!(
+            csv.contains(",\"'=1+1, \"\"late\"\"\nBy the door\"\r\n"),
+            "{csv}"
+        );
+        assert!(csv.ends_with(",\"\"\r\n"), "{csv}");
     }
 }

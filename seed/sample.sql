@@ -175,6 +175,14 @@ where id = '00000000-5eed-7000-8000-000000001006';
 update rsvp set answers = array['Tar bussen fra Grønland.', '']
 where id = '00000000-5eed-7000-8000-000000001101';
 
+-- The hosts' notes on some of them, for each other.
+update rsvp set host_note = 'Kommer rett fra jobb, så litt sent.'
+where id = '00000000-5eed-7000-8000-000000001002';
+update rsvp set host_note = E'Trenger en barnestol.\nHelst ved siden av Kari & Ola.'
+where id = '00000000-5eed-7000-8000-000000001004';
+update rsvp set host_note = 'Holder en liten tale etter maten.'
+where id = '00000000-5eed-7000-8000-000000001101';
+
 -- Roles for one event, by the name the host logs in with.
 insert into event_access (event_id, user_name, role) values
     ('00000000-5eed-7000-8000-000000000001', 'helper', 'viewer');

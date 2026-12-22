@@ -38,7 +38,7 @@
     <tbody>
       {% for row in rows %}
       <tr>
-        <td>{% if edit %}<a href="{{ row.path }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</td>
+        <td><a href="{{ row.path }}">{{ row.name }}</a>{% if !row.note.is_empty() %}<p class="written note">{{ row.note }}</p>{% endif %}</td>
         <td><span class="status {{ row.status }}">{{ row.answer }}</span></td>
         <td>{{ row.party }}</td>
         {% if question.is_some() %}<td>{{ row.choice }}</td>{% endif %}

@@ -34,10 +34,10 @@ rsvp_hint = "Received an invitation? Kindly reply using the link that came with 
 greeting = "Good day, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-You are cordially invited! To plan the occasion, we keep your name and whatever you add \
-here, and delete every last bit 30 days after. Other guests see your first name and \
-initial, and your full name once you have said you will attend, unless you choose \
-otherwise."""
+You are cordially invited! To plan the occasion, we keep your name, whatever you add here \
+and any note the hosts may make, and delete every last bit 30 days after. Other guests see \
+your first name and initial, and your full name once you have said you will attend, unless \
+you choose otherwise."""
 keep_link = """
 This page is yours alone. Do keep the link should you wish to change your reply, and \
 kindly don't share it."""
@@ -71,7 +71,7 @@ answers_closed = """
 The time for replies has passed. Do contact the host should anything have changed."""
 change_name = "Amend name"
 data_heading = "Your particulars"
-data_text = "You may download everything we hold about you, or delete it forthwith."
+data_text = "You may download everything we hold about you, save any note the hosts have made, for which do ask them, or delete it all forthwith."
 delete_confirm = "Yes, delete my reply and everything held about me"
 save_link_title = "Do keep your link safe!"
 save_link_text = """
@@ -119,9 +119,10 @@ join_group = "Invited via {group}"
 join_heading = "Kindly confirm your attendance"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-To plan the occasion, we keep your name and whatever you add on your own page. Other \
-guests see your full name on the guest list, which you may change there. Everything is \
-deleted 30 days after the event, and you may delete it yourself at any time."""
+To plan the occasion, we keep your name, whatever you add on your own page and any note \
+the hosts may make. Other guests see your full name on the guest list, which you may \
+change there. Everything is deleted 30 days after the event, and you may delete it \
+yourself at any time."""
 join_button = "I shall attend!"
 
 # Errors and outcomes

@@ -70,8 +70,9 @@ async fn each_role_reaches_only_its_pages(db: PgPool) {
             on(paths::EVENT_BOARD_POSTS, e),
             Role::Organiser,
         ),
-        (Method::GET, on(paths::GUEST, i), Role::Editor),
+        (Method::GET, on(paths::GUEST, i), Role::Viewer),
         (Method::POST, on(paths::GUEST, i), Role::Editor),
+        (Method::POST, on(paths::GUEST_NOTE, i), Role::Organiser),
         (Method::GET, on(paths::GUEST_QR, i), Role::Editor),
         (Method::POST, on(paths::GUEST_DELETE, i), Role::Editor),
         (Method::GET, on(paths::GROUP, g), Role::Editor),
@@ -129,7 +130,7 @@ async fn each_role_reaches_only_its_pages(db: PgPool) {
     // Pages show only what the role may use.
     let viewer = Admin::as_role(db.clone(), Role::Viewer);
     let html = body(viewer.get(&on(paths::EVENT, e)).await).await;
-    assert!(html.contains("Kari") && !html.contains(&on(paths::GUEST, i)));
+    assert!(html.contains("Kari") && html.contains(&on(paths::GUEST, i)));
     assert!(!html.contains("<th>E-mail</th>"));
     for hidden in [
         "guests.csv",
@@ -610,9 +611,14 @@ async fn an_event_gives_a_host_a_role_for_it_alone(db: PgPool) {
         status(&nils, on(paths::EVENT, ours.id)).await,
         StatusCode::OK
     );
+    assert_eq!(
+        status(&nils, on(paths::GUEST, guest.id)).await,
+        StatusCode::OK
+    );
     for path in [
         on(paths::EVENT_INVITATIONS, ours.id),
-        on(paths::GUEST, guest.id),
+        on(paths::GUEST_QR, guest.id),
+        on(paths::GUEST, elsewhere.id),
         on(paths::EVENT, other.id),
     ] {
         assert_eq!(
@@ -622,7 +628,19 @@ async fn an_event_gives_a_host_a_role_for_it_alone(db: PgPool) {
         );
     }
 
-    // Then an editor of it, in place of a viewer: the event's guests and groups too,
+    // As an organiser of it, they write notes on its guests, and on nobody else's.
+    let write = async |id: Uuid| {
+        let response = nils.post(&on(paths::GUEST_NOTE, id), "note=Late").await;
+        response.status()
+    };
+    assert_eq!(write(guest.id).await, StatusCode::FORBIDDEN);
+    admin.post(&access, "user=nils&role=organiser").await;
+    assert_eq!(write(guest.id).await, StatusCode::SEE_OTHER);
+    assert_eq!(rsvp::note(&db, guest.id).await.unwrap(), "Late");
+    assert_eq!(write(elsewhere.id).await, StatusCode::FORBIDDEN);
+    assert_eq!(rsvp::note(&db, elsewhere.id).await.unwrap(), "");
+
+    // Then an editor of it, in place of an organiser: the event's guests and groups too,
     // but not another event's, nor an admin's pages.
     admin.post(&access, "user=nils&role=editor").await;
     for path in [
@@ -655,11 +673,11 @@ async fn an_event_gives_a_host_a_role_for_it_alone(db: PgPool) {
     let per = Admin::as_user(db.clone(), "per", Some(Role::Viewer));
     admin.post(&access, "user=per&role=editor").await;
     assert_eq!(
-        status(&per, on(paths::GUEST, guest.id)).await,
+        status(&per, on(paths::GUEST_QR, guest.id)).await,
         StatusCode::OK
     );
     assert_eq!(
-        status(&per, on(paths::GUEST, elsewhere.id)).await,
+        status(&per, on(paths::GUEST_QR, elsewhere.id)).await,
         StatusCode::FORBIDDEN
     );
     let html = body(per.get(paths::HOME).await).await;

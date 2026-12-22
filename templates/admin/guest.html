@@ -6,6 +6,8 @@
 
 {% block content %}
 {% let a = crate::admin::lang::text() %}
+{% let edit = crate::admin::role::Role::can_edit() %}
+{% let organise = crate::admin::role::Role::can_organise() %}
 {% if saved %}<p class="notice success" role="status">{{ a.saved }}</p>{% endif %}
 <h1>{{ row.name }}</h1>
 <dl class="facts">
@@ -13,10 +15,30 @@
   <div><dt>{{ a.col_people }}</dt><dd>{{ row.party }}</dd></div>
   <div><dt>{{ a.col_source }}</dt><dd>{% if let Some(group_path) = row.group_path %}<a href="{{ group_path }}">{{ row.source }}</a>{% else %}{{ row.source }}{% endif %}</dd></div>
   <div><dt>{{ a.col_guest_list }}</dt><dd>{{ row.listed }}</dd></div>
+  {% if edit %}
   {% if !row.email.is_empty() %}<div><dt>{{ a.col_email }}</dt><dd>{{ row.email }}</dd></div>{% endif %}
   <div><dt>{{ a.col_created }}</dt><dd>{{ row.created }}</dd></div>
+  {% endif %}
   {% if !row.responded.is_empty() %}<div><dt>{{ a.col_answered }}</dt><dd>{{ row.responded }}</dd></div>{% endif %}
 </dl>
+
+{#- For the hosts: the guest never sees it. #}
+{% if organise %}
+<section class="card">
+  <h2>{{ a.col_note }}</h2>
+  <form method="post" action="{{ note_link }}">
+    <label for="note">{{ a.note_label }}</label>
+    <textarea id="note" name="note" rows="3" maxlength="{{ max_note }}">{{ note }}</textarea>
+    <p class="hint">{{ a.note_hint }}</p>
+    <button>{{ a.save_note }}</button>
+  </form>
+</section>
+{% else if !note.is_empty() %}
+<section class="card">
+  <h2>{{ a.col_note }}</h2>
+  <p class="written">{{ note }}</p>
+</section>
+{% endif %}
 
 {% if !answers.is_empty() %}
 <section class="card">
@@ -28,22 +50,25 @@
 </section>
 {% endif %}
 
+{% if let Some(link) = link %}
 <section class="card">
   <h2>{{ a.link }}</h2>
   <p class="hint">{{ a.guest_link_hint }} {{ a.copy_link_hint }}</p>
   <label for="url">{{ a.guest_link }}</label>
   <div class="link-field">
-    <input id="url" type="text" readonly value="{{ url }}">
-    <a href="{{ url }}" target="_blank">{{ a.open_link }}</a>
+    <input id="url" type="text" readonly value="{{ link.url }}">
+    <a href="{{ link.url }}" target="_blank">{{ a.open_link }}</a>
   </div>
-  <div class="qr">{{ qr|safe }}</div>
+  <div class="qr">{{ link.qr|safe }}</div>
   <p><a href="{{ links.qr }}" download>{{ a.qr_download }}</a></p>
   <form method="post" action="{{ links.revoke }}">
     <button class="secondary">{{ a.new_link }}</button>
     <span class="hint">{{ a.new_link_hint }}</span>
   </form>
 </section>
+{% endif %}
 
+{% if edit %}
 <section class="card">
   <h2>{{ a.edit }}</h2>
   <form method="post" action="{{ links.page }}">
@@ -62,4 +87,5 @@
     <button class="danger">{{ a.delete }}</button>
   </form>
 </details>
+{% endif %}
 {% endblock %}

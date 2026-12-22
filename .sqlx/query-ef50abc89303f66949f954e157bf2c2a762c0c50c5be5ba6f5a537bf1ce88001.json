@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update rsvp set host_note = nullif($2, '') where id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ef50abc89303f66949f954e157bf2c2a762c0c50c5be5ba6f5a537bf1ce88001"
+}

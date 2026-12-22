@@ -60,9 +60,9 @@ rsvp_hint = "Got an invitation? Use the link that came with it to answer."
 greeting = "Hello, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-You're invited! To plan the event, we keep your name and what you add here, and delete it \
-all 30 days after. Other guests see your first name and initial, and your full name once \
-you're coming, unless you choose otherwise."""
+You're invited! To plan the event, we keep your name, what you add here and any note the \
+hosts make, and delete it all 30 days after. Other guests see your first name and \
+initial, and your full name once you're coming, unless you choose otherwise."""
 keep_link = "This page is yours. Keep the link to change your answer later, and don't share it."
 # On a phone, the link at the top of the page to the answer's form.
 answer_invitation = "Answer the invitation"
@@ -122,7 +122,7 @@ change_name = "Change name"
 name_once_an_hour = "You can change your name once an hour."
 name_error_busy = "You changed your name less than an hour ago. Try again later."
 data_heading = "Your data"
-data_text = "You can download everything we keep about you, or delete it now."
+data_text = "You can download everything we keep about you, except any note the hosts have made, which you can ask them for, or delete it all now."
 export = "Download (JSON)"
 delete_confirm = "Yes, delete my answer and everything kept about me"
 delete = "Delete"
@@ -268,9 +268,10 @@ join_group = "Invited through {group}"
 join_heading = "Sign up"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-To plan the event, we keep your name and what you add on your own page. Other guests see \
-your full name on the guest list, which you can change there. Everything is deleted 30 \
-days after the event, and you can delete it yourself at any time."""
+To plan the event, we keep your name, what you add on your own page and any note the \
+hosts make. Other guests see your full name on the guest list, which you can change \
+there. Everything is deleted 30 days after the event, and you can delete it yourself at \
+any time."""
 your_name = "Your name"
 join_button = "I'm coming!"
 
@@ -595,9 +596,10 @@ role_viewer = "Viewer"
 role_organiser = "Organiser"
 role_editor = "Editor"
 roles_hint = """
-A viewer sees who's coming, but not their links or e-mail addresses. An organiser also \
-runs the message board, sends reminders and downloads the guest list, still without links \
-or addresses. An editor also invites guests, makes group links and changes the event."""
+A viewer sees who's coming and the hosts' notes on them, but not their links or e-mail \
+addresses. An organiser also writes the notes, runs the message board, sends reminders and \
+downloads the guest list, still without links or addresses. An editor also invites guests, \
+makes group links and changes the event."""
 give_access = "Give access"
 remove_access = "Remove"
 error_user_name = "Give the user name they log in with, on one line and in at most {max} characters."
@@ -612,7 +614,7 @@ create_user = "Create the user"
 role_admin = "Admin"
 role_creator = "Creator"
 role_none = "No role of their own"
-users_roles_hint = "A viewer sees who's coming; an organiser also runs the message boards and sends reminders; an editor also runs the events; a creator also makes new ones, and deletes and gives access to those they made; an admin does that for every event, and makes users. With no role of their own, they see only the events that give them one."
+users_roles_hint = "A viewer sees who's coming and the hosts' notes on them; an organiser also writes the notes, runs the message boards and sends reminders; an editor also runs the events; a creator also makes new ones, and deletes and gives access to those they made; an admin does that for every event, and makes users. With no role of their own, they see only the events that give them one."
 password_hint = "At least 10 characters. Tell them it, and how to reach this page."
 new_password = "New password"
 new_password_hint = "A new password logs them out everywhere."
@@ -690,6 +692,10 @@ max_people = "Max people"
 save = "Save"
 delete = "Delete"
 delete_guest = "Delete {name} and everything stored about them"
+# The hosts' note on a guest, on the guest's page, under the heading col_note.
+note_label = "For the hosts"
+note_hint = "Only the event's hosts see this, not the guest, who may still ask what it says. Don't write about health, diet, faith or the like. Leave it empty to delete it."
+save_note = "Save the note"
 
 # Reminders
 reminders = "Reminders"
@@ -728,6 +734,7 @@ col_group = "Group"
 col_signed_up = "Signed up"
 col_people_each = "People each"
 col_link = "Link"
+col_note = "Note"
 
 # A guest's row
 answer_pending = "no answer"
@@ -749,6 +756,7 @@ error_group_name = "Write the group's name in letters, digits and spaces, with -
 # A line of a batch that needs fixing.
 error_line = "Line {n}: {error}"
 error_no_names = "Enter at least one name."
+error_note = "Keep the note to {max} characters."
 error_confirm_delete = "Tick the box to confirm the deletion."
 error_group_in_use = "People have signed up through this group, so it can't be deleted."
 error_qr_color = "Pick a darker colour, so phones can read the code."

@@ -55,8 +55,8 @@ rsvp_hint = "收到邀請了嗎？請用隨邀請收到的連結回覆。"
 greeting = "{name}，你好！"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-你被邀請囉！為了籌備聚會，我們會儲存你的姓名和你在這裡填寫的內容，並在聚會結束 30 天後全部刪除。其他賓客\
-會看到你的部分姓名；你確認參加後，他們會看到你的全名，除非你另有選擇。"""
+你被邀請囉！為了籌備聚會，我們會儲存你的姓名、你在這裡填寫的內容以及主人可能寫下的備註，並在聚會結束 30 天後全部\
+刪除。其他賓客會看到你的部分姓名；你確認參加後，他們會看到你的全名，除非你另有選擇。"""
 keep_link = "這是你的個人頁面。請保存好連結，以便日後修改回覆，不要分享給別人。"
 # On a phone, the link at the top of the page to the answer's form.
 answer_invitation = "回覆邀請"
@@ -103,7 +103,7 @@ change_name = "修改姓名"
 name_once_an_hour = "姓名每小時只能修改一次。"
 name_error_busy = "你在一小時內已經修改過姓名。請稍後再試。"
 data_heading = "你的資料"
-data_text = "你可以下載我們儲存的所有關於你的資料，也可以立即刪除。"
+data_text = "你可以下載我們儲存的所有關於你的資料（主人可能寫下的備註除外，你可以向主人索取），也可以立即全部刪除。"
 export = "下載（JSON）"
 delete_confirm = "是的，刪除我的回覆以及所有關於我的資料"
 delete = "刪除"
@@ -227,8 +227,8 @@ join_group = "邀請來自：{group}"
 join_heading = "告訴我們你會來"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-為了籌備聚會，我們會儲存你的姓名，以及你之後在自己頁面上填寫的內容。其他賓客會在賓客名單上看到你的全名，你可\
-以在自己的頁面上更改。所有內容會在聚會結束 30 天後刪除，你也可以隨時自行刪除。"""
+為了籌備聚會，我們會儲存你的姓名、你之後在自己頁面上填寫的內容以及主人可能寫下的備註。其他賓客會在賓客名單上看\
+到你的全名，你可以在自己的頁面上更改。所有內容會在聚會結束 30 天後刪除，你也可以隨時自行刪除。"""
 your_name = "你的姓名"
 join_button = "我會參加！"
 
@@ -519,7 +519,7 @@ col_role = "角色"
 role_viewer = "檢視者"
 role_organiser = "組織者"
 role_editor = "編輯者"
-roles_hint = "檢視者能看到誰會來，但看不到他們的連結或電子郵件地址。組織者還能管理留言板、寄送提醒並下載賓客名單，但同樣看不到連結和地址。編輯者還能邀請賓客、建立群組連結並修改活動。"
+roles_hint = "檢視者能看到誰會來以及主人對他們的備註，但看不到他們的連結或電子郵件地址。組織者還能填寫備註、管理留言板、寄送提醒並下載賓客名單，但同樣看不到連結和地址。編輯者還能邀請賓客、建立群組連結並修改活動。"
 give_access = "授予權限"
 remove_access = "移除"
 error_user_name = "請填寫對方登入用的使用者名稱，只佔一行，最多 {max} 個字元。"
@@ -534,7 +534,7 @@ create_user = "建立使用者"
 role_admin = "管理員"
 role_creator = "建立者"
 role_none = "沒有自己的角色"
-users_roles_hint = "檢視者能看到誰會來；組織者還能管理留言板並寄送提醒；編輯者還能管理活動；建立者還能建立新活動，並刪除自己建立的活動、為其授予存取權；管理員可對所有活動這樣做，還能建立使用者。沒有自己的角色的人，只能看到給了他們角色的活動。"
+users_roles_hint = "檢視者能看到誰會來以及主人對他們的備註；組織者還能填寫備註、管理留言板並寄送提醒；編輯者還能管理活動；建立者還能建立新活動，並刪除自己建立的活動、為其授予存取權；管理員可對所有活動這樣做，還能建立使用者。沒有自己的角色的人，只能看到給了他們角色的活動。"
 password_hint = "至少 10 個字元。請把密碼和這個頁面的網址告訴對方。"
 new_password = "新密碼"
 new_password_hint = "設定新密碼會讓對方在所有裝置上登出。"
@@ -611,6 +611,10 @@ max_people = "最多人數"
 save = "儲存"
 delete = "刪除"
 delete_guest = "刪除 {name} 及其所有已儲存的資料"
+# The hosts' note on a guest, on the guest's page, under the heading col_note.
+note_label = "僅供主人查看"
+note_hint = "只有活動的主人能看到，賓客看不到，但賓客可以要求了解其中的內容。請勿寫健康、飲食、信仰等方面的資訊。留空即可刪除備註。"
+save_note = "儲存備註"
 
 # Reminders
 reminders = "提醒"
@@ -649,6 +653,7 @@ col_group = "群組"
 col_signed_up = "已報名"
 col_people_each = "每次人數"
 col_link = "連結"
+col_note = "備註"
 
 # A guest's row
 answer_pending = "未回覆"
@@ -670,6 +675,7 @@ error_group_name = "群組名稱只能使用字母、數字、空格以及 - ' .
 # A line of a batch that needs fixing.
 error_line = "第 {n} 行：{error}"
 error_no_names = "請至少輸入一個姓名。"
+error_note = "備註最多 {max} 個字元。"
 error_confirm_delete = "請勾選方框以確認刪除。"
 error_group_in_use = "已有人透過此群組報名，因此無法刪除。"
 error_qr_color = "請選一個更深的顏色，手機才能辨識 QR 碼。"
