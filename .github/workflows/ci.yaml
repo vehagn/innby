@@ -31,8 +31,19 @@ env:
   KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
 
 jobs:
+  # On both architectures the images are for, as what passes on one may not on the other.
   check:
-    runs-on: ubuntu-24.04
+    strategy:
+      # Whether the other passes too says if a failure is one architecture's own.
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    name: check (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     services:
       postgres:
         image: docker.io/library/postgres:18.7-trixie
@@ -66,7 +77,9 @@ jobs:
       # `test` applies the migrations that `lint` checks the offline query data against,
       # and runs the example games' tests with Node.js.
       - run: just test
+      # Reads the code without running it, so once is enough.
       - run: just lint
+        if: matrix.arch == 'amd64'
 
   chart:
     runs-on: ubuntu-24.04
@@ -172,7 +185,7 @@ jobs:
           binary=target/${{ matrix.target }}/release/innby
           file "$binary" | tee /dev/stderr | grep -q "statically linked"
           "$binary" --version
-      # For the image, and the amd64 one for a release's benchmark.
+      # For the image, and for a release's benchmark.
       - uses: actions/upload-artifact@v7
         with:
           name: innby-${{ matrix.arch }}
@@ -233,13 +246,22 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then also+=("$GITHUB_REF_NAME"); fi
           just push-games "$TAG" "${also[@]}"
 
-  # Each release's binary, as the image has it, under load: every page must answer as it
-  # should and stay within its memory budget. The results are in the run's summary, and
-  # in the release's notes.
+  # Each release's binaries, as the images have them, under load: every page must answer as
+  # it should and stay within its memory budget, on both architectures. The results are in
+  # the run's summary, and in the release's notes.
   bench:
     needs: image
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    name: bench (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     services:
       postgres:
         image: docker.io/library/postgres:18.7-trixie
@@ -259,7 +281,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: innby-amd64
+          name: innby-${{ matrix.arch }}
           path: ${{ runner.temp }}/innby
       - uses: taiki-e/install-action@v2
         with:
@@ -274,12 +296,15 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: bench
-          path: target/bench/results.*
+          name: bench-${{ matrix.arch }}
+          path: |
+            target/bench/results.*
+            target/bench/languages.md
 
   # The GitHub release, once the image and the chart are published and the benchmark
-  # has passed: the notes `just release` wrote in the tag's message, how to get this
-  # version, and the benchmark's results with how far each language is translated.
+  # has passed on both architectures: the notes `just release` wrote in the tag's message,
+  # how to get this version, both benchmarks' results, and how far each language is
+  # translated.
   release:
     needs: [bench, chart-publish]
     if: startsWith(github.ref, 'refs/tags/v')
@@ -293,8 +318,8 @@ jobs:
         run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
       - uses: actions/download-artifact@v8
         with:
-          name: bench
-          path: bench
+          pattern: bench-*
+          path: results
       - name: Write the notes
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -309,7 +334,12 @@ jobs:
             echo "- Example games: \`$image-games:$GITHUB_REF_NAME\`"
             echo "- Chart: \`helm install innby oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts/innby --version $version\`"
             echo
-            cat bench/results.md
+            cat results/bench-amd64/results.md
+            echo
+            cat results/bench-arm64/results.md
+            echo
+            # The same from both.
+            cat results/bench-amd64/languages.md
           } > notes.md
           cat notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the release

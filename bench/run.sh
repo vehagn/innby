@@ -11,7 +11,8 @@
 # `innby serve` (BENCH_SERVE_BUDGET_MIB) and 88 MiB for `innby admin`
 # (BENCH_ADMIN_BUDGET_MIB). The admin's peak includes a login's 19 MiB argon2 check. Speed is reported, not
 # checked, since it depends on the machine. The results are in target/bench/results.md,
-# with how far each language is translated (`innby languages`) below them.
+# and how far each language is translated (`innby languages`) in languages.md beside it:
+# that's the same on every machine, so a release has it once.
 set -euo pipefail
 
 binary=${1:?usage: bench/run.sh BINARY}
@@ -149,10 +150,11 @@ for process in serve admin; do
   fi
 done
 
+case "$(uname -m)" in x86_64) arch=amd64 ;; *) arch=arm64 ;; esac
 {
-  echo "## Benchmark of $("$binary" --version)"
+  echo "## Benchmark on $arch"
   echo
-  echo "$(date -u +%F), on $(nproc) CPUs, $(uname -m). Each page for $duration: $concurrency requests at once on the site, $admin_concurrency on the admin UI."
+  echo "$("$binary" --version), run on $(date -u +%F) with $(nproc) CPUs. Each page for $duration: $concurrency requests at once on the site, $admin_concurrency on the admin UI."
   echo
   echo "| Page | Requests/s | Median | Slowest 1% | Answered as it should | Peak memory so far |"
   echo "|---|---:|---:|---:|---:|---:|"
@@ -163,15 +165,18 @@ done
   printf '%s' "$memory_rows"
   echo
   echo "Budgets: the chart's memory limit for each, less 8 MiB."
-  echo
-  echo "### Languages"
+} > "$out/results.md"
+{
+  echo "## Languages"
   echo
   echo "How far each language module is translated: the texts its own file has, of those English, the base, has. The rest come from its fallbacks, so a variant is whole at a low count."
   echo
   "$binary" languages 2>/dev/null
-} > "$out/results.md"
+} > "$out/languages.md"
 rm -f "$out/run.json"
 cat "$out/results.md"
+echo
+cat "$out/languages.md"
 
 if (( failed )); then echo "A page answered other than it should." >&2; fi
 exit $(( over || failed ))

@@ -84,7 +84,8 @@ limit for it less 8 MiB: 56 MiB for `innby serve` (`BENCH_SERVE_BUDGET_MIB`) and
 for `innby admin` (`BENCH_ADMIN_BUDGET_MIB`), whose peak includes a login's 19 MiB
 password check. The table shows each process's peak after every page, so a jump points
 at its page. Speed is reported, not checked, since it depends on the machine. The table is in
-`target/bench/results.md`; `just bench path/to/innby` benchmarks another binary.
+`target/bench/results.md`, with how far each language is translated in `languages.md`
+beside it; `just bench path/to/innby` benchmarks another binary.
 
 ## Find your way in the code
 
@@ -192,8 +193,10 @@ responses.
 
 - **CI** (`.github/workflows/ci.yaml`) runs `just test` and `just lint` against Postgres,
   and `just chart`, on every push and pull request. On a release it also runs `just
-  bench` on the amd64 binary the image holds, with the results in the run's summary and
-  the release's notes.
+  bench` on the binaries the images hold, with the results in the run's summary and the
+  release's notes. The tests and the benchmark run on amd64 and on arm64, at the same
+  time and each on a runner of its own; the lints and the chart are the same on both, so
+  they run once.
 - **Images:** on every push, CI builds static binaries for amd64 and arm64 (`just
   build`, which is `cargo zigbuild`), at the same time and each on a runner of its own
   architecture, so both are run before they're published. `just pack` then puts each
@@ -209,12 +212,12 @@ responses.
   and makes a signed tag whose message is the release's notes: the changes since the
   last release, a line a commit, opened in your editor to tidy before it's signed. It
   then pushes. CI publishes the image as `:v0.3.0` and the chart as
-  `oci://ghcr.io/vehagn/charts/innby` version `0.3.0`, benchmarks the binary, and makes
-  the [GitHub release](https://github.com/vehagn/innby/releases) from the tag's notes,
-  how to get the version, and the benchmark's results with how far each language is
+  `oci://ghcr.io/vehagn/charts/innby` version `0.3.0`, benchmarks both binaries, and
+  makes the [GitHub release](https://github.com/vehagn/innby/releases) from the tag's
+  notes, how to get the version, both benchmarks' results, and how far each language is
   translated. The release comes last, so one that's there has its image and chart, and
-  passed the benchmark. A version with a suffix, such as `1.0.0-rc.1`, is marked a
-  pre-release.
+  passed the benchmark on both architectures. A version with a suffix, such as
+  `1.0.0-rc.1`, is marked a pre-release.
 - **A local copy of the published image:** on your machine (not in the dev container),
   `just up` runs it with [`compose.yaml`](../compose.yaml), Postgres and Mailpit, on the
   same ports; `just up v0.3.0` runs a given release, and `just down` stops it. To run
