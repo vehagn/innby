@@ -278,7 +278,12 @@ release version:
 # with no build tool. `just up <tag>` on the host loads and runs it.
 [doc("Build the images into target/oci")]
 [group("release")]
-image tag="dev": build
+image tag="dev": build (pack tag)
+
+# Packs the binaries `just build` has left in the target directory; CI does this with
+# those it built on a runner for each architecture
+[private]
+pack tag="dev":
     @bash scripts/image.sh "{{ tag }}" "{{ image }}" "{{ revision }}" "{{ oci_dir }}" "{{ target_dir }}"
 
 [doc("Seal deploy/secrets.env with the cluster's key into deploy/sealed-secrets.yaml")]
@@ -340,11 +345,11 @@ games:
 migrate:
     sqlx migrate run
 
-# Build static musl release binaries for amd64 and arm64 (offline, from .sqlx/)
+# Build static musl release binaries (offline, from .sqlx/), for amd64 and arm64 or the
+# targets given
 [private]
-build:
-    SQLX_OFFLINE=true cargo zigbuild --locked --release \
-      --target x86_64-unknown-linux-musl --target aarch64-unknown-linux-musl
+build *targets="x86_64-unknown-linux-musl aarch64-unknown-linux-musl":
+    SQLX_OFFLINE=true cargo zigbuild --locked --release {{ prepend("--target ", targets) }}
 
 # The example games' image: games/, with the Rust games built, on Google's distroless
 # Node.js, as its own layer. Like Innby's, no Containerfile or build tool: skopeo fetches

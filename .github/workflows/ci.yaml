@@ -23,7 +23,8 @@ env:
   OHA_VERSION: 1.17.0
   NODE_VERSION: 26.15.0
   ZIG_VERSION: 0.17.1
-  ZIG_SHA256: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+  ZIG_SHA256_X86_64: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+  ZIG_SHA256_AARCH64: a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
   HELM_VERSION: 4.3.3
   HELM_SHA256: 6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656
   KUBECONFORM_VERSION: 0.8.0
@@ -127,13 +128,21 @@ jobs:
           echo "$GITHUB_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           helm push chart/innby-*.tgz "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
 
-  image:
+  # The binaries the images hold, each on a runner of its own architecture, at once.
+  build:
     needs: check
     if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
       - name: Install the Rust toolchain from rust-toolchain.toml
@@ -142,31 +151,66 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: just@${{ env.JUST_VERSION }},cargo-zigbuild@${{ env.CARGO_ZIGBUILD_VERSION }}
+      # Not for crossing over: zig brings the musl libc and the C compiler for it.
       - name: Install zig
         run: |
+          arch=$(uname -m)
+          case "$arch" in
+            x86_64) sha=$ZIG_SHA256_X86_64 ;;
+            aarch64) sha=$ZIG_SHA256_AARCH64 ;;
+          esac
           curl -fsSL -o "$RUNNER_TEMP/zig.tar.xz" \
-            "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
-          echo "${ZIG_SHA256}  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
+            "https://ziglang.org/download/${ZIG_VERSION}/zig-$arch-linux-${ZIG_VERSION}.tar.xz"
+          echo "$sha  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/zig"
           tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP/zig" --strip-components=1
           echo "$RUNNER_TEMP/zig" >> "$GITHUB_PATH"
-      - name: Build the amd64 and arm64 images as an OCI layout
-        id: build
+      - name: Build the ${{ matrix.arch }} binary
+        run: just build ${{ matrix.target }}
+      - name: Smoke-test the binary
+        run: |
+          binary=target/${{ matrix.target }}/release/innby
+          file "$binary" | tee /dev/stderr | grep -q "statically linked"
+          "$binary" --version
+      # For the image, and the amd64 one for a release's benchmark.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: innby-${{ matrix.arch }}
+          path: target/${{ matrix.target }}/release/innby
+
+  image:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      # For the example games' WebAssembly; Innby itself is built by now.
+      - name: Install the Rust toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+      # Each where its build left it, which is where `just pack` looks.
+      - uses: actions/download-artifact@v8
+        with:
+          name: innby-amd64
+          path: target/x86_64-unknown-linux-musl/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: innby-arm64
+          path: target/aarch64-unknown-linux-musl/release
+      - name: Pack the amd64 and arm64 images as an OCI layout
+        id: pack
         run: |
           tag="sha-${GITHUB_SHA::12}"
-          INNBY_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}" just image "$tag"
+          INNBY_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}" just pack "$tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - name: Smoke-test the binaries
-        run: |
-          for target in x86_64 aarch64; do
-            file "target/$target-unknown-linux-musl/release/innby" | tee /dev/stderr \
-              | grep -q "statically linked"
-          done
-          file target/aarch64-unknown-linux-musl/release/innby | grep -q "ARM aarch64"
-          target/x86_64-unknown-linux-musl/release/innby --version
       - name: Push the OCI index to GHCR
         env:
-          TAG: ${{ steps.build.outputs.tag }}
+          TAG: ${{ steps.pack.outputs.tag }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GITHUB_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
@@ -180,7 +224,7 @@ jobs:
       # The example games, for the chart's `games`, tagged as Innby's image is.
       - name: Build and push the example games' image
         env:
-          TAG: ${{ steps.build.outputs.tag }}
+          TAG: ${{ steps.pack.outputs.tag }}
         run: |
           export INNBY_GAMES_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-games"
           just games-image "$TAG"
@@ -188,12 +232,6 @@ jobs:
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then also+=(latest); fi
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then also+=("$GITHUB_REF_NAME"); fi
           just push-games "$TAG" "${also[@]}"
-      - name: Keep the amd64 binary for the benchmark
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v7
-        with:
-          name: innby-amd64
-          path: target/x86_64-unknown-linux-musl/release/innby
 
   # Each release's binary, as the image has it, under load: every page must answer as it
   # should and stay within its memory budget. The results are in the run's summary, and

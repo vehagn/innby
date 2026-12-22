@@ -194,12 +194,13 @@ responses.
   and `just chart`, on every push and pull request. On a release it also runs `just
   bench` on the amd64 binary the image holds, with the results in the run's summary and
   the release's notes.
-- **Images:** on every push, CI builds static binaries for amd64 and arm64
-  (`cargo zigbuild`) and `just image` packs each into an image holding nothing else: no
-  shell, no CA bundle, no tzdata, all of which are compiled in. They're pushed to
-  `ghcr.io/vehagn/innby` as one multi-arch image, tagged `sha-<commit>`, `latest` from
-  `main`, and the version for a release. The packing lives in `scripts/image.sh`;
-  `just image` keeps the build and its arguments together.
+- **Images:** on every push, CI builds static binaries for amd64 and arm64 (`just
+  build`, which is `cargo zigbuild`), at the same time and each on a runner of its own
+  architecture, so both are run before they're published. `just pack` then puts each
+  into an image holding nothing else: no shell, no CA bundle, no tzdata, all of which
+  are compiled in. They're pushed to `ghcr.io/vehagn/innby` as one multi-arch image,
+  tagged `sha-<commit>`, `latest` from `main`, and the version for a release. The
+  packing lives in `scripts/image.sh`; `just image` does both halves on one machine.
 - **The example games' image:** CI also builds `ghcr.io/vehagn/innby-games` with the
   same tags (`just games-image`): `games/` on Google's distroless Node.js, for the
   chart's `games`. `scripts/games-image.sh` adds that layer; the two builders share
