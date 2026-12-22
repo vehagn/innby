@@ -103,7 +103,7 @@ pub fn compose(
     }
     // For their calendar, as their page offers it to those coming.
     let calendar = (about_event && rsvp.response == Response::Attending)
-        .then(|| calendar::file(id, lang, &config.base_url));
+        .then(|| calendar::file(id, lang, &config.base_url, None));
     let mut body = fill(&text.body, &values);
     if calendar.is_some() {
         body = format!("{body}\n\n{}", t.mail.calendar_attached);

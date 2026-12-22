@@ -49,6 +49,10 @@ changed_notice = "The time or place has changed since you replied. Kindly check 
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = "A file with the time and place for your phone's or computer's calendar. Should the plans change, add it again."
 add_to_calendar = "Add to my calendar"
+calendar_heading = "Your calendar"
+calendar_with_link_text = "The calendar beside the time gives you the event alone. This file has the link to your invitation as well, so it's to hand in your calendar. Anyone who sees your calendar could then open your invitation and change your reply, so do only add it to a calendar of your own."
+calendar_with_link = "Add with the link"
+calendar_link = "Your invitation, to see who's coming or change your reply: {link}"
 saved = "Splendid, all saved."
 your_answer = "Your reply: {answer}"
 answer_pending = "Not yet replied"

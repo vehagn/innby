@@ -82,6 +82,10 @@ open_answers_hint = "Bare vertskapet ser disse svarene, ikke andre gjester. Ikke
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = "En fil med tid og sted til kalenderen på telefonen eller datamaskinen. Endres planene, legger du den til på nytt."
 add_to_calendar = "Legg til i kalenderen"
+calendar_heading = "Kalenderen din"
+calendar_with_link_text = "Kalenderikonet ved tidspunktet gir deg bare arrangementet. Denne filen har også lenken til invitasjonen din, så du har den for hånden i kalenderen. Da kan alle som ser kalenderen din åpne invitasjonen og endre svaret ditt, så legg den bare i en kalender som er din alene."
+calendar_with_link = "Legg til med lenken"
+calendar_link = "Invitasjonen din, for å se hvem som kommer eller endre svaret: {link}"
 show_on_map = "Vis på kart"
 map_hint = "Søker etter adressen på OpenStreetMap, et annet nettsted. Ikke noe annet sendes med."
 map_hint_app = "Søker etter adressen i kartappen på telefonen."

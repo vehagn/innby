@@ -86,6 +86,13 @@ pub struct Messages {
     pub open_answers_hint: String,
     pub calendar_hint: String,
     pub add_to_calendar: String,
+    /// The file with the link to the guest's page, on Update answer: its heading, what
+    /// it is, and the link to it.
+    pub calendar_heading: String,
+    pub calendar_with_link_text: String,
+    pub calendar_with_link: String,
+    /// In that file, after the event's own text: "{link}" to the guest's page.
+    pub calendar_link: String,
     /// The link beside where the event is, and what it does, in a tooltip.
     pub show_on_map: String,
     pub map_hint: String,

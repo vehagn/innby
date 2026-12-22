@@ -11,6 +11,8 @@ fn event(details: crate::db::event::Details) -> Event {
     }
 }
 
+const PAGE: &str = "https://fest.example.com/r/abc?lang=en";
+
 fn now() -> Timestamp {
     "2054-11-01T12:00:00Z".parse().unwrap()
 }
@@ -21,7 +23,7 @@ fn holds_the_event_alone_in_utc() {
     party
         .description
         .set(Lang::EN, "Welcome!\nDinner at 8; dress: smart, please.");
-    let file = ics(&event(party), Lang::EN, "fest.example.com", now());
+    let file = ics(&event(party), Lang::EN, "fest.example.com", None, now());
     let lines: Vec<_> = file.split("\r\n").collect();
     assert_eq!(
         lines,
@@ -48,9 +50,42 @@ fn holds_the_event_alone_in_utc() {
     // In Bokmål, the event's own title, and its end when it has one.
     let mut details = details();
     details.ends_at = Some(crate::testing::oslo(2054, 12, 13, 1, 0));
-    let file = ics(&event(details), Lang::NB, "fest.example.com", now());
+    let file = ics(&event(details), Lang::NB, "fest.example.com", None, now());
     assert!(file.contains("\r\nSUMMARY:Julebord\r\n"), "{file}");
     assert!(file.contains("\r\nDTEND:20541213T000000Z\r\n"), "{file}");
+}
+
+#[test]
+fn holds_the_way_back_if_the_guest_asks() {
+    let mut party = details();
+    party.description.set(Lang::EN, "Welcome!");
+    let file = ics(
+        &event(party),
+        Lang::EN,
+        "fest.example.com",
+        Some(PAGE),
+        now(),
+    );
+    let unfolded = file.replace("\r\n ", "");
+    assert!(
+        unfolded.contains(&format!(
+            "\r\nDESCRIPTION:Welcome!\\n\\nYour invitation\\, to see who's coming or change \
+             your answer: {PAGE}\r\nURL:{PAGE}\r\n"
+        )),
+        "{unfolded}"
+    );
+    // In Bokmål, after the event's own text there.
+    let file = ics(
+        &event(details()),
+        Lang::NB,
+        "fest.example.com",
+        Some(PAGE),
+        now(),
+    );
+    assert!(
+        file.contains("\r\nDESCRIPTION:Velkommen!\\n\\nInvitasjonen din\\, for å se"),
+        "{file}"
+    );
 }
 
 #[test]

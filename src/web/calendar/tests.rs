@@ -45,6 +45,18 @@ async fn a_guest_who_is_coming_can_add_the_event_to_their_calendar(db: PgPool) {
     // Nothing of the guest's.
     assert!(!file.contains("Kari") && !file.contains(&link), "{file}");
 
+    // Unless they ask for the way back to their page, as Update answer offers it.
+    let you = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
+    let with_link = format!("{calendar}&link=yes");
+    assert!(you.contains(&escape(&with_link)), "{you}");
+    let file = body(site.get(&with_link).await).await;
+    let unfolded = file.replace("\r\n ", "");
+    assert!(
+        unfolded.contains(&format!("/r/{link}?lang=en\r\nURL:")),
+        "{unfolded}"
+    );
+    assert!(!file.contains("Kari"), "{file}");
+
     // A link that doesn't work gets nothing.
     let response = site.get("/r/wrong-code/event.ics").await;
     assert_eq!(response.status(), StatusCode::NOT_FOUND);

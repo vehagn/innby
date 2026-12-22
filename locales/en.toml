@@ -86,6 +86,12 @@ calendar_hint = """
 A file with the time and place, for the calendar on your phone or computer. If the plans \
 change, add it again."""
 add_to_calendar = "Add to calendar"
+# The calendar file with the link to the guest's page, on Update answer, for a guest
+# who's coming; and in the file, below the event's own text.
+calendar_heading = "Your calendar"
+calendar_with_link_text = "The calendar icon by the time gives you the event alone. This file has the link to your invitation in it too, so it's at hand in your calendar. Anyone who sees your calendar can then open your invitation and change your answer, so only add it to a calendar that's yours alone."
+calendar_with_link = "Add with the link"
+calendar_link = "Your invitation, to see who's coming or change your answer: {link}"
 # The link to a map beside where the event is, and its tooltip.
 show_on_map = "Show on a map"
 map_hint = "Searches for the address on OpenStreetMap, another website. Nothing else is passed on."

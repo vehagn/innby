@@ -78,6 +78,10 @@ open_answers_hint = "只有主人能看到这些回答，其他宾客看不到�
 # The event for the guest's own calendar, once they're coming: a button and a hint.
 calendar_hint = "一个包含时间和地点的文件，可加入手机或电脑的日历。如安排有变，请重新添加。"
 add_to_calendar = "添加到我的日历"
+calendar_heading = "你的日历"
+calendar_with_link_text = "时间旁的日历图标只提供活动本身。这个文件还包含你的邀请链接，方便你在日历中打开。这样，任何能看到你日历的人都能打开你的邀请并更改回复，所以请只把它加入只属于你的日历。"
+calendar_with_link = "连同链接添加"
+calendar_link = "你的邀请，可查看谁会来或更改回复：{link}"
 show_on_map = "在地图上查看"
 map_hint = "在另一个网站 OpenStreetMap 上搜索该地址，不会传送其他信息。"
 map_hint_app = "在手机的地图应用中搜索该地址。"

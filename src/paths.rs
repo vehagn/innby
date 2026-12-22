@@ -224,6 +224,8 @@ pub struct GuestLinks {
     pub withdraw: String,
     /// The event as a calendar file, in the guest's language.
     pub calendar: String,
+    /// The same with the link to the guest's page in it.
+    pub calendar_with_link: String,
     pub remember: String,
     pub forget: String,
 }
@@ -245,6 +247,7 @@ impl GuestLinks {
             you: at(RSVP_YOU),
             withdraw: at(RSVP_WITHDRAW),
             calendar: at(RSVP_CALENDAR),
+            calendar_with_link: format!("{}&link=yes", at(RSVP_CALENDAR)),
             remember: at(RSVP_REMEMBER),
             forget: at(RSVP_FORGET),
         }

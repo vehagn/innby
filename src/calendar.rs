@@ -1,14 +1,19 @@
 //! An event as a calendar file (iCalendar, RFC 5545): the guest's page offers it to
 //! those coming (`web::calendar`), and reminders to them carry it. It holds the event
 //! alone, as everyone invited sees it, and nothing about the guest: not their name, nor
-//! their link, which would let whoever sees their calendar answer for them.
+//! unless they ask for it their link, which would let whoever sees their calendar answer
+//! for them. A guest who keeps their calendar to themselves may want the way back to
+//! their page in it, so the Update answer tab offers the file with the link too.
 //!
 //! A file, rather than a link to a calendar service, sends nothing to anyone else, and
 //! needs no JavaScript: phones, computers and mail apps open it in their calendar.
 
 use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 
-use crate::{db::event::Event, i18n::Lang};
+use crate::{
+    db::event::Event,
+    i18n::{Lang, fill},
+};
 
 /// How long an event with no set end lasts in a calendar.
 pub const UNSET_LENGTH: SignedDuration = SignedDuration::from_hours(3);
@@ -16,9 +21,10 @@ pub const UNSET_LENGTH: SignedDuration = SignedDuration::from_hours(3);
 /// Its media type.
 pub const CONTENT_TYPE: &str = "text/calendar; charset=utf-8";
 
-/// The file for the site at `base_url`, in `lang`.
-pub fn file(event: &Event, lang: Lang, base_url: &str) -> String {
-    ics(event, lang, host(base_url), Timestamp::now())
+/// The file for the site at `base_url`, in `lang`, with the link to the guest's `page`
+/// if they asked for it.
+pub fn file(event: &Event, lang: Lang, base_url: &str, page: Option<&str>) -> String {
+    ics(event, lang, host(base_url), page, Timestamp::now())
 }
 
 /// The site's host, which makes the event's id unique among everyone's calendars.
@@ -31,7 +37,7 @@ fn host(base_url: &str) -> &str {
 
 /// The calendar file: one event, its times in UTC, which every calendar shows in its own
 /// zone.
-fn ics(event: &Event, lang: Lang, host: &str, now: Timestamp) -> String {
+fn ics(event: &Event, lang: Lang, host: &str, page: Option<&str>, now: Timestamp) -> String {
     let details = &event.details;
     let starts = details.starts_at.timestamp();
     let ends = details
@@ -56,9 +62,19 @@ fn ics(event: &Event, lang: Lang, host: &str, now: Timestamp) -> String {
     if !details.location.is_empty() {
         lines.push(format!("LOCATION:{}", text(&details.location)));
     }
-    let description = details.description(lang);
+    // The link after the event's text, which every calendar shows; and as its URL,
+    // which some show as a link of its own.
+    let link = page.map(|page| fill(&lang.messages().calendar_link, &[("link", &page)]));
+    let description = match (details.description(lang), link) {
+        (description, None) => description.to_owned(),
+        ("", Some(link)) => link,
+        (description, Some(link)) => format!("{description}\n\n{link}"),
+    };
     if !description.is_empty() {
-        lines.push(format!("DESCRIPTION:{}", text(description)));
+        lines.push(format!("DESCRIPTION:{}", text(&description)));
+    }
+    if let Some(page) = page {
+        lines.push(format!("URL:{page}"));
     }
     lines.extend(["END:VEVENT".to_owned(), "END:VCALENDAR".to_owned()]);
     lines.iter().map(|line| fold(line)).collect()

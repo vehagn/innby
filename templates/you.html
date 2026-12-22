@@ -48,6 +48,16 @@
 </section>
 {% endif %}
 
+{#- The file the Event tab offers holds the event alone; this one the way back here too,
+    for a guest who chooses it, knowing who sees their calendar. #}
+{% if attending %}
+<section class="card" aria-labelledby="calendar-heading">
+  <h2 id="calendar-heading">{{ t.calendar_heading }}</h2>
+  <p>{{ t.calendar_with_link_text }}</p>
+  <p><a class="button secondary" href="{{ links.calendar_with_link }}" rel="nofollow">{{ t.calendar_with_link }}</a></p>
+</section>
+{% endif %}
+
 <section class="card" aria-labelledby="email-heading">
   <h2 id="email-heading">{{ t.email_heading }}</h2>
   {% match rsvp.email %}
