@@ -1,8 +1,9 @@
 // Snake's page: draws the board, and plays rounds with ../lib/client.js.
-import { controls, guest, play, scores, showScores } from "../lib/client.js";
+import { controls, guest, play, scores, showScores, wayBack } from "../lib/client.js";
 import * as logic from "./logic.js";
 
 const who = guest();
+wayBack(document.getElementById("back"));
 const board = document.getElementById("board");
 const paint = board.getContext("2d");
 const cell = board.width / logic.WIDTH;

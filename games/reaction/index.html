@@ -11,6 +11,8 @@
   <title>Reaction</title>
   <style>
     body { margin: 0 auto; max-width: 32rem; padding: 1.5rem 1rem; font: 1rem/1.5 system-ui, sans-serif; background: #f6f4ef; color: #1d1b16; }
+    #back { min-height: 2.75rem; margin-top: -1.25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+    h1 { margin: 0; line-height: 1.2; }
     #pad { display: grid; place-items: center; height: 12rem; border-radius: 0.75rem; background: #3d5a80; color: #fff; font-size: 1.4rem; cursor: pointer; user-select: none; }
     #pad.wait { background: #b23a48; }
     #pad.go { background: #2a9d4b; }
@@ -21,6 +23,7 @@
   </style>
 </head>
 <body>
+  <button id="back" type="button" hidden>← Back to the event</button>
   <h1>Reaction</h1>
   <p>Click the box, wait for green, then click again as fast as you can.</p>
   <div id="pad" role="button" tabindex="0">Click to start</div>
@@ -33,15 +36,25 @@
     const GAME = "reaction";
     // Innby's address and the guest's token come in the fragment, which isn't sent to
     // any server. Take them out of the address bar, so a bookmark or a shared link of
-    // this page doesn't carry the token.
+    // this page doesn't carry the token, and keep with this page's place in the history
+    // that the player came from Innby, so a reload still shows them the way back.
     const params = new URLSearchParams(location.hash.slice(1));
-    history.replaceState(null, "", location.pathname + location.search);
+    if (location.hash) {
+      history.replaceState({ fromInnby: params.has("token") }, "", location.pathname + location.search);
+    }
     const innby = params.get("innby");
     const token = params.get("token");
     const lang = params.get("lang") || "en";
     const api = innby && token
       ? `${innby}/api/games/${GAME}/scores?lang=${encodeURIComponent(lang)}`
       : null;
+
+    // Back to the event, for a player who came from it. That page's address is the
+    // guest's personal link, which a game is never told, so this goes back in the
+    // browser's history. Opened directly, or in a tab of its own, there's no way back.
+    const back = document.getElementById("back");
+    back.hidden = !(history.state?.fromInnby && history.length > 1);
+    back.addEventListener("click", () => history.back());
 
     const pad = document.getElementById("pad");
     const result = document.getElementById("result");

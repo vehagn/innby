@@ -30,6 +30,7 @@ body {
 
 h1 {
   margin: 0 0 0.25rem;
+  line-height: 1.2;
 }
 
 canvas {
@@ -58,6 +59,17 @@ button {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* The way back to the event: at the very top, a finger's size, and away from the board and
+   the buttons a round is played with, so it isn't hit in one. It reaches into the page's
+   top padding, since those buttons barely fit on a phone's screen as it is. */
+.back {
+  min-height: 2.75rem;
+  margin-top: -1.25rem;
+  padding: 0;
+  background: none;
+  color: inherit;
 }
 
 .pad {

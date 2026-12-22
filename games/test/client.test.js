@@ -1,8 +1,9 @@
 // The real client and pages must finish failed rounds too, without a browser or a clock.
 import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
 import { describe, test } from "node:test";
 
-import { play } from "../lib/client.js";
+import { play, wayBack } from "../lib/client.js";
 import * as balloon from "../balloon/logic.js";
 import * as snake from "../snake/logic.js";
 import * as spot from "../spot/logic.js";
@@ -157,7 +158,7 @@ function pageBrowser(t, game, logic) {
       .map((name) => [name, t.mock.fn()]),
   );
   const elements = Object.fromEntries(
-    ["score", "level", "lines", "round", "reward", "result", "note", "scores", "sound"].map((id) => [id, target(t)]),
+    ["back", "score", "level", "lines", "round", "reward", "result", "note", "scores", "sound"].map((id) => [id, target(t)]),
   );
   elements.start = target(t, { textContent: "Start", blur: t.mock.fn() });
   // A canvas the size the rules give it, or Spot the guest's, whose rules know no pixels;
@@ -176,7 +177,15 @@ function pageBrowser(t, game, logic) {
     insertCell: t.mock.fn(() => ({ textContent: "" })),
   }));
   const buttons = logic.MOVES.map((move) => target(t, { dataset: { move } }));
-  const history = { replaceState: t.mock.fn() };
+  // As when the player came by a link from Innby's page.
+  const history = {
+    length: 2,
+    state: null,
+    replaceState: t.mock.fn((state) => {
+      history.state = state;
+    }),
+    back: t.mock.fn(),
+  };
   globals(t, {
     location: { hash: `#${new URLSearchParams(who)}`, pathname: `/${game}/`, search: "?test=1" },
     history,
@@ -322,6 +331,33 @@ describe("the game client and its pages", { concurrency: false }, () => {
     });
   }
 
+  for (const [arrival, state, length, hidden] of [
+    ["who came from Innby", { fromInnby: true }, 2, false],
+    ["who opened the game directly", null, 2, true],
+    ["who came with no token", { fromInnby: false }, 2, true],
+    ["with the game in a tab of its own", { fromInnby: true }, 1, true],
+  ]) {
+    test(`the button back is ${hidden ? "hidden from" : "shown to"} a player ${arrival}`, (t) => {
+      globals(t, { history: { state, length, back: t.mock.fn() } });
+      const button = target(t, { hidden: true });
+      wayBack(button);
+      assert.equal(button.hidden, hidden);
+    });
+  }
+
+  test("every game's page has a button back to the event, hidden until it's known to lead there", async () => {
+    const root = new URL("../", import.meta.url);
+    const pages = [];
+    for (const entry of await readdir(root, { withFileTypes: true })) {
+      const page = await readFile(new URL(`${entry.name}/index.html`, root), "utf8").catch(() => null);
+      if (page) pages.push([entry.name, page]);
+    }
+    assert.ok(pages.length >= 5);
+    for (const [game, page] of pages) {
+      assert.match(page, /<button id="back"[^>]* hidden>← Back to the event<\/button>/, game);
+    }
+  });
+
   for (const [game, logic, key, move, pointer] of [
     ["snake", snake, "ArrowRight", "right"],
     ["tetris", tetris, " ", "drop"],
@@ -335,7 +371,10 @@ describe("the game client and its pages", { concurrency: false }, () => {
       const browser = pageBrowser(t, game, logic);
       await import(`../${game}/page.js?client-test=${game}`);
       const { start, result, note, board } = browser.elements;
-      assert.deepEqual(browser.history.replaceState.mock.calls[0].arguments, [null, "", `/${game}/?test=1`]);
+      assert.deepEqual(browser.history.replaceState.mock.calls[0].arguments, [{ fromInnby: true }, "", `/${game}/?test=1`]);
+      assert.equal(browser.elements.back.hidden, false, "a player from Innby must see the way back");
+      browser.elements.back.dispatch("click");
+      assert.equal(browser.history.back.mock.callCount(), 1);
       assert.equal(clock.requests.length, 1);
       assert.equal(clock.requests[0].url, `api/scores?lang=${who.lang}`);
       assert.equal(clock.requests[0].options.headers.Authorization, `Bearer ${who.token}`);

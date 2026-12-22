@@ -2,7 +2,7 @@
 // board into the guest under it, and plays games with ../lib/client.js. The guests are
 // drawn here, with the canvas's own shapes, so nothing is loaded from anywhere; the music
 // and sounds are made in ./sound.js, from the same states that are drawn.
-import { guest, play, scores, showScores } from "../lib/client.js";
+import { guest, play, scores, showScores, wayBack } from "../lib/client.js";
 import * as logic from "./logic.js";
 import { sound } from "./sound.js";
 
@@ -28,6 +28,7 @@ const FOUND = "#2a7d6f";
 const FLASH_TICKS = 6;
 
 const who = guest();
+wayBack(document.getElementById("back"));
 const board = document.getElementById("board");
 const paint = board.getContext("2d");
 // The crowd is a square as wide as the board; the strip left above it says who's wanted.

@@ -1,6 +1,6 @@
-// What a game's page needs, in the browser: the guest's token from the address, rounds
-// from the game's server, a steady tick, the moves made, and the high score table. See
-// docs/games.md; snake/, tetris/, balloon/ and spot/ use it.
+// What a game's page needs, in the browser: the guest's token from the address, the way
+// back to the event, rounds from the game's server, a steady tick, the moves made, and the
+// high score table. See docs/games.md; snake/, tetris/, balloon/ and spot/ use it.
 /**
  * The guest's score token and language, from the fragment Innby's link put them in.
  * They're taken out of the address bar, so a bookmark or a link to this page doesn't
@@ -8,8 +8,24 @@
  */
 export function guest() {
   const params = new URLSearchParams(location.hash.slice(1));
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  // That the player came from Innby is kept with this page's place in the history, so
+  // `wayBack` still knows it after a reload.
+  if (location.hash) {
+    history.replaceState({ fromInnby: params.has("token") }, "", location.pathname + location.search);
+  }
   return { token: params.get("token"), lang: params.get("lang") || "en" };
+}
+
+/**
+ * Shows the button back to the event, to a player who came from it; call `guest` first.
+ * The page they came from has the guest's personal link for an address, which a game is
+ * never told, so the button goes back in the browser's history, which needn't tell it.
+ * Without anything to go back to, as when the game was opened directly or in a tab of its
+ * own, the button stays hidden.
+ */
+export function wayBack(button) {
+  button.hidden = !(history.state?.fromInnby && history.length > 1);
+  button.addEventListener("click", () => history.back());
 }
 
 /** Calls the game's own server, under ./api/. */

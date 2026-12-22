@@ -81,6 +81,30 @@ two apart.
 Without a token, as when someone opens the game directly, let them play, and say that
 their score is kept only when they play from their invitation's page.
 
+### Back to the event
+
+Give the player a button back to the event, as every example has at the top of its page,
+out of the way of the buttons a round is played with. The page they came from has their
+personal link for an address, so Innby doesn't tell the game where it is. The browser
+knows, and going back in its history takes a guest to their Games tab, and a host to
+theirs, with the scores as they are by then:
+
+```js
+button.addEventListener("click", () => history.back());
+```
+
+Two things to mind:
+
+- **Show it only when there's a way back.** `history.length` is 1 when the game was
+  opened in a tab of its own, and without a token the player didn't come from Innby. The
+  examples keep that they did in `history.state`, with the `replaceState` that takes the
+  token out of the address bar, so the button is still there after a reload.
+- **Add nothing to the history**, or go back past it: `history.back()` goes back one
+  step, and a link to a `#part` of the page is a step too.
+
+A game that uses `../lib/client.js` gets both from `wayBack(button)`, called after
+`guest()`.
+
 ### The API
 
 Both calls take the token as `Authorization: Bearer {token}`, and `?lang=` for the names
@@ -163,8 +187,8 @@ Copy `games/snake/` and change three files:
 | File | |
 |---|---|
 | `logic.js` | The rules, with no side effects: `start(seed)` returns a state with `tick`, `score` and `over`; `step(state, moves)` moves it on one tick; `TICK_MS` is how long a tick is, and `MOVES` names the moves there are. Take every random number from `random(seed)` in `../lib/random.js`, so a replay comes out the same. |
-| `page.js` | Draws the state, and wires the keys and buttons: `play`, `controls`, `scores` and `showScores` from `../lib/client.js` do the rest. |
-| `index.html` | The page, with buttons marked `data-move="{move}"` for touch screens. |
+| `page.js` | Draws the state, and wires the keys and buttons: `play`, `controls`, `scores`, `showScores` and `wayBack` from `../lib/client.js` do the rest. |
+| `index.html` | The page, with buttons marked `data-move="{move}"` for touch screens, and the button [back to the event](#back-to-the-event). |
 
 A game needn't be played with keys. In `games/spot/` a move is a click on one of a
 crowd, named by its place, and the page turns a `pointerdown` on its canvas into one
