@@ -47,6 +47,8 @@ pub struct Fakery {
     pub user: Option<(String, Value)>,
     /// Claims to put in (or, as null, take out of) the next ID tokens.
     pub id_claims: serde_json::Map<String, Value>,
+    /// The same for what userinfo says.
+    pub userinfo_claims: serde_json::Map<String, Value>,
     /// Another `sub` for userinfo to report.
     pub userinfo_sub: Option<String>,
     /// Another issuer for discovery to report.
@@ -74,6 +76,7 @@ impl Fake {
         let state = Arc::new(Mutex::new(Fakery {
             user: Some(("kari".into(), json!(["editor"]))),
             id_claims: serde_json::Map::new(),
+            userinfo_claims: serde_json::Map::new(),
             userinfo_sub: None,
             issuer: None,
             signer: Signer::es256("fake-1"),
@@ -250,20 +253,15 @@ async fn token(State((origin, state)): FakeState, headers: HeaderMap, body: Stri
         "nonce": grant.nonce,
         "at_hash": URL_SAFE_NO_PAD.encode(&hash.as_ref()[..16]),
     });
-    for (name, value) in &fake.id_claims {
-        if value.is_null() {
-            claims.as_object_mut().unwrap().remove(name);
-        } else {
-            claims[name] = value.clone();
-        }
-    }
+    change(&mut claims, &fake.id_claims);
     let id_token = fake.signer.sign(&claims);
-    let userinfo = json!({
+    let mut userinfo = json!({
         "sub": fake.userinfo_sub.clone().unwrap_or(format!("sub-{}", grant.user)),
         "preferred_username": grant.user,
         "name": grant.user,
         "innby": grant.roles,
     });
+    change(&mut userinfo, &fake.userinfo_claims);
     fake.tokens
         .insert(access_token.clone(), userinfo.to_string());
     Json(json!({
@@ -274,6 +272,17 @@ async fn token(State((origin, state)): FakeState, headers: HeaderMap, body: Stri
         "scope": "openid profile email innby",
     }))
     .into_response()
+}
+
+/// Puts these in the claims, or, as null, takes them out.
+fn change(claims: &mut Value, changes: &serde_json::Map<String, Value>) {
+    for (name, value) in changes {
+        if value.is_null() {
+            claims.as_object_mut().unwrap().remove(name);
+        } else {
+            claims[name] = value.clone();
+        }
+    }
 }
 
 async fn userinfo(State((_, state)): FakeState, headers: HeaderMap) -> Response {

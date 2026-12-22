@@ -248,6 +248,7 @@ mod tests {
             version: 2,
             created_at: Timestamp::now(),
             email: Some("kari@example.com".into()),
+            full_name: None,
         };
         let asked = Timestamp::now();
         for &lang in Lang::all() {

@@ -53,9 +53,9 @@ pub fn page_number(asked: Option<usize>) -> usize {
     asked.unwrap_or(1).saturating_sub(1)
 }
 
-/// How a host signs a post: by the name they log in with (`Role::signed_name`) and their
-/// role for the event, as "Hagen (Editor)", in the page's language; with a role Innby
-/// doesn't know, as a host.
+/// How a host signs a post: by their name (`Role::signed_name`) and their role for the
+/// event, as "Hagen (Editor)", in the page's language; with a role Innby doesn't know, as
+/// a host.
 pub fn host_signature(t: &Messages, name: &str, role: &str, full_name: bool) -> String {
     let name = Role::signed_name(name, full_name);
     let role = Role::from_name(role).map_or(t.board_host.as_str(), |role| t.admin.role_name(role));

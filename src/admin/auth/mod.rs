@@ -358,7 +358,11 @@ impl Auth {
                 .filter(|stored| stored.credential() == credential)
                 .map(|stored| Host {
                     credential: Some(credential),
-                    ..Host::new(&stored.name, Role::from_stored(stored.role.as_deref()))
+                    ..Host::signing_as(
+                        &stored.name,
+                        stored.full_name.as_deref().unwrap_or(&stored.name),
+                        Role::from_stored(stored.role.as_deref()),
+                    )
                 })),
         }
     }
@@ -376,12 +380,17 @@ impl Auth {
             || admin_user::find(&self.db, name).await?.is_some())
     }
 
-    /// The cookie of a login the provider vouched for.
-    pub(super) fn start_oidc_session(&self, login: &oidc::Login) -> HeaderValue {
+    /// The cookie of a login the provider vouched for. The name it gives them now goes on
+    /// what they've signed before, too: the provider is where theirs is put right.
+    pub(super) async fn start_oidc_session(
+        &self,
+        login: &oidc::Login,
+    ) -> sqlx::Result<HeaderValue> {
         let signed = Login::Provider { role: login.role };
         let label = (login.label != login.user).then_some(login.label.as_str());
+        admin_user::sign_as(&self.db, &login.user, label).await?;
         let token = self.token(Timestamp::now(), &login.user, signed, label, OIDC_SESSION);
-        self.cookie(TOKEN, &token, OIDC_SESSION)
+        Ok(self.cookie(TOKEN, &token, OIDC_SESSION))
     }
 
     async fn session(&self, headers: &HeaderMap) -> sqlx::Result<Session> {
@@ -393,7 +402,7 @@ impl Auth {
             match claims.login {
                 Login::Provider { role } => {
                     let label = claims.label.as_deref().unwrap_or(&claims.user);
-                    return Ok(Session::LoggedIn(Host::signed_on(
+                    return Ok(Session::LoggedIn(Host::signing_as(
                         &claims.user,
                         label,
                         role,

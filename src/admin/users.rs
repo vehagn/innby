@@ -1,10 +1,11 @@
 //! The Users tab, for admins: the password users the admin UI makes, beside the config's,
 //! which it shows but can't change. An admin gives each a role, or none, and a first
 //! password, or an e-mail address to mail them a link to set one themselves (see
-//! `auth::reset`); later a new role, address or password, a link to set one, or deletes
-//! them. A new password or a deletion logs them out everywhere (see `auth`). An admin
-//! can't change or delete themselves here, so they can't lock themselves out; they have
-//! their account page.
+//! `auth::reset`), and their first and last name, if they like; later a new name, role,
+//! address or password, a link to set one, or deletes them. A new password or a deletion
+//! logs them out everywhere (see `auth`). Of themselves, an admin can change only the
+//! name here, so they can't lock themselves out; they have their account page. The name
+//! is how others see them, so it's for admins alone to give: nobody can take another's.
 
 use askama::Template;
 use axum::{
@@ -25,7 +26,7 @@ use crate::{
     db::{
         admin_user::{self, AdminUser, Taken},
         outbox,
-        rsvp::normalize_email,
+        rsvp::{NameKind, normalize_email, normalize_name},
     },
     http::{render_form, server_error},
     i18n::{fill, filled},
@@ -38,6 +39,7 @@ const PASSWORD_LEN: std::ops::RangeInclusive<usize> = 10..=200;
 /// A user as the pages show them.
 pub(super) struct UserRow {
     pub(super) name: String,
+    pub(super) full_name: Option<String>,
     pub(super) role: Option<Role>,
     pub(super) path: String,
     pub(super) email: Option<String>,
@@ -49,6 +51,7 @@ impl UserRow {
     fn new(name: &str, role: Option<Role>) -> Self {
         Self {
             name: name.to_owned(),
+            full_name: None,
             role,
             path: paths::admin(&paths::path(paths::USER, name)),
             email: None,
@@ -58,6 +61,7 @@ impl UserRow {
 
     fn stored(user: &AdminUser) -> Self {
         Self {
+            full_name: user.full_name.clone(),
             email: user.email.clone(),
             password: user.password_hash.is_some(),
             ..Self::new(&user.name, Role::from_stored(user.role.as_deref()))
@@ -103,6 +107,7 @@ struct UsersPage {
     from_config: Vec<UserRow>,
     /// The new user's form, kept when it needs fixing.
     name: String,
+    full_name: String,
     email: String,
     roles: Vec<RoleChoice>,
     notice: Option<String>,
@@ -127,6 +132,7 @@ async fn users_page(
             .collect(),
         roles: role_choices(&form.role),
         name: form.name,
+        full_name: form.full_name,
         email: form.email,
         notice,
         error,
@@ -137,6 +143,8 @@ async fn users_page(
 #[derive(Deserialize)]
 pub(super) struct NewUser {
     name: String,
+    #[serde(default)]
+    full_name: String,
     role: String,
     #[serde(default)]
     password: String,
@@ -151,6 +159,17 @@ fn email_from(typed: &str) -> Result<Option<String>, String> {
         typed => normalize_email(typed)
             .map(Some)
             .ok_or_else(|| lang::text().error_email.clone()),
+    }
+}
+
+/// A first and last name as a form sends it: none if it's empty, or what's wrong with it.
+/// It may hold what a guest's may, since it shows beside theirs.
+fn full_name_from(typed: &str) -> Result<Option<String>, String> {
+    match typed.trim() {
+        "" => Ok(None),
+        typed => normalize_name(typed, NameKind::Person)
+            .map(Some)
+            .ok_or_else(|| lang::text().error_name.clone()),
     }
 }
 
@@ -183,6 +202,7 @@ pub(super) async fn list(
 ) -> Result<Response, PageError> {
     let blank = NewUser {
         name: String::new(),
+        full_name: String::new(),
         role: "editor".into(),
         password: String::new(),
         email: String::new(),
@@ -210,15 +230,16 @@ pub(super) async fn create(
         Err(filled(&text.error_user_taken, "name", &name))
     } else {
         role_from(&form.role).and_then(|role| {
+            let full_name = full_name_from(&form.full_name)?;
             let email = email_from(&form.email)?;
             match (form.password.is_empty(), &email) {
                 (true, None) => Err(text.error_password_or_email.clone()),
-                (true, Some(_)) => Ok((role, email)),
-                (false, _) => check_password(&form.password).map(|()| (role, email)),
+                (true, Some(_)) => Ok((role, full_name, email)),
+                (false, _) => check_password(&form.password).map(|()| (role, full_name, email)),
             }
         })
     };
-    let (role, email) = match checked {
+    let (role, full_name, email) = match checked {
         Ok(checked) => checked,
         Err(error) => return users_page(&state, form, None, Some(error)).await,
     };
@@ -238,6 +259,9 @@ pub(super) async fn create(
         };
         return users_page(&state, form, None, Some(error)).await;
     }
+    if full_name.is_some() {
+        admin_user::set_full_name(&mut tx, &name, full_name.as_deref()).await?;
+    }
     // Without a password, a link to set one, in the language they were made in.
     if hash.is_none() {
         outbox::enqueue_for_host(&mut *tx, &name, outbox::Kind::PasswordSet, lang::current())
@@ -253,7 +277,7 @@ pub(super) async fn create(
 struct UserPage {
     user: UserRow,
     roles: Vec<RoleChoice>,
-    /// Whether it's the admin looking, who can't change themselves here.
+    /// Whether it's the admin looking, who can change only their name here.
     yourself: bool,
     links: UserLinks,
     notice: Option<String>,
@@ -299,10 +323,11 @@ pub(super) async fn show(
     user_page(&state, &name, notice, None).await
 }
 
-/// A user's new role, new password or new address, or a link to set a password:
-/// whichever the form sends.
+/// A user's new name, role, password or address, or a link to set a password: whichever
+/// the form sends.
 #[derive(Deserialize)]
 pub(super) struct EditUser {
+    full_name: Option<String>,
     role: Option<String>,
     password: Option<String>,
     email: Option<String>,
@@ -314,6 +339,18 @@ pub(super) async fn edit(
     Path(name): Path<String>,
     Form(form): Form<EditUser>,
 ) -> Result<Response, PageError> {
+    if let Some(typed) = form.full_name {
+        let full_name = match full_name_from(&typed) {
+            Ok(full_name) => full_name,
+            Err(error) => return user_page(&state, &name, None, Some(error)).await,
+        };
+        let mut db = state.db.acquire().await?;
+        if !admin_user::set_full_name(&mut db, &name, full_name.as_deref()).await? {
+            return Err(PageError::Missing);
+        }
+        tracing::info!("admin user's name changed");
+        return Ok(saved(paths::USER, &name));
+    }
     if *Host::current().user == name {
         let error = lang::text().error_yourself.clone();
         return user_page(&state, &name, None, Some(error)).await;

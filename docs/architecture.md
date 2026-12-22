@@ -96,11 +96,11 @@ fits on a phone. The pages are:
   one's high scores. Turning a game off deletes its scores, and an admin may delete any
   one of them, such as one that was made up. Every host of the event may play them from
   here too: once they choose to, each game has a link with a score token of theirs, and
-  their scores are ranked with the guests', signed with their login name and role, as
+  their scores are ranked with the guests', signed with their name and role, as
   "Hagen (Editor)", until they stop playing, which deletes them.
 - **Board:** what the event's message board is, and while there is one, its posts, with
   every guest's name in full, to post and reply as a host, vote, or delete any post. A
-  host's post is signed with their login name and their role for the event when they
+  host's post is signed with their name (below) and their role for the event when they
   wrote it, as "Hagen (Editor)"; guests see the name up to any `@`, since a provider may
   name its users by their address. A host votes once a post, by login name, as each
   guest does, and the score adds both up.
@@ -401,7 +401,7 @@ allowed.
   refresh tokens, so deleting and recreating the same name never revives the old ones.
   Their role is read on each request, so a new one counts at once, and a new password or
   their deletion logs them out everywhere. An admin can't change or delete themselves
-  there.
+  there, but for their name.
   Such a user may have an e-mail address, which an admin sets on the Users tab or they
   set on their own **Account** page, where they also change their password, giving the
   current one. With an address, "Forgot your password?" on the login page mails them a
@@ -431,8 +431,20 @@ allowed.
 The JWT uses the registered claim names where there are any: `sub` for the user, and for
 a password login `amr: ["pwd"]` (RFC 8176) with no role, since a password user's is read
 on each request. A provider's login has `provider: true`, Innby's own, as no standard
-names it, and the role the provider gave in `roles` (RFC 9068), which Innby takes at its
-word until the token expires.
+names it, the role the provider gave in `roles` (RFC 9068), which Innby takes at its
+word until the token expires, and the name it gave in `name`.
+
+**Names:** a host may have a first and last name beside what they log in with. It's what
+others see of them, on board posts, among the high scores and on the admin pages, and
+nothing else: roles, sessions and links never go by it, as it needn't be theirs alone. An
+admin gives a password user theirs on the Users tab (`admin_user.full_name`), and only an
+admin can, so nobody takes someone else's; the user's Account page says what it is. A
+provider's host has the one it gives (see [single-sign-on.md](single-sign-on.md)), and
+the config's users have none. Without one, their user name stands in its place. Posts and
+scores keep the name they're signed with beside who signed them (`host_label`), and a
+change goes on those there already, so a wrong name is put right everywhere at once: an
+admin's when they save it, a provider's at the host's next login. An account made later
+with a deleted one's user name leaves what the first one signed as it was.
 
 **Roles:** a *viewer* sees events, headcounts, who's coming and the hosts' notes on them,
 but not links, e-mail status or the guest export, since those let you act as a guest. An
@@ -450,13 +462,11 @@ A host's own role, from the config (`none` there for no role) or the provider, i
 every event. On an event's Access tab, an admin can give anyone a role for that event
 alone, viewer, organiser or editor, by who they are: a password user's name, or the
 provider's `sub`, which a provider's users can't pick as they may a user name, so a role
-never passes to someone who takes a name (a `sub` that's a password user's name is turned
-away). What others see a provider's host sign with is their `preferred_username` (else
-`email`, else `sub`), kept beside the `sub` on their posts and scores. On that event's pages, and its
-guests' and groups', a host has the higher of their own role and the event's. Without a
-role of their own, they see only the events that give them one; through the provider,
-they can't log in until one does. The role for an event is looked up on each request, so
-taking it away works at once.
+never passes to someone who takes a name (a `sub` that's a password user's name is
+turned away). On that event's pages, and its guests' and groups', a host has the higher
+of their own role and the event's. Without a role of their own, they see only the events
+that give them one; through the provider, they can't log in until one does. The role for
+an event is looked up on each request, so taking it away works at once.
 
 ## The message board
 
@@ -635,6 +645,7 @@ erDiagram
         uuid id PK "their score tokens name it"
         uuid event_id FK
         text host_name "login name"
+        text host_label "the name they sign with, if another"
     }
     game_host_score {
         uuid host_id PK, FK
@@ -651,6 +662,7 @@ erDiagram
         uuid thread_id FK "its thread's first"
         uuid rsvp_id FK "a guest's"
         text host_name "or a host's"
+        text host_label "the name it's signed with, if another"
         text host_role "theirs when they wrote it"
         text body "none once deleted"
         timestamptz created_at
@@ -667,6 +679,7 @@ erDiagram
     }
     admin_user {
         text name PK
+        text full_name "first and last, for show"
         uuid id UK "immutable account identity"
         text role "or none"
         text password_hash "argon2, none until set"
@@ -706,7 +719,7 @@ In short:
 | `game_host`, `game_host_score` | hosts who play an event's minigames, by login name, and each one's best score in each, with their role when they set it |
 | `board_post`, `board_vote`, `board_host_vote` | the event's message board: each post's text, whose it is (a guest, or a host by login name and role) and what it answers; each guest's and each host's vote on a post, up or down |
 | `outbox` | mail to send, to a guest or to a host made in the admin UI (in the language they asked in): kind, attempts, next try, when sent, last error |
-| `admin_user` | password users an admin makes: name, immutable account UUID, role, argon2 hash (none until they set one from a link), an optional e-mail address, and a version that a new password bumps |
+| `admin_user` | password users an admin makes: name, immutable account UUID, an optional first and last name, role, argon2 hash (none until they set one from a link), an optional e-mail address, and a version that a new password bumps |
 | `site_languages` | the languages the site offers guests and its default, once an admin has picked: one row |
 | `admin_form_sent` | for a day, the token of each admin form that made something, and where it led, so the same form sent twice makes it once |
 | `admin_refresh_token`, `admin_revoked_jwt` | keyed hashes of refresh tokens, and logged-out JWTs, until they'd expire |

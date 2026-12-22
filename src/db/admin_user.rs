@@ -3,10 +3,12 @@
 //! at once; their UUID and password version bind sessions and links to this account and
 //! credential. The UUID is deleted with the account. One may have an e-mail address, for
 //! a link to set a password, and have none until they set one from the first such link.
+//! One may have a full name too, which others see in place of the name they log in with;
+//! it's never who they are.
 
 use jiff::Timestamp;
 use jiff_sqlx::ToSqlx;
-use sqlx::{PgExecutor, PgPool};
+use sqlx::{Connection, PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
 
 /// Which account, and which of its passwords: what a session or a link is good for.
@@ -27,6 +29,8 @@ pub struct AdminUser {
     pub version: i32,
     pub created_at: Timestamp,
     pub email: Option<String>,
+    /// First and last name, as others see them. None shows `name`.
+    pub full_name: Option<String>,
 }
 
 impl AdminUser {
@@ -58,7 +62,8 @@ fn taken(err: &sqlx::Error) -> Option<Taken> {
 pub async fn list(db: impl PgExecutor<'_>) -> sqlx::Result<Vec<AdminUser>> {
     sqlx::query_as!(
         AdminUser,
-        "select id, name, role, password_hash, version, created_at, email from admin_user order by name"
+        "select id, name, role, password_hash, version, created_at, email, full_name
+         from admin_user order by name"
     )
     .fetch_all(db)
     .await
@@ -67,7 +72,8 @@ pub async fn list(db: impl PgExecutor<'_>) -> sqlx::Result<Vec<AdminUser>> {
 pub async fn find(db: impl PgExecutor<'_>, name: &str) -> sqlx::Result<Option<AdminUser>> {
     sqlx::query_as!(
         AdminUser,
-        "select id, name, role, password_hash, version, created_at, email from admin_user where name = $1",
+        "select id, name, role, password_hash, version, created_at, email, full_name
+         from admin_user where name = $1",
         name
     )
     .fetch_optional(db)
@@ -82,7 +88,8 @@ pub async fn find_by_name_or_email(
 ) -> sqlx::Result<Option<AdminUser>> {
     sqlx::query_as!(
         AdminUser,
-        "select id, name, role, password_hash, version, created_at, email from admin_user
+        "select id, name, role, password_hash, version, created_at, email, full_name
+         from admin_user
          where name = $1 or email = lower($1)
          order by name = $1 desc limit 1",
         typed
@@ -99,7 +106,8 @@ pub async fn any(db: impl PgExecutor<'_>) -> sqlx::Result<bool> {
 }
 
 /// Makes a user, with a password, or an address for a link to set one, or both.
-/// `email` is normalised (`rsvp::normalize_email`).
+/// `email` is normalised (`rsvp::normalize_email`). They have no full name until
+/// `set_full_name` gives them one.
 pub async fn create(
     db: impl PgExecutor<'_>,
     name: &str,
@@ -160,6 +168,53 @@ pub async fn set_email_for_account(
         Ok(done) => Ok(Ok(done.rows_affected() == 1)),
         Err(err) => taken(&err).map(Err).ok_or(err),
     }
+}
+
+/// Sets or clears the user's full name, normalised (`rsvp::normalize_name`), on what
+/// they've signed too. Returns whether there's such a user.
+pub async fn set_full_name(
+    db: &mut PgConnection,
+    name: &str,
+    full_name: Option<&str>,
+) -> sqlx::Result<bool> {
+    let mut tx = db.begin().await?;
+    let result = sqlx::query!(
+        "update admin_user set full_name = $2 where name = $1",
+        name,
+        full_name
+    )
+    .execute(&mut *tx)
+    .await?;
+    let found = result.rows_affected() == 1;
+    if found {
+        sign_as(&mut *tx, name, full_name).await?;
+    }
+    tx.commit().await?;
+    Ok(found)
+}
+
+/// Signs what a host has written and scored with the name they have now, so that others
+/// see one name for them, and a wrong one is put right everywhere. `user` is who they
+/// are, however they log in (`admin::role::Host::user`), and `label` the name others see,
+/// or None for `user` itself. What an earlier account of the same name signed is someone
+/// else's, and stays as it is: ids are UUIDv7, which sort by when they were made.
+pub async fn sign_as(db: impl PgExecutor<'_>, user: &str, label: Option<&str>) -> sqlx::Result<()> {
+    sqlx::query!(
+        "with since as (
+             select coalesce((select id from admin_user where name = $1),
+                             '00000000-0000-0000-0000-000000000000') as id
+         ), posts as (
+             update board_post p set host_label = $2 from since
+             where p.host_name = $1 and p.id > since.id and p.host_label is distinct from $2
+         )
+         update game_host h set host_label = $2 from since
+         where h.host_name = $1 and h.id > since.id and h.host_label is distinct from $2",
+        user,
+        label
+    )
+    .execute(db)
+    .await
+    .map(drop)
 }
 
 pub async fn set_role(

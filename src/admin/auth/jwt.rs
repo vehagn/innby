@@ -5,9 +5,10 @@
 //! The claims use the registered names where there are any: `sub` for the user, `amr`
 //! (RFC 8176) `["pwd"]` for a password login, and `roles` (RFC 9068) for the role a
 //! provider gave. No standard says a provider vouched for the user, so `provider` is
-//! Innby's own. A provider's login is by its `sub`, and `preferred_username` is the name
-//! the provider gave, which the host signs with. A password user's role is never in the token, as it's read afresh on
-//! each request; there's nothing there to mistake for it.
+//! Innby's own. A provider's login is by its `sub`, and `name` is the name the provider
+//! gave, which the host signs with. A password user's role and name are never in the
+//! token, as they're read afresh on each request; there's nothing there to mistake for
+//! them.
 
 use std::fmt;
 
@@ -103,8 +104,13 @@ struct Wire {
     roles: Vec<Role>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     password_identity: Option<WireIdentity>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    preferred_username: Option<String>,
+    /// `preferred_username` in the tokens of v0.14.1 and before.
+    #[serde(
+        default,
+        alias = "preferred_username",
+        skip_serializing_if = "Option::is_none"
+    )]
+    name: Option<String>,
     jti: Uuid,
 }
 
@@ -158,7 +164,7 @@ impl From<Claims> for Wire {
             provider,
             roles,
             password_identity,
-            preferred_username: claims.label,
+            name: claims.label,
             jti: claims.jti,
         }
     }
@@ -175,7 +181,7 @@ impl TryFrom<Wire> for Claims {
                 ref amr,
                 ref roles,
                 password_identity: Some(identity),
-                preferred_username: None,
+                name: None,
                 ..
             } if amr == &[PASSWORD] && roles.is_empty() => Login::Password {
                 identity: identity.into(),
@@ -196,7 +202,7 @@ impl TryFrom<Wire> for Claims {
             exp: wire.exp,
             user: wire.sub,
             login,
-            label: wire.preferred_username,
+            label: wire.name,
             jti: wire.jti,
         })
     }
@@ -357,12 +363,18 @@ pub mod tests {
         // A provider's login is by its `sub`, signing with the name the provider gave.
         let named = Claims {
             user: "2b1c7e4a".into(),
-            label: Some("kari".into()),
+            label: Some("Kari Nordmann".into()),
             ..claims(now)
         };
         let token = key.sign(&named);
-        assert_eq!(payload(&token)["preferred_username"], "kari");
-        assert_eq!(key.verify(&token, now), Some(named));
+        assert_eq!(payload(&token)["name"], "Kari Nordmann");
+        assert_eq!(key.verify(&token, now), Some(named.clone()));
+        // v0.14.1 called it by another name, in tokens that are still good.
+        let mut json = payload(&token);
+        let claims = json.as_object_mut().unwrap();
+        let name = claims.remove("name").unwrap();
+        claims.insert("preferred_username".into(), name);
+        assert_eq!(serde_json::from_value::<Claims>(json).unwrap(), named);
     }
 
     #[test]

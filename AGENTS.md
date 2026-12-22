@@ -87,7 +87,8 @@ src/
                      or dark, its title as ASCII art, the host's own CSS, and a page to
                      see them on
     access.rs        an event's Access tab: roles for that event alone, by login name
-    users.rs         the Users tab, for admins: password users kept in the database
+    users.rs         the Users tab, for admins: password users kept in the database, and
+                     the names others see them by
     languages.rs     the Languages tab, for admins: which languages the site offers
                      guests, its default, and how far each is translated
     role.rs          viewer < organiser < editor < creator < admin, and the role a request

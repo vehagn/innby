@@ -447,6 +447,7 @@ async fn an_admin_makes_password_users_and_their_changes_count_at_once(db: PgPoo
             "name=ola.n&role=editor&password=long-enough-1",
             "name=k%C3%A5re&role=editor&password=long-enough-1",
             "name=kari&role=owner&password=long-enough-1",
+            "name=kari&role=editor&password=long-enough-1&full_name=Kari+%3Cb%3E",
         ] {
             let response = admin.post(paths::USERS, form).await;
             assert_eq!(
@@ -514,7 +515,7 @@ async fn an_admin_makes_password_users_and_their_changes_count_at_once(db: PgPoo
         assert_eq!(location(&send("GET", &guests, &kari, "").await), "/login");
         assert!(!crate::db::access::has_any(&db, "kari").await.unwrap());
 
-        // An admin can't change or delete themselves here.
+        // An admin can't change or delete themselves here, but for their name.
         admin
             .post(paths::USERS, "name=boss&role=admin&password=long-enough-1")
             .await;
@@ -524,14 +525,29 @@ async fn an_admin_makes_password_users_and_their_changes_count_at_once(db: PgPoo
         assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
         let response = send("POST", "/users/boss/delete", &boss, "confirm=yes").await;
         assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        let html = body(send("GET", "/users/boss", &boss, "").await).await;
+        assert!(html.contains(r#"name="full_name""#), "{html}");
+        assert!(!html.contains(r#"name="role""#) && !html.contains(r#"name="password""#));
+        let response = send("POST", "/users/boss", &boss, "full_name=Bodil+Berg").await;
+        assert_eq!(location(&response), "/users/boss?saved");
         let html = body(send("GET", paths::USERS, &boss, "").await).await;
         assert!(html.contains(r#"<a href="/users/boss">boss</a>"#), "{html}");
+        assert!(html.contains("<td>Bodil Berg</td>"), "{html}");
+        // Nor can anyone who isn't an admin, themselves or others.
+        let response = editor.post("/users/boss", "full_name=Someone+Else").await;
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        // Nobody by that name to give one, and one that can't be a name.
+        let response = admin.post("/users/per", "full_name=Per+Persen").await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        let response = admin.post("/users/boss", "full_name=Bodil+007").await;
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
 
         let logs = logs.text();
         for (event, count) in [
             ("admin user created", 2),
             ("admin user changed", 2),
             ("admin user's address changed", 1),
+            ("admin user's name changed", 1),
             ("password link sent for an admin user", 1),
             ("admin user deleted", 1),
         ] {
@@ -540,6 +556,7 @@ async fn an_admin_makes_password_users_and_their_changes_count_at_once(db: PgPoo
         for private in [
             "kari",
             "boss",
+            "Bodil",
             "ola.n",
             "kåre",
             "k%C3%A5re",

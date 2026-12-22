@@ -9,7 +9,8 @@
 //! 3. Innby trades the code for tokens, authenticating with its client secret and the
 //!    PKCE verifier, and checks the ID token (see `jws`).
 //! 4. The roles claim, from the ID token or else from userinfo (whose `sub` must be the
-//!    ID token's), gives the host's role. No role, no login.
+//!    ID token's), gives the host's role. No role, no login. Their name, for others to
+//!    see, comes from the `profile` scope's claims the same way, and may be missing.
 //!
 //! The provider's settings come from its discovery document, whose `issuer` must be the
 //! configured one exactly, and are kept for an hour. Its keys are fetched again when a

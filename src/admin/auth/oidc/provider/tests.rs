@@ -87,16 +87,18 @@ async fn knows_a_host_by_sub_whatever_name_they_pick() {
         fake.id_claims
             .insert("email".into(), json!("ola@example.com"));
         fake.id_claims.insert("innby".into(), json!(["viewer"]));
+        fake.userinfo_claims.insert("name".into(), json!(null));
     });
     let login = log_in(&fake, &provider).await.unwrap();
     assert_eq!(
         (login.user.as_str(), login.label.as_str()),
         ("sub-kari", "ola")
     );
-    // Without a name, they sign with their address, else their sub.
+    // Without a user name either, they sign with their address, else their sub.
     fake.with(|fake| {
-        fake.id_claims
-            .insert("preferred_username".into(), json!(null));
+        for claims in [&mut fake.id_claims, &mut fake.userinfo_claims] {
+            claims.insert("preferred_username".into(), json!(null));
+        }
     });
     let login = log_in(&fake, &provider).await.unwrap();
     assert_eq!(login.label, "ola@example.com");
@@ -105,6 +107,63 @@ async fn knows_a_host_by_sub_whatever_name_they_pick() {
     });
     let login = log_in(&fake, &provider).await.unwrap();
     assert_eq!(login.label, "sub-kari");
+}
+
+#[tokio::test]
+async fn a_host_signs_with_their_first_and_last_name() {
+    let (fake, provider) = provider().await;
+    let label = async || log_in(&fake, &provider).await.unwrap().label;
+    // From userinfo, before their user name, as Authelia gives both.
+    let userinfo = |claims: serde_json::Value| {
+        fake.with(|fake| fake.userinfo_claims = claims.as_object().unwrap().clone());
+    };
+    userinfo(json!({"name": " Kari Nordmann ", "given_name": "K."}));
+    assert_eq!(label().await, "Kari Nordmann");
+    // In two parts, or what there is of them.
+    userinfo(json!({"name": null, "given_name": "Kari", "family_name": "Nordmann"}));
+    assert_eq!(label().await, "Kari Nordmann");
+    userinfo(json!({"name": "  ", "family_name": "Nordmann"}));
+    assert_eq!(label().await, "Nordmann");
+    // One the database wouldn't keep is no name.
+    for unusable in [json!("Kari\nNordmann"), json!("ø".repeat(255)), json!(7)] {
+        userinfo(json!({ "name": unusable }));
+        assert_eq!(label().await, "kari");
+    }
+
+    // The ID token's stands, without asking userinfo when it has the roles too.
+    userinfo(json!({"name": "Someone Else"}));
+    fake.with(|fake| {
+        fake.id_claims.insert("name".into(), json!("Kari N."));
+        fake.id_claims.insert("innby".into(), json!(["viewer"]));
+    });
+    let asked = fake.calls("userinfo");
+    assert_eq!(label().await, "Kari N.");
+    assert_eq!(fake.calls("userinfo"), asked);
+}
+
+#[tokio::test]
+async fn a_name_that_cant_be_had_turns_nobody_away() {
+    let (fake, provider) = provider().await;
+    // The ID token has the role, so only the name is asked for, and what userinfo says
+    // is about someone else.
+    fake.with(|fake| {
+        fake.id_claims.insert("innby".into(), json!(["editor"]));
+        fake.id_claims
+            .insert("preferred_username".into(), json!("kari"));
+        fake.userinfo_claims
+            .insert("name".into(), json!("Ola Nordmann"));
+        fake.userinfo_sub = Some("sub-ola".into());
+    });
+    let login = log_in(&fake, &provider).await.unwrap();
+    assert_eq!(fake.calls("userinfo"), 1);
+    assert_eq!(
+        login,
+        Login {
+            user: "sub-kari".into(),
+            label: "kari".into(),
+            role: Some(Role::Editor)
+        }
+    );
 }
 
 #[tokio::test]
@@ -217,12 +276,9 @@ async fn checks_the_id_token_and_userinfo() {
     assert!(failed(log_in(&fake, &provider).await).contains("sub"));
     fake.with(|fake| fake.userinfo_sub = None);
 
-    // Roles in the ID token are used as they are.
+    // Roles in the ID token are used as they are, and with a name there's no more to ask.
     fake.with(|fake| fake.id_claims.insert("innby".into(), json!(["admin"])));
-    fake.with(|fake| {
-        fake.id_claims
-            .insert("preferred_username".into(), json!("kari"))
-    });
+    fake.with(|fake| fake.id_claims.insert("name".into(), json!("Kari Nordmann")));
     let asked = fake.calls("userinfo");
     let login = log_in(&fake, &provider).await.unwrap();
     assert_eq!(login.role, Some(Role::Admin));

@@ -22,7 +22,7 @@
     <tbody>
       {% for host in hosts %}
       <tr>
-        <td>{{ host.user }}</td>
+        <td>{{ host.user }}{% if let Some(full_name) = host.full_name %} <span class="muted small">{{ full_name }}</span>{% endif %}</td>
         <td>{{ a.event_role_name(host.role) }}</td>
         <td>
           <form method="post" action="{{ links.access_remove }}">

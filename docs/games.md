@@ -111,7 +111,7 @@ Both answer:
 | Field | |
 |---|---|
 | `scores` | The ten best, the best first; of two equal, the earlier |
-| `name` | As on the guest list: full, or first name and initial, as each guest chose; *A guest*, in their language, for those not on it; a host by their login name, up to any `@`, and their role, as *Hagen (Editor)* |
+| `name` | As on the guest list: full, or first name and initial, as each guest chose; *A guest*, in their language, for those not on it; a host by their name, or else their login name up to any `@`, and their role, as *Hagen (Editor)* |
 | `shown` | The score as Innby's pages show it: points, or seconds to a hundredth |
 | `you` | Whether it's the player's own |
 | `host` | Whether a host set it |
@@ -276,8 +276,8 @@ with *Play the games*, which makes them a row of `game_host`; from then on the t
 each game with a score token of theirs, and *Stop playing* deletes the row and their
 scores with it. Their best in each game is kept in `game_host_score`, with their role for
 the event when they set it, ranked with the guests' and signed as the message board
-signs a host's post: their login name and role, as *Hagen (Editor)*, with the name only
-up to any `@` for guests. Hosts see it whole in the admin UI.
+signs a host's post: their name, or else their login name, and their role, as *Hagen
+(Editor)*, with the name only up to any `@` for guests. Hosts see it whole in the admin UI.
 
 A host's token is `{id}.{role}.{expires}.{tag}`: it names their row, never their login
 name, and signs the game, their role and when it stops. Their role comes from the admin

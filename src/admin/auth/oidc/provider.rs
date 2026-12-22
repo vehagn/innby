@@ -128,8 +128,8 @@ pub struct Login {
     /// gives anyone else, unlike a user name or address, which its users may be able to
     /// pick. An event's Access tab gives them a role by it.
     pub user: String,
-    /// The name they sign with where others see it: the provider's `preferred_username`,
-    /// else `email`, else their `sub`. Not who they are: it needn't be theirs alone.
+    /// The name they sign with where others see it (`label`). Not who they are: it
+    /// needn't be theirs alone.
     pub label: String,
     /// The highest role the provider lists for them, if it lists one.
     pub role: Option<Role>,
@@ -328,12 +328,19 @@ impl Provider {
         let mut claims = self
             .check_id_token(&metadata, id_token, flow, &tokens.access_token, now)
             .await?;
-        if !claims.contains_key(&self.config.roles_claim)
+        let lacks_roles = !claims.contains_key(&self.config.roles_claim);
+        if (lacks_roles || full_name(&claims).is_none())
             && let Some(userinfo) = &metadata.userinfo_endpoint
         {
-            let more = userinfo_claims(userinfo, &tokens.access_token, &claims).await?;
-            for (name, value) in more {
-                claims.entry(name).or_insert(value);
+            match userinfo_claims(userinfo, &tokens.access_token, &claims).await {
+                Ok(more) => {
+                    for (name, value) in more {
+                        claims.entry(name).or_insert(value);
+                    }
+                }
+                Err(err) if lacks_roles => return Err(err.into()),
+                // Only their name is missing, which nobody is turned away for.
+                Err(err) => tracing::warn!("no name from the OIDC provider: {err:#}"),
             }
         }
         // By `sub` alone: a name or an address may be one its users can pick, as another
@@ -344,13 +351,7 @@ impl Provider {
             .filter(|sub| is_name(sub))
             .ok_or_else(|| anyhow!("the ID token's sub is missing, or longer than Innby keeps"))?
             .to_owned();
-        let label = ["preferred_username", "email"]
-            .iter()
-            .filter_map(|name| claims.get(*name).and_then(Value::as_str))
-            .map(str::trim)
-            .find(|name| is_name(name))
-            .unwrap_or(&user)
-            .to_owned();
+        let label = label(&claims).unwrap_or_else(|| user.clone());
         let role = claims
             .get(&self.config.roles_claim)
             .and_then(Role::from_claim);
@@ -382,6 +383,36 @@ impl Provider {
         };
         Ok(verified.check(&expected)?)
     }
+}
+
+/// A claim's text, trimmed, if the database would keep it as a host's name.
+fn text<'a>(claims: &'a Map<String, Value>, claim: &str) -> Option<&'a str> {
+    let text = claims.get(claim)?.as_str()?.trim();
+    is_name(text).then_some(text)
+}
+
+/// Their first and last name, from the standard claims of the `profile` scope: `name`, or
+/// else what there is of `given_name` and `family_name`.
+fn full_name(claims: &Map<String, Value>) -> Option<String> {
+    if let Some(name) = text(claims, "name") {
+        return Some(name.to_owned());
+    }
+    let parts: Vec<&str> = ["given_name", "family_name"]
+        .into_iter()
+        .filter_map(|claim| text(claims, claim))
+        .collect();
+    Some(parts.join(" ")).filter(|name| is_name(name))
+}
+
+/// The name a host signs with: their first and last, else their `preferred_username`,
+/// else their `email`. None if the provider gives no name for them at all.
+fn label(claims: &Map<String, Value>) -> Option<String> {
+    full_name(claims).or_else(|| {
+        ["preferred_username", "email"]
+            .into_iter()
+            .find_map(|claim| text(claims, claim))
+            .map(str::to_owned)
+    })
 }
 
 /// Whether the database keeps this as a host's name (`login_name_ok`).

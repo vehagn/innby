@@ -1,7 +1,8 @@
 //! A password user's own page, for those an admin made in the admin UI: their e-mail
 //! address, for a link to set a new password if they forget it (`auth::reset`), and a
-//! new password, which asks for the current one. The config's users and a provider's
-//! have none: their logins are set elsewhere.
+//! new password, which asks for the current one. It says how others see them, which only
+//! an admin can change (`users`). The config's users and a provider's have no such page:
+//! their logins are set elsewhere.
 
 use std::sync::Arc;
 
@@ -35,6 +36,8 @@ use crate::{
 #[template(path = "admin/account.html")]
 struct AccountPage {
     user: String,
+    /// How others see them: their full name, or else `user`.
+    shown_as: String,
     email: String,
     notice: Option<String>,
     error: Option<String>,
@@ -75,6 +78,7 @@ async fn account_page(
     let needs_fixing = error.is_some();
     let page = AccountPage {
         email: email.or(user.email).unwrap_or_default(),
+        shown_as: user.full_name.unwrap_or_else(|| user.name.clone()),
         user: user.name,
         notice,
         error,

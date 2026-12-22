@@ -599,6 +599,10 @@ pub struct AdminMessages {
     pub no_users: String,
     pub new_user: String,
     pub create_user: String,
+    /// The name others see a user by, beside the user name they log in with.
+    pub full_name: String,
+    pub full_name_hint: String,
+    pub save_name: String,
     pub role_admin: String,
     pub role_creator: String,
     pub role_none: String,
@@ -620,6 +624,8 @@ pub struct AdminMessages {
     pub account: String,
     /// "{name}": their user name.
     pub account_hint: String,
+    /// "{name}": the name others see them by.
+    pub account_name_hint: String,
     pub email: String,
     pub email_hint: String,
     pub save_email: String,

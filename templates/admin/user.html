@@ -9,6 +9,15 @@
 {% if let Some(notice) = notice %}<p class="notice success" role="status">{{ notice }}</p>{% endif %}
 <h1>{{ user.name }}</h1>
 {% if !user.password %}<p class="muted">{{ a.no_password_yet }}</p>{% endif %}
+<section class="card">
+  <form method="post" action="{{ links.page }}">
+    <label for="user-full-name">{{ a.full_name }}</label>
+    <input id="user-full-name" name="full_name" maxlength="100" autocomplete="off" value="{% if let Some(full_name) = user.full_name %}{{ full_name }}{% endif %}">
+    <p class="hint">{{ a.full_name_hint }}</p>
+    <button>{{ a.save_name }}</button>
+  </form>
+</section>
+
 {% if yourself %}
 <p class="hint">{{ a.error_yourself }}</p>
 {% else %}

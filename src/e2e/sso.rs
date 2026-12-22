@@ -296,3 +296,35 @@ async fn a_name_at_the_provider_takes_no_password_users_place(db: PgPool) {
     assert_eq!(page.status, StatusCode::BAD_GATEWAY);
     page.expect_not(&a.new_event);
 }
+
+#[sqlx::test]
+async fn a_host_from_the_provider_signs_with_the_name_it_gives(db: PgPool) {
+    let world = World::with_sso(db, false).await;
+    let event = world.event().await;
+    crate::db::board::set_state(&world.db, event.id, crate::db::board::BoardState::Open)
+        .await
+        .unwrap();
+    let (t, a) = (super::en(), admin());
+    let sign_on = filled(&a.log_in_with, "name", "Authelia");
+    world.provider().log_in("kari", json!(["editor"]));
+
+    // With only a user name there, that's what she signs with.
+    let mut kari = world.browser();
+    kari.open(ADMIN).await.expect(&a.events);
+    let board = format!("{ADMIN}/events/{}/board", event.id);
+    kari.open(&board).await;
+    kari.fill(&a.board_new_host, "Welcome, all");
+    kari.press(&t.board_send).await.expect("kari (Editor)");
+
+    // Her first and last name count from her next login, on what she wrote before too.
+    world.provider().with(|fake| {
+        fake.userinfo_claims
+            .insert("name".into(), json!("Kari Nordmann"));
+    });
+    kari.press(&a.log_out).await;
+    kari.click(&sign_on).await.expect(&a.events);
+    kari.open(&board)
+        .await
+        .expect("Kari Nordmann (Editor)")
+        .expect_not("kari (Editor)");
+}

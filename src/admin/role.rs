@@ -72,8 +72,9 @@ pub struct Host {
     /// with a password by, or the provider's `sub` for a single sign-on login, which
     /// only the provider gives out.
     pub user: Arc<str>,
-    /// The name they sign what others see with, such as a board post: their user name,
-    /// or the one the provider gives them, which needn't be theirs alone.
+    /// The name they sign what others see with, such as a board post: their full name, if
+    /// an admin or the provider gives them one, or else the name they log in with. It
+    /// needn't be theirs alone, so nothing they may do goes by it.
     pub label: Arc<str>,
     /// Their role for every event, or on an event's pages, the higher of that and the
     /// event's for them.
@@ -100,11 +101,12 @@ impl Host {
         }
     }
 
-    /// The host as they sign in with single sign-on: known by `sub`, signing as `label`.
-    pub fn signed_on(sub: &str, label: &str, role: Option<Role>) -> Self {
+    /// A host known by `user` who signs as `label`: a password user with a full name, or
+    /// a single sign-on host, whose `user` is their `sub`.
+    pub fn signing_as(user: &str, label: &str, role: Option<Role>) -> Self {
         Self {
             label: Arc::from(label),
-            ..Self::new(sub, role)
+            ..Self::new(user, role)
         }
     }
 
@@ -157,9 +159,9 @@ impl Role {
         name.and_then(Role::from_name)
     }
 
-    /// How a host signs what guests see of them, such as a high score: the name they log
-    /// in with and their role for the event, by its name, as "Hagen (Editor)", in the
-    /// page's language; with a role Innby doesn't know, the name alone.
+    /// How a host signs what guests see of them, such as a high score: their name
+    /// (`Host::label`) and their role for the event, by its name, as "Hagen (Editor)", in
+    /// the page's language; with a role Innby doesn't know, the name alone.
     pub fn signature(t: &Messages, name: &str, role: &str, full_name: bool) -> String {
         let name = Role::signed_name(name, full_name);
         match Role::from_name(role) {

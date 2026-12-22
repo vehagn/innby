@@ -370,3 +370,72 @@ async fn only_users_made_here_have_an_account_page(db: PgPool) {
         .await
         .expect(&a.not_found);
 }
+
+#[sqlx::test]
+async fn an_admin_gives_a_user_a_name_that_others_see_them_by(db: PgPool) {
+    const PASSWORD: &str = "a-password-of-karis";
+
+    let world = World::new(db);
+    let (t, a) = (en(), admin());
+    let event = world.event().await;
+    crate::db::board::set_state(&world.db, event.id, crate::db::board::BoardState::Open)
+        .await
+        .unwrap();
+    let mut host = world.admin().await;
+    host.click(&a.users).await;
+    host.fill(&a.user_name, "kari")
+        .fill(&a.password, PASSWORD)
+        .check(&a.role_editor);
+    host.press(&a.create_user).await.expect(&a.saved);
+
+    // Without a name, she's known by the one she logs in with, and signs with it.
+    let mut kari = world.browser();
+    kari.open(&world.admin_url).await;
+    kari.fill(&a.user_name, "kari").fill(&a.password, PASSWORD);
+    kari.press(&a.log_in).await.expect(&a.events);
+    kari.click(&a.account)
+        .await
+        .expect(&filled(&a.account_name_hint, "name", "kari"));
+    let board = format!("{}/events/{}/board", world.admin_url, event.id);
+    kari.open(&board).await;
+    kari.fill(&a.board_new_host, "Welcome, all");
+    kari.press(&t.board_send).await.expect("kari (Editor)");
+
+    // An admin gives her one, which counts at once: on what she has written already, on
+    // what she writes next, and on her account page, without logging in again.
+    host.fill(&a.full_name, "  Kari   Nordmann ");
+    host.press(&a.save_name).await.expect(&a.saved);
+    assert_eq!(host.value(&a.full_name), "Kari Nordmann");
+    kari.open(&board)
+        .await
+        .expect("Kari Nordmann (Editor)")
+        .expect_not("kari (Editor)");
+    kari.click(&a.account)
+        .await
+        .expect(&filled(&a.account_hint, "name", "kari"))
+        .expect(&filled(&a.account_name_hint, "name", "Kari Nordmann"));
+
+    // Guests see it, and never the name she logs in with.
+    let link = world.invite("Ola Hansen", 1).await;
+    let mut ola = world.browser();
+    ola.open(&link)
+        .await
+        .expect("Kari Nordmann (Editor)")
+        .expect_not("kari (Editor)");
+
+    // It's beside her user name where a role for one event is given by that.
+    host.open(&format!("{}/events/{}/access", world.admin_url, event.id))
+        .await;
+    host.fill(&a.user_name, "kari").check(&a.role_viewer);
+    host.press(&a.give_access)
+        .await
+        .expect("kari Kari Nordmann");
+
+    // Taken away, she's back to her user name.
+    host.click(&a.events).await;
+    host.click(&a.users).await;
+    host.click("kari").await;
+    host.fill(&a.full_name, "");
+    host.press(&a.save_name).await.expect(&a.saved);
+    kari.open(&board).await.expect("kari (Editor)");
+}

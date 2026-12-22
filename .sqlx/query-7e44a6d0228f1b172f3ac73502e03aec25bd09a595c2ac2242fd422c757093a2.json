@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select id, name, role, password_hash, version, created_at, email from admin_user where name = $1",
+  "query": "select id, name, role, password_hash, version, created_at, email, full_name\n         from admin_user order by name",
   "describe": {
     "columns": [
       {
@@ -79,12 +79,21 @@
             "name": "email"
           }
         }
+      },
+      {
+        "ordinal": 7,
+        "name": "full_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "admin_user",
+            "name": "full_name"
+          }
+        }
       }
     ],
     "parameters": {
-      "Left": [
-        "Text"
-      ]
+      "Left": []
     },
     "nullable": [
       false,
@@ -93,8 +102,9 @@
       true,
       false,
       false,
+      true,
       true
     ]
   },
-  "hash": "2043a5fe4f9fc1905ae2287e4a877115991a113525a2e201691bb4a8486db614"
+  "hash": "7e44a6d0228f1b172f3ac73502e03aec25bd09a595c2ac2242fd422c757093a2"
 }

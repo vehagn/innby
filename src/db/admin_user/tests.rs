@@ -1,7 +1,7 @@
 use jiff::SignedDuration;
 
 use super::*;
-use crate::db::{access, event};
+use crate::db::{access, board, event, games};
 
 const HASH: &str = "$argon2id$v=19$m=8,t=1,p=1$c2FsdHNhbHQ$aGFzaA";
 
@@ -254,5 +254,121 @@ async fn an_address_is_one_users_and_finds_them(db: PgPool) {
             .await
             .is_err(),
         "addresses are lower case"
+    );
+}
+
+/// How the host's posts and scores are signed, the oldest first: None is by `user`.
+async fn signatures(db: &PgPool, user: &str) -> Vec<Option<String>> {
+    sqlx::query_scalar(
+        "select host_label from (
+             select id, host_label from board_post where host_name = $1
+             union all select id, host_label from game_host where host_name = $1
+         ) signed order by id",
+    )
+    .bind(user)
+    .fetch_all(db)
+    .await
+    .unwrap()
+}
+
+/// A post by a host with no name but `user`, and a place in the event's games.
+async fn write_and_play(db: &PgPool, event: Uuid, user: &str) {
+    let writer = board::Writer::Host {
+        name: user,
+        label: None,
+        role: "editor",
+    };
+    board::create(db, event, None, writer, "Welcome")
+        .await
+        .unwrap()
+        .unwrap();
+    games::join(db, event, user, None).await.unwrap();
+}
+
+#[sqlx::test]
+async fn a_new_name_goes_on_what_they_have_signed(db: PgPool) {
+    let party = event::tests::event(&db).await.id;
+    board::set_state(&db, party, board::BoardState::Open)
+        .await
+        .unwrap();
+    let mut conn = db.acquire().await.unwrap();
+    for user in ["kari", "ola"] {
+        create(&db, user, Some("editor"), Some(HASH), None)
+            .await
+            .unwrap()
+            .unwrap();
+        write_and_play(&db, party, user).await;
+    }
+    assert_eq!(find(&db, "kari").await.unwrap().unwrap().full_name, None);
+    let set =
+        async |conn: &mut PgConnection, name: Option<&str>| set_full_name(conn, "kari", name).await;
+    assert!(set(&mut conn, Some("Kari Nordman")).await.unwrap());
+    assert!(set(&mut conn, Some("Kari Nordmann")).await.unwrap());
+    let kari = find(&db, "kari").await.unwrap().unwrap();
+    assert_eq!(kari.full_name.as_deref(), Some("Kari Nordmann"));
+    // Not who she is, so her sessions and links stay good.
+    assert_eq!((kari.name.as_str(), kari.version), ("kari", 0));
+    let named = Some("Kari Nordmann".to_owned());
+    assert_eq!(signatures(&db, "kari").await, [named.clone(), named]);
+    assert_eq!(signatures(&db, "ola").await, [None, None]);
+
+    assert!(set(&mut conn, None).await.unwrap());
+    assert_eq!(signatures(&db, "kari").await, [None, None]);
+    // Nobody by that name, and a name the form would refuse.
+    let nobody = set_full_name(&mut conn, "per", Some("Per")).await;
+    assert!(!nobody.unwrap());
+    for unusable in [String::new(), "Kari\n".into(), "k".repeat(101)] {
+        assert!(set(&mut conn, Some(&unusable)).await.is_err());
+    }
+}
+
+#[sqlx::test]
+async fn a_later_account_of_the_same_name_signs_only_its_own(db: PgPool) {
+    let first = event::tests::event(&db).await.id;
+    let second = event::create(&db, &event::tests::details())
+        .await
+        .unwrap()
+        .id;
+    let mut conn = db.acquire().await.unwrap();
+    for (party, full_name) in [(first, "Kari Nordmann"), (second, "Kari Olsen")] {
+        board::set_state(&db, party, board::BoardState::Open)
+            .await
+            .unwrap();
+        create(&db, "kari", Some("editor"), Some(HASH), None)
+            .await
+            .unwrap()
+            .unwrap();
+        write_and_play(&db, party, "kari").await;
+        set_full_name(&mut conn, "kari", Some(full_name))
+            .await
+            .unwrap();
+        delete(&db, "kari").await.unwrap();
+    }
+    let signed: Vec<_> = signatures(&db, "kari")
+        .await
+        .into_iter()
+        .flatten()
+        .collect();
+    assert_eq!(
+        signed,
+        ["Kari Nordmann", "Kari Nordmann", "Kari Olsen", "Kari Olsen"]
+    );
+}
+
+#[sqlx::test]
+async fn a_single_sign_on_hosts_name_goes_on_what_they_have_signed(db: PgPool) {
+    let party = event::tests::event(&db).await.id;
+    board::set_state(&db, party, board::BoardState::Open)
+        .await
+        .unwrap();
+    // They have no account here: who they are is the provider's `sub`.
+    write_and_play(&db, party, "2b1c7e4a-sub").await;
+    sign_as(&db, "2b1c7e4a-sub", Some("Kari Nordmann"))
+        .await
+        .unwrap();
+    let named = Some("Kari Nordmann".to_owned());
+    assert_eq!(
+        signatures(&db, "2b1c7e4a-sub").await,
+        [named.clone(), named]
     );
 }

@@ -40,6 +40,9 @@ impl EventRole {
 pub struct Access {
     pub user: String,
     pub role: EventRole,
+    /// The full name of a password user who has one, to know them by. A single sign-on
+    /// host's is only in their login.
+    pub full_name: Option<String>,
 }
 
 /// What an admin page is about: an event, or one of its guests or groups.
@@ -54,8 +57,9 @@ pub enum Scope {
 pub async fn list(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<Vec<Access>> {
     sqlx::query_as!(
         Access,
-        r#"select user_name as "user", role as "role: EventRole" from event_access
-         where event_id = $1 order by user_name"#,
+        r#"select a.user_name as "user", a.role as "role: EventRole", u.full_name as "full_name?"
+         from event_access a left join admin_user u on u.name = a.user_name
+         where a.event_id = $1 order by a.user_name"#,
         event_id
     )
     .fetch_all(db)
@@ -174,7 +178,7 @@ mod tests {
     use sqlx::PgPool;
 
     use super::*;
-    use crate::db::{event, group, rsvp};
+    use crate::db::{admin_user, event, group, rsvp};
 
     #[sqlx::test]
     async fn a_role_for_one_event_reaches_its_guests_and_groups(db: PgPool) {
@@ -208,9 +212,22 @@ mod tests {
             list(&db, ours.id).await.unwrap(),
             [Access {
                 user: "ola".into(),
-                role: EventRole::Editor
+                role: EventRole::Editor,
+                full_name: None
             }]
         );
+
+        // With their full name beside it, if they're a password user who has one.
+        admin_user::create(&db, "ola", None, None, Some("ola@example.com"))
+            .await
+            .unwrap()
+            .unwrap();
+        let mut conn = db.acquire().await.unwrap();
+        admin_user::set_full_name(&mut conn, "ola", Some("Ola Nordmann"))
+            .await
+            .unwrap();
+        let named = list(&db, ours.id).await.unwrap().remove(0).full_name;
+        assert_eq!(named.as_deref(), Some("Ola Nordmann"));
 
         assert!(take(&db, ours.id, "ola").await.unwrap());
         assert!(!take(&db, ours.id, "ola").await.unwrap());

@@ -128,6 +128,10 @@ mod tests {
             11,
             "4e6dfb05ee3f521faebf57e172e3c32cf9821347fbb79362936f0fb4667ce25175f84e2af941c3c3fc7b596cc10b3350",
         ),
+        (
+            12,
+            "49e0b7709783bf7a707148b6166231ba7fd57b12bffeafe07b389e32b25993c661235fa02a32cbbc2b57995c84338a1f",
+        ),
     ];
 
     #[test]

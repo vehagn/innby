@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select user_name as \"user\", role as \"role: EventRole\" from event_access\n         where event_id = $1 order by user_name",
+  "query": "select a.user_name as \"user\", a.role as \"role: EventRole\", u.full_name as \"full_name?\"\n         from event_access a left join admin_user u on u.name = a.user_name\n         where a.event_id = $1 order by a.user_name",
   "describe": {
     "columns": [
       {
@@ -35,6 +35,17 @@
             "name": "role"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "full_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "admin_user",
+            "name": "full_name"
+          }
+        }
       }
     ],
     "parameters": {
@@ -44,8 +55,9 @@
     },
     "nullable": [
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "d758e164bbc10a339ec82b81fa75b3374f291a59839c76204f0c745550f858c9"
+  "hash": "e6d8b8544017d91c42f73e5a05d67adfff67d45576bab8368a6906b2af4e741f"
 }

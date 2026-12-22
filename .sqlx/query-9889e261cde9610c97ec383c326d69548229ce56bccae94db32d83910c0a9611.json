@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update admin_user set full_name = $2 where name = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9889e261cde9610c97ec383c326d69548229ce56bccae94db32d83910c0a9611"
+}

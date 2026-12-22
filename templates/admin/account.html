@@ -6,7 +6,7 @@
 {% let a = crate::admin::lang::text() %}
 {% if let Some(notice) = notice %}<p class="notice success" role="status">{{ notice }}</p>{% endif %}
 <h1>{{ a.account }}</h1>
-<p class="hint">{{ crate::i18n::filled(a.account_hint, "name", user) }}</p>
+<p class="hint">{{ crate::i18n::filled(a.account_hint, "name", user) }} {{ crate::i18n::filled(a.account_name_hint, "name", shown_as) }}</p>
 
 <section class="card">
   <form method="post" action="{{ crate::paths::admin(crate::paths::ACCOUNT) }}">

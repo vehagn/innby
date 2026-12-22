@@ -77,22 +77,23 @@ pub async fn callback(
     // given that user's roles for events, so it's turned away until one is renamed.
     let result = match result {
         Ok(login) => match admits(&auth, &login).await {
-            Ok(Admitted::Yes) => Ok(login),
+            Ok(Admitted::Yes) => match auth.start_oidc_session(&login).await {
+                Ok(cookie) => Ok((login.role, cookie)),
+                Err(err) => Err(failure(&err)),
+            },
             Ok(Admitted::NoRole) => Err(LoginError::NoRole { user: login.user }),
             Ok(Admitted::PasswordUser) => Err(LoginError::Failed(anyhow::anyhow!(
                 "the provider's sub for this host is a password user's name"
             ))),
-            // The database's failure, said as any is: by its kind.
-            Err(err) => Err(LoginError::Failed(anyhow::Error::msg(Cause::from(&err)))),
+            Err(err) => Err(failure(&err)),
         },
         Err(err) => Err(err),
     };
     let text = lang::text();
     let mut response = match result {
-        Ok(login) => {
-            let cookie = auth.start_oidc_session(&login);
+        Ok((role, cookie)) => {
             tracing::info!(
-                role = login.role.map_or("none", Role::name),
+                role = role.map_or("none", Role::name),
                 "host logged in through OIDC"
             );
             let home = Redirect::to(&paths::admin(paths::HOME));
@@ -125,6 +126,11 @@ pub async fn callback(
     };
     response.headers_mut().append(header::SET_COOKIE, clear);
     response
+}
+
+/// The database's failure, said as any is: by its kind.
+fn failure(err: &sqlx::Error) -> LoginError {
+    LoginError::Failed(anyhow::Error::msg(Cause::from(err)))
 }
 
 enum Admitted {

@@ -22,16 +22,26 @@ Hosts who log in with a password have the role `INNBY_ADMIN_USERS` gives them, o
 one an admin gives them on the admin UI's Users tab, and the built-in user is an admin.
 
 These roles are for every event. An admin can also give a host a role for one event,
-viewer, organiser or editor, on that event's Access tab, by the name Innby knows them by: the ID
-token's `sub`: the ID the provider alone gives out, which no one can pick for
+viewer, organiser or editor, on that event's Access tab, by the name Innby knows them
+by: the ID token's `sub`: the ID the provider alone gives out, which no one can pick for
 themselves, unlike a user name or an address at many providers, so nobody gets another
-host's roles by taking their name. In Authelia it's an opaque UUID, which `authelia storage
-user identifiers export` lists, and a host with no role at all is shown theirs on the page
-that turns them away. What others see of a host, on board posts and high scores, is
-their `preferred_username` (else `email`, else `sub`). A host whose provider lists no
-Innby role can log in only if an event gives them one, and then sees only those events. A
-`sub` that's a password user's name is turned away, so it can't be given that user's
-roles.
+host's roles by taking their name. In Authelia it's an opaque UUID, which `authelia
+storage user identifiers export` lists, and a host with no role at all is shown theirs
+on the page that turns them away. A host whose provider lists no Innby role can log in
+only if an event gives them one, and then sees only those events. A `sub` that's a
+password user's name is turned away, so it can't be given that user's roles.
+
+## Names
+
+What others see of a host, on board posts, high scores and the admin pages, is the first
+and last name the provider gives them, from the standard claims of the `profile` scope:
+`name`, or else `given_name` and `family_name`. A host without one there goes by their
+`preferred_username`, else their `email`, up to the `@` for guests, else their `sub`. It
+says nothing about what they may do.
+
+It can't be changed in Innby: change it at the provider, and it counts from the host's
+next login, on what they've already written too. With Authelia and LLDAP it's the user's
+display name.
 
 ## Turning it on
 
@@ -102,7 +112,8 @@ allow the host in `oidc.issuer`.
    algorithms only, never keys from the token itself), and its `iss`, `aud` (Innby alone),
    `azp`, `exp`, `iat`, `nonce` and `at_hash`.
 4. The roles come from the ID token, or else from userinfo, which must be about the same
-   user. No role, and no role for any event, no login.
+   user. No role, and no role for any event, no login. The name comes the same way, but
+   one that can't be had turns nobody away.
 
 The provider's settings come from its discovery document and are kept for an hour; its
 keys are fetched again when a token names one Innby hasn't seen. A login lasts 12 hours,

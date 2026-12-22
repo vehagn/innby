@@ -16,10 +16,10 @@
   {% else %}
   <div class="table-wrap">
   <table>
-    <thead><tr><th>{{ a.user_name }}</th><th>{{ a.col_role }}</th><th>{{ a.col_email }}</th></tr></thead>
+    <thead><tr><th>{{ a.user_name }}</th><th>{{ a.col_name }}</th><th>{{ a.col_role }}</th><th>{{ a.col_email }}</th></tr></thead>
     <tbody>
       {% for user in users %}
-      <tr><td><a href="{{ user.path }}">{{ user.name }}</a>{% if !user.password %} <span class="muted small">{{ a.no_password_yet }}</span>{% endif %}</td><td>{{ crate::admin::users_role_name(user.role) }}</td><td>{% if let Some(email) = user.email %}{{ email }}{% endif %}</td></tr>
+      <tr><td><a href="{{ user.path }}">{{ user.name }}</a>{% if !user.password %} <span class="muted small">{{ a.no_password_yet }}</span>{% endif %}</td><td>{% if let Some(full_name) = user.full_name %}{{ full_name }}{% endif %}</td><td>{{ crate::admin::users_role_name(user.role) }}</td><td>{% if let Some(email) = user.email %}{{ email }}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -32,6 +32,9 @@
   <form method="post" action="{{ crate::paths::admin(crate::paths::USERS) }}#new-user">
     <label for="user-name">{{ a.user_name }}</label>
     <input id="user-name" name="name" required maxlength="{{ crate::config::MAX_USER_LEN }}" autocapitalize="none" autocomplete="off" spellcheck="false" value="{{ name }}">
+    <label for="user-full-name">{{ a.full_name }}</label>
+    <input id="user-full-name" name="full_name" maxlength="100" autocomplete="off" value="{{ full_name }}">
+    <p class="hint">{{ a.full_name_hint }}</p>
     <fieldset>
       <legend>{{ a.col_role }}</legend>
       {% for choice in roles %}
