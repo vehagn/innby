@@ -47,7 +47,7 @@ async fn the_host_edits_a_guest_and_replaces_a_leaked_link(db: PgPool) {
         .await
         .expect(&filled(&t.greeting, "name", "Kari & Ola Nordmann"));
     // Two may come now, which Kari can say with a button of its own.
-    kari.page().expect(&t.attend_plus_one);
+    kari.page().expect(&t.attend_two);
 
     // The QR code and the CSV carry the new link.
     let qr = host.download(&a.qr_download).await;

@@ -40,7 +40,7 @@ async fn someone_signs_up_through_a_group_link_and_keeps_their_own(db: PgPool) {
     // Then says on his own page, where the answer's form is left open, that he brings
     // one more: for two, a button of its own rather than a list.
     per.page().expect_not(&t.how_many);
-    per.press(&t.attend_plus_one)
+    per.press(&t.attend_two)
         .await
         .expect(&t.saved)
         .expect(&t.answer(Response::Attending, 2, 2));

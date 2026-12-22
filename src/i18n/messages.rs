@@ -102,8 +102,9 @@ pub struct Messages {
     /// "{n} people".
     pub people_other: String,
     pub attend: String,
-    /// For an invitation for two: coming with the one more, a button beside `attend`.
-    pub attend_plus_one: String,
+    /// For an invitation for two, a button beside `attend`. The name on it may be one
+    /// person's or a couple's, so it says how many come in all, which is right for both.
+    pub attend_two: String,
     pub decline: String,
     /// Once the guest has answered, the Event tab's link to change it on Update answer.
     pub change_answer: String,
@@ -881,14 +882,14 @@ impl Messages {
         }
     }
 
-    /// A guest's answer in the words of the button they pressed, e.g. "I'm coming, plus
-    /// one", with how many where the form has a list to say it: "I'm coming · 3 people".
+    /// A guest's answer in the words of the button they pressed, e.g. "Two of us are
+    /// coming", with how many where the form has a list to say it: "I'm coming · 3 people".
     pub fn answer(&self, response: Response, party_size: i32, max_party_size: i32) -> String {
         match (response, party_size, max_party_size) {
             (Response::Pending, ..) => self.answer_pending.clone(),
             (Response::Declined, ..) => self.decline.clone(),
             (Response::Attending, _, 1) | (Response::Attending, 1, 2) => self.attend.clone(),
-            (Response::Attending, _, 2) => self.attend_plus_one.clone(),
+            (Response::Attending, _, 2) => self.attend_two.clone(),
             (Response::Attending, ..) => {
                 format!("{} · {}", self.attend, self.people_count(party_size))
             }
@@ -952,7 +953,7 @@ mod tests {
         let coming = |size, max| nb.answer(Response::Attending, size, max);
         assert_eq!(coming(1, 1), "Jeg kommer");
         assert_eq!(coming(1, 2), "Jeg kommer");
-        assert_eq!(coming(2, 2), "Jeg kommer og tar med +1");
+        assert_eq!(coming(2, 2), "Vi er to som kommer");
         // More than two are picked from a list, which the button doesn't repeat.
         assert_eq!(coming(1, 3), "Jeg kommer · 1 person");
         assert_eq!(coming(3, 4), "Jeg kommer · 3 personer");

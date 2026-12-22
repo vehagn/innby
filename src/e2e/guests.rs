@@ -45,12 +45,12 @@ async fn an_invited_household_answers_and_shows_on_the_guest_list(db: PgPool) {
         .expect(&t.details_heading)
         .expect(&t.how_many);
 
-    // The guest list shows the household with the two Kari brings, and the
+    // The guest list shows the household with how many they are, and the
     // invitation still waiting for an answer by first name and initial.
     kari.click(&t.tab_guests)
         .await
         .expect(&format!("{} · {}", t.guest_list_coming, t.people_count(3)))
-        .expect(&format!("Kari Nordmann +2 {}", t.you))
+        .expect(&format!("Kari Nordmann · {} {}", t.people_count(3), t.you))
         .expect(&format!(
             "{} · {}",
             t.guest_list_pending,

@@ -99,8 +99,9 @@ how_many = "How many are coming?"
 people_one = "{n} person"
 people_other = "{n} people"
 attend = "I'm coming"
-# For an invitation for two, coming with the one more, beside I'm coming.
-attend_plus_one = "I'm coming, plus one"
+# For an invitation for two, beside I'm coming. The name on it may be one person's or a
+# couple's, so it says how many come in all, not how many are brought along.
+attend_two = "Two of us are coming"
 decline = "I can't come"
 # Once they've answered, the Event tab's link to change it on the Update answer tab.
 change_answer = "Change your answer"

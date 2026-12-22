@@ -156,7 +156,7 @@ async fn the_host_runs_two_events_side_by_side(db: PgPool) {
     // Kari is coming to Christmas with one more; Per hasn't answered for the summer.
     let mut kari_phone = world.browser();
     kari_phone.open(&kari).await.expect("Christmas party");
-    kari_phone.press(&t.attend_plus_one).await.expect(&t.saved);
+    kari_phone.press(&t.attend_two).await.expect(&t.saved);
 
     // Each event's guest list has only its own guests.
     kari_phone

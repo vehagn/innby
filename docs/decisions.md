@@ -24,7 +24,7 @@ accounts, a JavaScript front end, and a public list of who's coming.
 | Authorisation for guests | The link itself | No accounts to forget, nothing to type. Links are HMAC-signed, so nothing secret is stored, and a leaked one can be replaced. |
 | Getting in | Personal links, and group links | Personal links for people the host knows; group links for a club's chat, where people sign up by name. |
 | E-mail | Optional, with double opt-in | Most guests never need it; those who do get reminders and their link. |
-| Guest list | Behind every link, names as chosen | Guests like to see who's coming; each chooses full name, initial, or hidden. |
+| Guest list | Behind every link, names as chosen | Guests like to see who's coming; each chooses full name, initial, or hidden. An invitation may be in the name of one person, a couple or a family, so what's said beside it, and on the button for two, is how many come in all: "Kari & Ola Nordmann +1" read as three. |
 | Capacity | No limit, no waitlist | It's a party: count heads, no locking needed. |
 | Party size for group sign-up | Set per group, 2 by default | The guest plus one, unless the host says otherwise. |
 | Answer deadline | Optional, unset by default | Answers can change until the event. |

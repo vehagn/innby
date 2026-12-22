@@ -369,8 +369,9 @@ guest chose:
 Guests choose in the answer's form, and once answers have closed, in a form of its own
 on Update answer, since the privacy notice lets them change it at any time.
 Until a guest chooses, their name shows as first name and initial before they answer,
-and in full once they're coming. A guest who brings others shows as "Kari Nordmann +1".
-Each heading's total counts hidden guests too.
+and in full once they're coming. A name that more than one is coming under says how many
+they are, as "Kari & Ola Nordmann · 2 people". Each heading's total counts hidden guests
+too.
 
 Names are letters in any script, with their accents, spaces, and the punctuation names
 use (`- ' . , &` and middle dots); a group's name may also have digits. Anything else,

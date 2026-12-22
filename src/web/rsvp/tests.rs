@@ -312,10 +312,11 @@ async fn guest_list_shows_names_as_each_guest_chose(db: PgPool) {
 }
 
 #[sqlx::test]
-async fn guest_list_shows_who_brings_others(db: PgPool) {
+async fn guest_list_shows_how_many_come_under_a_name(db: PgPool) {
     let site = Site::new(db);
     let (_, kari) = site.invite("Kari Nordmann", 3).await;
-    let (_, ola) = site.invite("Ola Hansen", 2).await;
+    // Two by name, so two in all rather than one more.
+    let (_, ola) = site.invite("Kari & Ola Hansen", 2).await;
     let (_, per) = site.invite("Per Berg", 3).await;
     for (link, party_size) in [(&kari, 3), (&ola, 2), (&per, 1)] {
         let form = format!("response=attending&party_size={party_size}&name_display=full");
@@ -325,10 +326,12 @@ async fn guest_list_shows_who_brings_others(db: PgPool) {
 
     let html = body(site.get(&format!("/r/{kari}/guests?lang=en")).await).await;
     assert!(html.contains(&format!(
-        r#"<li>Kari Nordmann <span class="plus">+2</span> <span class="muted">{}</span></li>"#,
+        r#"<li>Kari Nordmann <span class="party">· 3 people</span> <span class="muted">{}</span></li>"#,
         en().you
     )));
-    assert!(html.contains(r#"<li>Ola Hansen <span class="plus">+1</span></li>"#));
+    assert!(
+        html.contains(r#"<li>Kari &#38; Ola Hansen <span class="party">· 2 people</span></li>"#)
+    );
     // Coming alone, or not answered yet: no one to count.
     assert!(html.contains("<li>Per Berg</li>"));
     assert!(html.contains("<li>Anne L.</li>"));
@@ -348,7 +351,7 @@ async fn guest_list_shows_who_brings_others(db: PgPool) {
         t.guest_list_pending,
         t.invitation_count(2)
     )));
-    // Ola is hidden now, and so is the one Ola brings.
+    // The Hansens are hidden now, both of them.
     assert!(html.contains(&format!(r#"<li class="muted">{}</li>"#, t.more_guests(2))));
 }
 
@@ -374,10 +377,10 @@ async fn an_invitation_for_two_has_a_button_for_each(db: PgPool) {
     let page = format!("/r/{link}?lang=en");
     let t = en();
 
-    // Coming alone, coming with one more, or not: three buttons and no list.
+    // One coming, two coming, or none: three buttons and no list.
     let html = body(site.get(&page).await).await;
     assert!(!html.contains(r#"name="party_size""#), "{html}");
-    assert!(html.contains(&escape(&t.attend_plus_one)), "{html}");
+    assert!(html.contains(&escape(&t.attend_two)), "{html}");
     site.post(&page, "response=attending_plus_one").await;
     let coming = site.find(&invite).await.unwrap();
     assert_eq!(
@@ -397,7 +400,7 @@ async fn an_invitation_for_two_has_a_button_for_each(db: PgPool) {
     // One more where only one may come is refused.
     let (alone, link) = site.invite("Ola", 1).await;
     let html = body(site.get(&format!("/r/{link}?lang=en")).await).await;
-    assert!(!html.contains(&escape(&t.attend_plus_one)), "{html}");
+    assert!(!html.contains(&escape(&t.attend_two)), "{html}");
     let response = site
         .post(&format!("/r/{link}?lang=en"), "response=attending_plus_one")
         .await;

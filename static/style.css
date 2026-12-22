@@ -2360,7 +2360,8 @@ button.vote[aria-pressed="true"] {
   to { transform: rotate(12deg); }
 }
 
-/* The guest list: a name a line, each after a star. */
+/* The guest list: a name a line, each after a star, with what doesn't fit on the line
+   under the name. */
 .names {
   margin: 0;
   padding: 0;
@@ -2369,7 +2370,8 @@ button.vote[aria-pressed="true"] {
 
 .names li {
   --tone: var(--festive-1);
-  padding: 2px 0;
+  padding: 2px 0 2px var(--space-5);
+  text-indent: calc(-1 * var(--space-5));
   overflow-wrap: anywhere;
 }
 
@@ -2384,8 +2386,8 @@ button.vote[aria-pressed="true"] {
 .names li:nth-child(3n + 3) { --tone: var(--festive-3); }
 .names li.muted::before { content: none; }
 
-/* "+1": the rest of a guest's party. */
-.plus {
+/* "· 2 people": how many a guest is, where that's more than one. */
+.party {
   color: var(--text-muted);
   white-space: nowrap;
 }

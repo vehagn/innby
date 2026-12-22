@@ -125,7 +125,7 @@ async fn guest_joins_and_gets_their_link(db: PgPool) {
     site.post(&format!("{path}?lang=en"), form).await;
     let html = body(site.get(&format!("{path}/guests?lang=en")).await).await;
     assert!(html.contains(&format!(
-        r#"Per H. <span class="plus">+1</span> <span class="muted">{}</span>"#,
+        r#"Per H. <span class="party">· 2 people</span> <span class="muted">{}</span>"#,
         t.you
     )));
 }

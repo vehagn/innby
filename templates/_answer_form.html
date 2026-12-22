@@ -11,7 +11,7 @@
   <div class="buttons answers">
     {% if party_sizes.len() == 2 %}
     <button name="response" value="attending"{% if attending && rsvp.party_size == 1 %} aria-pressed="true"{% endif %}>{{ t.attend }}</button>
-    <button name="response" value="attending_plus_one"{% if attending && rsvp.party_size == 2 %} aria-pressed="true"{% endif %}>{{ t.attend_plus_one }}</button>
+    <button name="response" value="attending_plus_one"{% if attending && rsvp.party_size == 2 %} aria-pressed="true"{% endif %}>{{ t.attend_two }}</button>
     {% else %}
     <button name="response" value="attending"{% if attending %} aria-pressed="true"{% endif %}>{{ t.attend }}</button>
     {% endif %}

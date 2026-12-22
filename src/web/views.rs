@@ -177,8 +177,9 @@ pub struct GuestList {
 
 pub struct ListedGuest {
     pub name: String,
-    /// How many a coming guest brings besides themselves, shown as "+1".
-    pub plus: i32,
+    /// How many they are if they're coming, shown past one as "2 people". The name may be
+    /// a couple's or a family's, which "+1" after it would make one more than they are.
+    pub people: i32,
     /// Whether this is the guest looking at the list.
     pub you: bool,
 }
@@ -189,26 +190,22 @@ impl GuestList {
     pub async fn load(db: &PgPool, event_id: Uuid, you: Option<Uuid>) -> sqlx::Result<Self> {
         let mut list = Self::default();
         for guest in rsvp::guest_list(db, event_id).await? {
-            let (names, hidden, plus) = match guest.response {
+            let (names, hidden, people) = match guest.response {
                 Answer::Attending => {
                     list.coming_people += guest.party_size;
-                    (
-                        &mut list.coming,
-                        &mut list.coming_hidden,
-                        guest.party_size - 1,
-                    )
+                    (&mut list.coming, &mut list.coming_hidden, guest.party_size)
                 }
                 Answer::Pending | Answer::Declined => {
-                    (&mut list.pending, &mut list.pending_hidden, 0)
+                    (&mut list.pending, &mut list.pending_hidden, 1)
                 }
             };
             match NameDisplay::listed(guest.response, guest.name_display).apply(&guest.name) {
                 Some(name) => names.push(ListedGuest {
                     name,
-                    plus,
+                    people,
                     you: Some(guest.id) == you,
                 }),
-                None => *hidden += 1 + plus as usize,
+                None => *hidden += people as usize,
             }
         }
         for names in [&mut list.coming, &mut list.pending] {
