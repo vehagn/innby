@@ -226,10 +226,15 @@ async fn the_host_asks_a_question_and_sees_what_guests_pick(db: PgPool) {
     per.select("What will you bring?", "Salad");
     per.press(&t.attend).await.expect(&t.saved);
 
-    // The host sees who brings what, and gets it in the CSV.
-    host.click(&a.guests)
+    // The host sees who brings what beside each guest, and added up on Responses, and
+    // gets it in the CSV.
+    let picks = format!("{} {} {}", a.col_choice, a.col_people, a.guests);
+    host.click(&a.guests).await.expect("What will you bring?");
+    host.page().expect_not(&a.col_choice);
+    host.click(&a.responses)
         .await
-        .expect("What will you bring?: Salad 1 · Dessert 1");
+        .expect(&format!("{picks} Salad 1 Per Hansen Dessert 1 Kari"));
+    host.click(&a.guests).await;
     let csv = host.download(&a.download_csv).await;
     assert!(
         csv.body.contains(r#","What will you bring?""#),
@@ -245,9 +250,10 @@ async fn the_host_asks_a_question_and_sees_what_guests_pick(db: PgPool) {
         "Salad\nDessert\nDrinks",
     );
     host.press(&a.save).await.expect(&a.saved);
-    host.click(&a.guests)
+    host.click(&a.guests).await;
+    host.click(&a.responses)
         .await
-        .expect("What will you bring?: Salad 0 · Dessert 0 · Drinks 0");
+        .expect(&format!("{picks} Salad 0 Dessert 0 Drinks 0"));
     kari.open(&link).await;
     let page = kari.click(&t.tab_you).await;
     let none = format!(r#"<option value="" selected>{}</option>"#, t.choice_none);
@@ -308,14 +314,16 @@ async fn the_host_asks_open_questions_and_reads_the_answers(db: PgPool) {
     eve.press(&t.attend).await.expect(&t.invalid_answer);
     assert_eq!(eve.value("Who drives?"), long);
 
-    // The host reads them on the Guests tab and in the CSV.
+    // The host reads them on the Responses tab and in the CSV.
     let one = count(1, &a.open_answers_one, &a.open_answers_other);
-    host.click(&a.guests)
+    host.click(&a.guests).await.expect_not("Who drives?");
+    host.click(&a.responses)
         .await
-        .expect(&format!("Who drives? · {one}"))
+        .expect(&format!("Who drives? {one}"))
         .expect("We do, with room for two.")
-        .expect(&format!("A word for the hosts? · {one}"))
+        .expect(&format!("A word for the hosts? {one}"))
         .expect("Thanks!");
+    host.click(&a.guests).await;
     let csv = host.download(&a.download_csv).await;
     assert!(
         csv.body
@@ -341,10 +349,11 @@ async fn the_host_asks_open_questions_and_reads_the_answers(db: PgPool) {
     );
     host.press(&a.save).await.expect(&a.saved);
     let none = count(0, &a.open_answers_one, &a.open_answers_other);
-    host.click(&a.guests)
+    host.click(&a.guests).await;
+    host.click(&a.responses)
         .await
-        .expect(&format!("A word for the hosts? · {none}"))
-        .expect(&format!("Who drives? · {one}"))
+        .expect(&format!("A word for the hosts? {none}"))
+        .expect(&format!("Who drives? {one}"))
         .expect("We do, with room for two.")
         .expect_not("Thanks!");
     kari.open(&link).await;

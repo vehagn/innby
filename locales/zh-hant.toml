@@ -610,9 +610,9 @@ reminders_queued_one = "已排定寄送 {n} 則提醒。"
 reminders_queued_other = "已排定寄送 {n} 則提醒。"
 change_notices_one = "已儲存。將通知 {n} 位已確認信箱的賓客。"
 change_notices_other = "已儲存。將通知 {n} 位已確認信箱的賓客。"
-# After the tally of picks for the host's question, on the Guests tab.
+# Over the tally of picks for the host's question, on the Responses tab.
 tally_hint = "（參加者中）"
-# How many guests answered an open question, on the Guests tab.
+# How many guests answered an open question, on the Responses tab.
 open_answers_one = "{n} 個回答"
 open_answers_other = "{n} 個回答"
 # Over a guest's answers to the open questions, on their page.

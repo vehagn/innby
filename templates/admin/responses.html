@@ -30,15 +30,14 @@
   <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>{{ a.col_choice }}</th><th>{{ a.guests }}</th><th>{{ a.col_people }}</th><th>{{ a.col_name }}</th></tr>
+      <tr><th>{{ a.col_choice }}</th><th>{{ a.col_people }}</th><th>{{ a.guests }}</th></tr>
     </thead>
     <tbody>
       {% for pick in picks.rows %}
       <tr>
         <td>{{ pick.choice }}</td>
-        <td>{{ pick.guests.len() }}</td>
         <td>{{ pick.people }}</td>
-        <td>{% for guest in pick.guests %}{% if !loop.first %}, {% endif %}{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% endfor %}</td>
+        <td class="wrap">{% for guest in pick.guests %}{% if !loop.first %}, {% endif %}{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% endfor %}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -48,7 +47,7 @@
 {% endif %}
 
 {#- Most who write are coming, so only the others' answer is said: on a phone, what they
-    wrote needs the room. #}
+    wrote needs the room. Everything in the table wraps for the same reason. #}
 {% for question in written %}
 <section class="card">
   <h2>{{ question.question }}</h2>
@@ -57,12 +56,12 @@
   <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>{{ a.col_name }}</th><th>{{ a.answers_heading }}</th></tr>
+      <tr><th>{{ a.col_name }}</th><th class="wrap">{{ a.answers_heading }}</th></tr>
     </thead>
     <tbody>
       {% for (guest, answer) in question.answers %}
       <tr>
-        <td>{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% if guest.status != "attending" %} <span class="status {{ guest.status }}">{{ guest.answer }}</span>{% endif %}</td>
+        <td class="wrap">{% if edit %}<a href="{{ guest.path }}">{{ guest.name }}</a>{% else %}{{ guest.name }}{% endif %}{% if guest.status != "attending" %} <span class="status {{ guest.status }}">{{ guest.answer }}</span>{% endif %}</td>
         <td class="written">{{ answer }}</td>
       </tr>
       {% endfor %}

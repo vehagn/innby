@@ -682,7 +682,7 @@ pub struct AdminMessages {
     pub reminders_queued_other: String,
     pub change_notices_one: String,
     pub change_notices_other: String,
-    /// After the tally of picks for the host's question.
+    /// Over the tally of picks for the host's question.
     pub tally_hint: String,
     /// How many guests answered an open question.
     pub open_answers_one: String,

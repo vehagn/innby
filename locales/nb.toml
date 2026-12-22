@@ -671,9 +671,9 @@ reminders_queued_one = "{n} påminnelse lagt i kø."
 reminders_queued_other = "{n} påminnelser lagt i kø."
 change_notices_one = "Lagret. {n} gjest med bekreftet adresse får beskjed om endringen."
 change_notices_other = "Lagret. {n} gjester med bekreftet adresse får beskjed om endringen."
-# After the tally of picks for the host's question, on the Guests tab.
+# Over the tally of picks for the host's question, on the Responses tab.
 tally_hint = "blant dem som kommer"
-# How many guests answered an open question, on the Guests tab.
+# How many guests answered an open question, on the Responses tab.
 open_answers_one = "{n} svar"
 open_answers_other = "{n} svar"
 # Over a guest's answers to the open questions, on their page.

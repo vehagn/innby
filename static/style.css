@@ -894,6 +894,12 @@ td {
   white-space: nowrap;
 }
 
+/* A cell that may be long, such as the names of all who picked something: over as many
+   lines as it takes, rather than out of sight to the side. */
+.wrap {
+  white-space: normal;
+}
+
 /* A table whose last column is a link to copy. On a phone that column would be out of
    sight to the side, so each row becomes a block: its name on a line, its other cells
    under it, each named as the hidden header names it, and the link the width of the
@@ -1597,6 +1603,10 @@ button.vote[aria-pressed="true"] {
 .description,
 .written {
   white-space: pre-line;
+}
+
+.written {
+  overflow-wrap: anywhere;
 }
 
 /* Confetti falls once when the event page opens. Each piece has its place (--x),

@@ -61,8 +61,8 @@ guest expects to give.
   guests not to write about anyone's health, beliefs or other sensitive matters, and the
   host can delete any post. Nothing is moderated by machine.
 - *Open questions.* Off unless the host asks some, at most five for one event, and every
-  answer is optional and at most 500 characters. Only the hosts see them, on the Guests
-  tab, the guest's page and in the CSV export, and the guest sees, changes and exports
+  answer is optional and at most 500 characters. Only the hosts see them, on the
+  Responses tab, the guest's page and in the CSV export, and the guest sees, changes and exports
   their own. Like posts they can hold anything, so the host's form asks hosts not to
   ask about health, diet, faith or the like, and the form and the notice ask guests not
   to write about anyone's health or beliefs. A reworded question loses its answers, and

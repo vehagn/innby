@@ -687,9 +687,9 @@ reminders_queued_one = "{n} reminder queued."
 reminders_queued_other = "{n} reminders queued."
 change_notices_one = "Saved. {n} guest with a confirmed address will be told of the change."
 change_notices_other = "Saved. {n} guests with a confirmed address will be told of the change."
-# After the tally of picks for the host's question, on the Guests tab.
+# Over the tally of picks for the host's question, on the Responses tab.
 tally_hint = "among those coming"
-# How many guests answered an open question, on the Guests tab.
+# How many guests answered an open question, on the Responses tab.
 open_answers_one = "{n} answer"
 open_answers_other = "{n} answers"
 # Over a guest's answers to the open questions, on their page.

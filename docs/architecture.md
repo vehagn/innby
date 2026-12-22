@@ -75,13 +75,13 @@ details, the style and access. A section's tab opens the first of its pages the 
 section with more than one shows them as a quieter row of sub-tabs under it, so the bar
 fits on a phone. The pages are:
 
-- **Guests:** the headcount (coming, no answer, not coming), every guest in a table,
-  how many of those coming picked each of the host's choices, a CSV export, and *Send
-  reminders*. A guest's page edits their name and party size,
-  makes them a new link (if theirs leaked), shows their QR code, or deletes them.
-- **Responses:** what the guests answered, added up: the headcount again, who of those
-  coming picked each of the host's choices and how many people they are, and every answer
-  to the open questions, under its question.
+- **Guests:** the headcount (coming, no answer, not coming), every guest in a table with
+  their pick for the host's question, a CSV export, and *Send reminders*. A guest's page
+  edits their name and party size, makes them a new link (if theirs leaked), shows their
+  QR code, or deletes them.
+- **Responses:** what the guests answered, added up: the headcount again, how many people
+  of those coming each of the host's choices is for and who picked it, and every answer to
+  the open questions, under its question. Only here, so there's one count to plan by.
 - **Invitation links:** many invitations at once, one per line (`Kari & Ola, 2`), each
   link in a field with an *Open* link beside it: held or right-clicked, the browser offers
   to copy it, which a copy button couldn't do without JavaScript.
@@ -108,7 +108,7 @@ fits on a phone. The pages are:
   and changing the choices in the event's language clears them, since a pick is a place
   in the list. It may also ask up to five open questions, a line each, that guests
   answer in up to 500 characters of their own; only hosts see the answers, on the
-  Guests and Responses tabs, the guest's page and in the CSV. Answers are kept by place too, but follow
+  Responses tab, the guest's page and in the CSV. Answers are kept by place too, but follow
   their question's words in the event's language: moving a question keeps them, and
   rewording one clears its answers, which were to something else. A new start, end or place is mailed to every guest with a confirmed
   address, whatever their answer, and noted on the pages of those who answered before it

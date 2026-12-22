@@ -27,7 +27,8 @@ use crate::{
 /// One of the host's choices, or none of them, and who among those coming picked it.
 struct Pick {
     choice: String,
-    /// The people they are, with everyone they bring.
+    /// The people they are, with everyone they bring, which is what to buy food for. How
+    /// many guests that is isn't said: beside this it'd be a second answer to "how many?".
     people: i32,
     guests: Vec<GuestRow>,
 }
@@ -79,8 +80,8 @@ fn row(event: &Event, rsvp: &Rsvp) -> GuestRow {
     GuestRow::new(rsvp, event.details.starts_at.time_zone(), &[])
 }
 
-/// The picks of those coming, as on the Guests tab: what the others picked before they
-/// changed their mind is nothing to plan by.
+/// The picks of those coming: what the others picked before they changed their mind is
+/// nothing to plan by.
 fn picks(event: &Event, rsvps: &[Rsvp]) -> Option<Picks> {
     let (question, choices) = event.details.question(lang::current())?;
     let pick = |choice: &str, place: Option<usize>| {
@@ -206,13 +207,13 @@ mod tests {
             .map(|row| row.split_whitespace().collect::<Vec<_>>().join(" "))
             .collect();
         let named = |guest: &Rsvp| format!(r#"<a href="/guests/{}">{}</a>"#, guest.id, guest.name);
-        for (choice, guests, people, names) in [
-            ("Salad", 1, 3, named(&kari)),
-            ("Cake", 0, 0, String::new()),
-            ("No pick", 1, 1, named(&per)),
+        for (choice, people, names) in [
+            ("Salad", 3, named(&kari)),
+            ("Cake", 0, String::new()),
+            ("No pick", 1, named(&per)),
         ] {
             let row =
-                format!("<td>{choice}</td> <td>{guests}</td> <td>{people}</td> <td>{names}</td>");
+                format!(r#"<td>{choice}</td> <td>{people}</td> <td class="wrap">{names}</td>"#);
             assert!(rows.iter().any(|r| r.starts_with(&row)), "{row}\n{html}");
         }
         assert!(html.contains("2 answers"), "{html}");

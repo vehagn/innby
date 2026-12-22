@@ -106,51 +106,6 @@ impl GuestRow {
     }
 }
 
-/// The host's question and how many coming picked each choice, for the Guests tab.
-pub(super) struct Tally {
-    pub(super) question: String,
-    pub(super) counts: Vec<(String, usize)>,
-}
-
-/// An open question and the answers given to it, for the Guests tab.
-pub(super) struct OpenAnswers {
-    pub(super) question: String,
-    /// How many answered it, as "3 answers".
-    pub(super) count: String,
-    /// Who answered, as the table's rows show them, and what they wrote.
-    pub(super) answers: Vec<(String, String)>,
-}
-
-impl OpenAnswers {
-    /// The event's open questions in the page's language, with the answers of these
-    /// guests.
-    fn all(event: &Event, rsvps: &[&Rsvp]) -> Vec<Self> {
-        let text = lang::text();
-        event
-            .details
-            .open_questions(lang::current())
-            .into_iter()
-            .enumerate()
-            .map(|(i, question)| {
-                let answers: Vec<_> = rsvps
-                    .iter()
-                    .filter(|rsvp| !rsvp.answer(i).is_empty())
-                    .map(|rsvp| (rsvp.name.clone(), rsvp.answer(i).to_owned()))
-                    .collect();
-                Self {
-                    question: question.to_owned(),
-                    count: count(
-                        answers.len(),
-                        &text.open_answers_one,
-                        &text.open_answers_other,
-                    ),
-                    answers,
-                }
-            })
-            .collect()
-    }
-}
-
 #[derive(Template)]
 #[template(path = "admin/guests.html")]
 pub(super) struct GuestsTab {
@@ -163,10 +118,9 @@ pub(super) struct GuestsTab {
     pub(super) rows: Vec<GuestRow>,
     /// The answer the table is filtered to, as in `?show=`.
     pub(super) show: Option<&'static str>,
-    /// The host's question, if the event asks one, with its picks among those coming.
-    pub(super) tally: Option<Tally>,
-    /// The open questions, with the answers of the guests the table shows.
-    pub(super) open_answers: Vec<OpenAnswers>,
+    /// The host's question, if the event asks one, over the guests' picks. They're added
+    /// up on the Responses tab alone, so there's one count of them to go by.
+    pub(super) question: Option<String>,
     pub(super) notice: Option<String>,
     pub(super) error: Option<String>,
 }
@@ -214,26 +168,14 @@ pub(super) async fn list(
     let choices = question
         .as_ref()
         .map_or(&[][..], |(_, choices)| &choices[..]);
-    let tally = question.as_ref().map(|(question, choices)| Tally {
-        question: (*question).to_owned(),
-        counts: (0..choices.len())
-            .map(|i| {
-                let picked = rsvps.iter().filter(|rsvp| {
-                    rsvp.response == rsvp::Response::Attending && rsvp.pick() == Some(i)
-                });
-                (choices[i].to_owned(), picked.count())
-            })
-            .collect(),
-    });
-    let shown: Vec<_> = rsvps
+    let rows = rsvps
         .iter()
         .filter(|rsvp| show.is_none_or(|show| rsvp.response == show))
-        .collect();
-    let open_answers = OpenAnswers::all(&event, &shown);
-    let rows = shown
-        .iter()
         .map(|rsvp| GuestRow::new(rsvp, tz, &groups).with_choice(choices, rsvp))
         .collect();
+    let question = question
+        .as_ref()
+        .map(|(question, _)| (*question).to_owned());
     Ok(render(GuestsTab {
         links: EventLinks::new(id),
         event,
@@ -244,8 +186,7 @@ pub(super) async fn list(
             .count(),
         rows,
         show: show.map(rsvp::Response::code),
-        tally,
-        open_answers,
+        question,
         notice: match (query.reminders, query.created) {
             (Some(n), _) => Some(count(
                 n,
