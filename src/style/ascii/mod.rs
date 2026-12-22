@@ -40,6 +40,8 @@ pub enum Lettering {
     /// The calligraphy's letters with nothing faded or dripping, each stroke cut clean at
     /// its foot.
     Blackletter,
+    /// The blackletter ones with a shadow, as in an old book of spells.
+    Grimoire,
     /// Strokes of one width, and round corners.
     Modern,
     /// A single line, and much air.
@@ -54,11 +56,15 @@ pub enum Lettering {
     DollarSigns,
     /// Few and large blocks, as in the games of the 1980s.
     Arcade,
+    /// The arcade ones, each on a tile of a word game.
+    Tiles,
+    /// The modern ones in lines across, as on the covers of science fiction.
+    Hyperspace,
 }
 
 impl Lettering {
     /// Those with serifs, in the order a host is shown them.
-    pub const SERIF: [Self; 9] = [
+    pub const SERIF: [Self; 10] = [
         Self::Elegant,
         Self::Calligraphy,
         Self::Engraved,
@@ -68,10 +74,11 @@ impl Lettering {
         Self::Scary,
         Self::ChristmasCard,
         Self::Blackletter,
+        Self::Grimoire,
     ];
 
     /// Those without, each beside the one with them that it's most like.
-    pub const SANS: [Self; 7] = [
+    pub const SANS: [Self; 9] = [
         Self::Modern,
         Self::Slanted,
         Self::FineLine,
@@ -79,6 +86,8 @@ impl Lettering {
         Self::LightBulbs,
         Self::DollarSigns,
         Self::Arcade,
+        Self::Tiles,
+        Self::Hyperspace,
     ];
 
     pub fn all() -> impl Iterator<Item = Self> {
@@ -97,6 +106,7 @@ impl Lettering {
             Self::Scary => "scary",
             Self::ChristmasCard => "christmas-card",
             Self::Blackletter => "blackletter",
+            Self::Grimoire => "grimoire",
             Self::Modern => "modern",
             Self::FineLine => "fine-line",
             Self::Slanted => "slanted",
@@ -104,6 +114,8 @@ impl Lettering {
             Self::LightBulbs => "light-bulbs",
             Self::DollarSigns => "dollar-signs",
             Self::Arcade => "arcade",
+            Self::Tiles => "tiles",
+            Self::Hyperspace => "hyperspace",
         }
     }
 
@@ -209,6 +221,11 @@ impl Lettering {
                 letters: letters!("blackletter"),
                 ..calligraphy()
             },
+            Self::Grimoire => Design {
+                letters: letters!("blackletter"),
+                fill: Fill::Shaded,
+                ..calligraphy()
+            },
             Self::Modern => modern(),
             Self::FineLine => Design {
                 letters: letters!("fine-line"),
@@ -260,6 +277,20 @@ impl Lettering {
                 clear: 0,
                 ..elegant()
             },
+            Self::Tiles => Design {
+                letters: letters!("tiles"),
+                columns: 64..=276,
+                height: 12,
+                space: 4,
+                tuck: 0,
+                leading: 1,
+                stroke: ".2",
+                ..elegant()
+            },
+            Self::Hyperspace => Design {
+                fill: Fill::Stripes,
+                ..modern()
+            },
         }
     }
 }
@@ -299,6 +330,8 @@ enum Fill {
     Shaded,
     /// A dot for every square.
     Dots,
+    /// A line across each row of squares, half as high as it, so the letters are striped.
+    Stripes,
     /// Characters: one for a whole block, for an upper half and for a lower half.
     Characters([char; 3]),
 }

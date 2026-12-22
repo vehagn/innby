@@ -16,7 +16,7 @@ in six parts:
 4. **The emoji beside the title**, unless you untick that one.
 5. **The title as ASCII art**, unless you leave it in plain text: letters put together
    from characters, as on the bulletin boards and in the text files of the 1990s, of any
-   of [16 kinds](#a-title-as-ascii-art) from *Elegant* to *Scary*.
+   of [19 kinds](#a-title-as-ascii-art) from *Elegant* to *Scary*.
 6. **Your own CSS**, if you want more. It goes on top of the look.
 
 *See the saved style* shows the event's page as a guest who hasn't answered yet sees it,
@@ -106,6 +106,7 @@ stand on either side of it, unless you've unticked theirs.
 | *Scary* | `scary` | jagged and heavy, with spikes, and dripping |
 | *Christmas card* | `christmas-card` | round, with curls that end in a drop, and a star over the *i* |
 | *Blackletter* | `blackletter` | *Calligraphy* with nothing faded or dripping, each stroke cut clean at its foot |
+| *Grimoire* | `grimoire` | *Blackletter* with a shadow |
 
 | Without serifs | Code | |
 |---|---|---|
@@ -116,6 +117,8 @@ stand on either side of it, unless you've unticked theirs.
 | *Light bulbs* | `light-bulbs` | *Modern* in dots |
 | *Dollar signs* | `dollar-signs` | *Modern* in dollar signs |
 | *Arcade* | `arcade` | few and large blocks, as in the games of the 1980s |
+| *Tiles* | `tiles` | *Arcade* with each letter on a tile of a word game |
+| *Hyperspace* | `hyperspace` | *Modern* in stripes |
 
 - They all have the letters A to Z, *æ*, *ø* and *å*, the others of the Nordic languages
   and Northern Sámi, common marks above a letter, as in *café*, digits, and common

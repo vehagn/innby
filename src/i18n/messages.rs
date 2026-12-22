@@ -512,6 +512,7 @@ pub struct AdminMessages {
     pub lettering_scary: String,
     pub lettering_christmas_card: String,
     pub lettering_blackletter: String,
+    pub lettering_grimoire: String,
     pub lettering_modern: String,
     pub lettering_slanted: String,
     pub lettering_fine_line: String,
@@ -519,6 +520,8 @@ pub struct AdminMessages {
     pub lettering_light_bulbs: String,
     pub lettering_dollar_signs: String,
     pub lettering_arcade: String,
+    pub lettering_tiles: String,
+    pub lettering_hyperspace: String,
     pub style_css: String,
     pub style_css_hint: String,
     /// The link to docs/styling.md.
@@ -815,6 +818,7 @@ impl AdminMessages {
             Lettering::Scary => &self.lettering_scary,
             Lettering::ChristmasCard => &self.lettering_christmas_card,
             Lettering::Blackletter => &self.lettering_blackletter,
+            Lettering::Grimoire => &self.lettering_grimoire,
             Lettering::Modern => &self.lettering_modern,
             Lettering::Slanted => &self.lettering_slanted,
             Lettering::FineLine => &self.lettering_fine_line,
@@ -822,6 +826,8 @@ impl AdminMessages {
             Lettering::LightBulbs => &self.lettering_light_bulbs,
             Lettering::DollarSigns => &self.lettering_dollar_signs,
             Lettering::Arcade => &self.lettering_arcade,
+            Lettering::Tiles => &self.lettering_tiles,
+            Lettering::Hyperspace => &self.lettering_hyperspace,
         }
     }
 

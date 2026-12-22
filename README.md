@@ -20,7 +20,7 @@ An RSVP site for a host's events that keeps as little about its guests as it can
   and its group links go into a versioned TOML file, to keep, or to import as next
   year's.
 - **Each event looks its own:** [a ready-made look](#the-looks), from *Elegant* to
-  *Halloween*, with pictures in ASCII art, the title in one of 16 kinds of ASCII letters if
+  *Halloween*, with pictures in ASCII art, the title in one of 19 kinds of ASCII letters if
   you like, and [the host's own CSS](docs/styling.md) on top.
 - **Minigames, if the host wants them:** any web page on an origin of its own can be one,
   with a high score table on each guest's page.

@@ -60,6 +60,12 @@ pub fn draw(lines: &[Rows], design: &Design, name: &str) -> String {
             Fill::Dots => {
                 add(dotted(&squares(rows)), &format!(r#"stroke="{ink}" {DOTS}"#));
             }
+            Fill::Stripes => {
+                add(
+                    striped(&squares(rows)),
+                    &format!(r#"stroke="{ink}" stroke-width=".5""#),
+                );
+            }
             Fill::Characters(characters) => body += &written(rows, characters, design),
         }
         body += "</g>";
@@ -149,6 +155,23 @@ fn dotted(filled: &[Vec<bool>]) -> Path {
                 path.draw((10 * x + 5, 10 * (y + run.len())));
             }
             y += run.len();
+        }
+    }
+    path
+}
+
+/// The filled squares as lines across the middle of each of their rows, from the edge of
+/// the first of them to the edge of the last.
+fn striped(filled: &[Vec<bool>]) -> Path {
+    let mut path = Path::default();
+    for (y, row) in filled.iter().enumerate() {
+        let mut x = 0;
+        for run in row.chunk_by(|a, b| a == b) {
+            if run[0] {
+                path.go((10 * x, 10 * y + 5));
+                path.draw((10 * (x + run.len()), 10 * y + 5));
+            }
+            x += run.len();
         }
     }
     path
