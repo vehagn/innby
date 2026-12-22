@@ -62,8 +62,10 @@ impl StylePage {
         };
         Self {
             links: EventLinks::new(event.id),
-            letterings: [Lettering::SERIF, Lettering::SANS]
-                .map(|letterings| letterings.map(sample).into()),
+            letterings: [
+                Lettering::SERIF.map(sample).into(),
+                Lettering::SANS.map(sample).into(),
+            ],
             shown_in,
             event,
             style,

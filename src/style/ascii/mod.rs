@@ -35,6 +35,8 @@ pub enum Lettering {
     Typewriter,
     /// Jagged and heavy, with spikes, and dripping.
     Scary,
+    /// Curls that end in a drop, and a star for a dot over the i.
+    ChristmasCard,
     /// Strokes of one width, and round corners.
     Modern,
     /// A single line, and much air.
@@ -53,7 +55,7 @@ pub enum Lettering {
 
 impl Lettering {
     /// Those with serifs, in the order a host is shown them.
-    pub const SERIF: [Self; 7] = [
+    pub const SERIF: [Self; 8] = [
         Self::Elegant,
         Self::Calligraphy,
         Self::Engraved,
@@ -61,6 +63,7 @@ impl Lettering {
         Self::Pearls,
         Self::Typewriter,
         Self::Scary,
+        Self::ChristmasCard,
     ];
 
     /// Those without, each beside the one with them that it's most like.
@@ -88,6 +91,7 @@ impl Lettering {
             Self::Pearls => "pearls",
             Self::Typewriter => "typewriter",
             Self::Scary => "scary",
+            Self::ChristmasCard => "christmas-card",
             Self::Modern => "modern",
             Self::FineLine => "fine-line",
             Self::Slanted => "slanted",
@@ -189,6 +193,10 @@ impl Lettering {
                 tuck: 0,
                 leading: 3,
                 clear: -2,
+                ..elegant()
+            },
+            Self::ChristmasCard => Design {
+                letters: letters!("christmas-card"),
                 ..elegant()
             },
             Self::Modern => modern(),

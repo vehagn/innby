@@ -16,7 +16,7 @@ in six parts:
 4. **The emoji beside the title**, unless you untick that one.
 5. **The title as ASCII art**, unless you leave it in plain text: letters put together
    from characters, as on the bulletin boards and in the text files of the 1990s, of any
-   of [14 kinds](#a-title-as-ascii-art) from *Elegant* to *Scary*.
+   of [15 kinds](#a-title-as-ascii-art) from *Elegant* to *Scary*.
 6. **Your own CSS**, if you want more. It goes on top of the look.
 
 *See the saved style* shows the event's page as a guest who hasn't answered yet sees it,
@@ -29,7 +29,7 @@ look = "christmas"
 color_scheme = "dark"
 ascii_art = true
 title_emoji = true
-ascii_title = "calligraphy"
+ascii_title = "christmas-card"
 css = '''
 .title { letter-spacing: 0.05em; }
 '''
@@ -104,6 +104,7 @@ stand on either side of it, unless you've unticked theirs.
 | *Pearls* | `pearls` | *Elegant* in dots |
 | *Typewriter* | `typewriter` | *Elegant* in eights |
 | *Scary* | `scary` | jagged and heavy, with spikes, and dripping |
+| *Christmas card* | `christmas-card` | round, with curls that end in a drop, and a star over the *i* |
 
 | Without serifs | Code | |
 |---|---|---|
