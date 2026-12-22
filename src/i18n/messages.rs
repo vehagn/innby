@@ -3,9 +3,9 @@
 
 use std::{borrow::Borrow, fmt::Display};
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
-use super::{count, fill};
+use super::{count, fill, read::readable};
 use crate::{
     admin::role::Role,
     db::{
@@ -17,10 +17,10 @@ use crate::{
     theme::Theme,
 };
 
+readable! {
 /// Every user-facing string. A language's file may leave any of them out, for its
 /// fallbacks to fill in, but may not have others. `{name}` and the like in a text are filled in with `fill`.
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Serialize)]
 pub struct Messages {
     /// What the language switch is, for screen readers.
     pub languages: String,
@@ -297,11 +297,12 @@ pub struct Messages {
     pub admin: AdminMessages,
     pub mail: Mails,
 }
+}
 
+readable! {
 /// The host's admin pages. Pairs ending in `_one` and `_other` are for one of something
 /// and for any other number, picked with `count`.
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Serialize)]
 pub struct AdminMessages {
     /// After "Innby" in the header and the page titles.
     pub admin: String,
@@ -760,6 +761,7 @@ pub struct AdminMessages {
     pub error_css_unclosed: String,
     pub error_css_unopened: String,
 }
+}
 
 impl AdminMessages {
     /// Takes references too, as templates pass them.
@@ -847,9 +849,9 @@ impl AdminMessages {
     }
 }
 
+readable! {
 /// The mails, in plain text.
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Serialize)]
 pub struct Mails {
     /// Under every mail.
     pub footer: String,
@@ -867,12 +869,14 @@ pub struct Mails {
     pub password_reset: MailText,
     pub password_set: MailText,
 }
+}
 
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+readable! {
+#[derive(Debug, Serialize)]
 pub struct MailText {
     pub subject: String,
     pub body: String,
+}
 }
 
 impl Messages {

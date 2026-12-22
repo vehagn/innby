@@ -109,8 +109,9 @@ src/
   config/            settings from INNBY_* variables: mod.rs (site), admin.rs, mail.rs,
                      games.rs (INNBY_GAMES), env.rs
   i18n/              Lang (mod.rs), language.rs (a locale file and its fallbacks), messages.rs,
-                     texts.rs, fill.rs, offer.rs (which languages a page is offered in, and
-                     picking among them for a request)
+                     read.rs (a locale's texts into messages.rs's structs), texts.rs, fill.rs,
+                     offer.rs (which languages a page is offered in, and picking among them
+                     for a request)
   calendar.rs        an event as an iCalendar file, for guests' pages and reminders
   cause.rs           what went wrong, as the logs may say it: an error's kind, never its
                      own words, which can quote what someone typed

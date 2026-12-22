@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use serde::Deserialize;
 use toml::{Table, Value};
 
-use super::{Lang, Messages};
+use super::{Lang, Messages, read::read};
 
 /// A language's `language` table.
 #[derive(Debug, Deserialize)]
@@ -132,9 +132,8 @@ impl Language {
         let mut own = parse(lang, file);
         own.remove("language");
         let texts = texts(lang, file, &mut Vec::new());
-        let messages = Texts(texts)
-            .try_into()
-            .unwrap_or_else(|err| panic!("locales/{}.toml: {err}", lang.code()));
+        let messages =
+            read(texts).unwrap_or_else(|err| panic!("locales/{}.toml: {err}", lang.code()));
         Self {
             names: names(lang, file),
             fallbacks: fallbacks(lang, file),
@@ -251,17 +250,6 @@ fn fill_in(table: &mut Table, from: Table) {
                 table.insert(key, value);
             }
         }
-    }
-}
-
-/// A language's texts, filled in, before they're checked against `Messages`.
-struct Texts(Table);
-
-impl TryFrom<Texts> for Messages {
-    type Error = toml::de::Error;
-
-    fn try_from(Texts(table): Texts) -> Result<Self, Self::Error> {
-        Value::Table(table).try_into()
     }
 }
 

@@ -8,6 +8,7 @@
 //! - `language`: reading a language's file and filling in its texts from its fallbacks.
 //! - `messages`: the texts, as `Messages` (the site, the admin UI's `AdminMessages` and
 //!   the mails).
+//! - `read`: reading those structs from a file's table, a field at a time.
 //! - `texts`: `Texts`, a text the host writes in several languages, which falls back
 //!   the same way.
 //! - `offer`: which of the languages a page is offered in, as the site's admin and an
@@ -18,6 +19,7 @@ mod fill;
 mod language;
 mod messages;
 mod offer;
+mod read;
 mod texts;
 
 pub use fill::{bold, bold_count, count, escape_html, fill, filled, push_escaped};
