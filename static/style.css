@@ -1090,10 +1090,11 @@ td {
 .pending { --tone: var(--warning); }
 .declined { --tone: var(--danger); }
 
-/* Tiles: the headcount, one per answer; each shows only those guests. */
+/* Tiles: the headcount, one per answer; each shows only those guests. They share the
+   row evenly, unless one's longest word needs more than its third. */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
   margin: 0 0 var(--space-6);
 }
@@ -1125,6 +1126,17 @@ td {
 .tile[aria-current] {
   border-color: var(--tone);
   box-shadow: inset 0 0 0 var(--rule) var(--tone);
+}
+
+/* On a phone they sit closer, so a long word fits and all three stay on the row. */
+@media (max-width: 30rem) {
+  .tiles {
+    gap: var(--space-2);
+  }
+
+  .tile {
+    padding-inline: var(--space-2);
+  }
 }
 
 /* Status: an answer in a table, a coloured dot before the words. */
