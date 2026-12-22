@@ -15,6 +15,11 @@
   <i class="lamp"></i><i class="boxes"></i>
 </div>
 <div class="lights" aria-hidden="true"></div>
+{% when crate::style::Look::TwilightImperium %}
+<div class="scenery" aria-hidden="true">
+  <i class="overhead"></i><i class="standing"></i><i class="beneath"></i>
+  <div class="stars"></div>
+</div>
 {% when _ %}
 <div class="scenery" aria-hidden="true">
   <i class="overhead"></i><i class="standing"></i><i class="beneath"></i>

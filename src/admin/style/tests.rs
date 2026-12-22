@@ -71,10 +71,12 @@ async fn sets_light_or_dark_for_guests_to_start_with(db: PgPool) {
     let html = body(admin.get(&page).await).await;
     // What suits the look, the first choice, until the host says.
     assert!(!html.contains(" selected>"), "{html}");
-    // The one look made for the dark is drawn in it, whatever the page is in.
-    let tile = r#"data-look="party" data-theme="dark""#;
-    assert!(html.contains(tile), "{html}");
-    assert_eq!(html.matches(r#"data-theme="dark""#).count(), 1, "{html}");
+    // The looks made for the dark are drawn in it, whatever the page is in.
+    for look in ["party", "twilight-imperium"] {
+        let tile = format!(r#"data-look="{look}" data-theme="dark""#);
+        assert!(html.contains(&tile), "{html}");
+    }
+    assert_eq!(html.matches(r#"data-theme="dark""#).count(), 2, "{html}");
 
     let id = admin.event_id().await;
     for (sent, kept, starts) in [

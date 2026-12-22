@@ -6,11 +6,12 @@ in six parts:
 
 1. **A look**, one of those Innby comes with: *Innby* (its own, unless you pick
    another), *Party*, *Housewarming*, *Elegant*, *Summer*, *Garden party*, *Christmas*,
-   *Halloween* and *Neon*. Each has colours for light and dark, letters, corners, confetti,
-   the emoji beside the title, and [pictures](#the-pictures) in ASCII art.
+   *Halloween*, *Neon*, and for games nights *Board games*, *D&D* and *Twilight
+   Imperium*. Each has colours for light and dark, letters, corners, confetti, the emoji
+   beside the title, and [pictures](#the-pictures) in ASCII art.
 2. **Light or dark**, which the pages start in. Unless you say, it's what suits the look:
-   dark for *Party*, and for the others whichever the guest's device prefers. A guest can
-   always switch, at the top of the page.
+   dark for *Party* and *Twilight Imperium*, and for the others whichever the guest's
+   device prefers. A guest can always switch, at the top of the page.
 3. **The look's ASCII art**, unless you untick the box. The rest of the look stays without
    the pictures.
 4. **The emoji beside the title**, unless you untick that one.
@@ -57,6 +58,9 @@ Each look has some around the page, made of characters. The
 | *Christmas* | a tree with presents | baubles, and a fire with stockings | a robin |
 | *Halloween* | a haunted house, and its ghost | the moon with bats, and pumpkins | a crow |
 | *Neon* | a stack of speakers | a mirror ball, and a boombox | a cassette |
+| *Board games* | a tower of games, with meeples and an hourglass on top | dice in the air, and a game on the table | a meeple and a die |
+| *D&D* | a dragon on a tower | a die of twenty sides, and a chest of treasure | a chest that bites |
+| *Twilight Imperium* | a galaxy of hexagons, with Mecatol Rex at its heart and fleets of every colour closing in | a fleet under way, its ships by their shapes, and Mecatol Rex rising, dawn on its clouds and its city lit | a dreadnought |
 
 They stay where they are while the page scrolls, and move a little: flames flicker, lights
 come and go, and butterflies flap. For guests who've asked their device for less motion
@@ -64,9 +68,13 @@ they're at rest. In the dark it's night in them, and in light it's day.
 
 In a window too narrow to have room beside the page, as a phone's is, the one on the left
 and the lower one on the right stand below the page instead, just above the footer.
-*Party* has its stars alone there.
+*Party* has its stars alone there, *D&D*'s die stands in for its chest, and *Twilight
+Imperium*'s fleet flies over Mecatol Rex in place of its galaxy, which is too tall for it.
 
-Unticked, they all go. So do the small ones above when and where, *Party*'s stars, and
+*Party* and *Twilight Imperium* have a sky of stars as well, fainter behind the page,
+where one could be taken for a full stop.
+
+Unticked, they all go. So do the small ones above when and where, the stars, and
 *Housewarming*'s string of lights.
 
 ## The Party look

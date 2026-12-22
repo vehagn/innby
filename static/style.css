@@ -332,6 +332,88 @@
   --weight-display: 700;
 }
 
+/* A night around the table: walnut and cream, and the colours of the pieces. */
+[data-look="board-games"] {
+  --bg: color-mix(in srgb, #fbf6ec var(--light), #1b1612);
+  --surface: color-mix(in srgb, #fffdf8 var(--light), #261f19);
+  --text: color-mix(in srgb, #2a2119 var(--light), #f7efe4);
+  --text-muted: color-mix(in srgb, #67594b var(--light), #b0a291);
+  --border: color-mix(in srgb, #eadfcc var(--light), #3c3229);
+  --border-field: color-mix(in srgb, #8f8270 var(--light), #807160);
+  --accent: #2459b8;
+  --accent-text: color-mix(in srgb, #1f50a8 var(--light), #8fb8ff);
+  --festive-1: #d9443a;
+  --festive-2: #f2b632;
+  --festive-3: #3f9e52;
+  --festive-4: #3a78e0;
+  --backdrop: radial-gradient(
+    46rem 22rem at 50% -7rem,
+    color-mix(in srgb, #f6e2bf var(--light), #3a2a1c),
+    transparent
+  );
+  --font-display: "Avenir Next", Futura, "Century Gothic", "Trebuchet MS", sans-serif;
+  --weight-display: 800;
+  --radius-s: 0.5rem;
+  --radius-m: 0.75rem;
+  --radius-l: 0.75rem;
+}
+
+/* Torchlight in a dungeon, and a map on parchment by day: crimson and old gold. */
+[data-look="dnd"] {
+  --bg: color-mix(in srgb, #f7f0e0 var(--light), #141110);
+  --surface: color-mix(in srgb, #fffaf0 var(--light), #1e1a17);
+  --text: color-mix(in srgb, #2b2017 var(--light), #f3ebde);
+  --text-muted: color-mix(in srgb, #6b5b48 var(--light), #ab9f8f);
+  --border: color-mix(in srgb, #e6d8bc var(--light), #3a322b);
+  --border-field: color-mix(in srgb, #8d7c63 var(--light), #7d7062);
+  --accent: #9c1c1c;
+  --accent-text: color-mix(in srgb, #8f1a1a var(--light), #f0a35a);
+  --festive-1: #d8a33a;
+  --festive-2: #b8262b;
+  --festive-3: #3f8f6b;
+  --festive-4: #8a6fd1;
+  --backdrop: radial-gradient(
+    44rem 22rem at 50% -7rem,
+    color-mix(in srgb, #ecdcb4 var(--light), #3d1e12),
+    transparent
+  );
+  --glow: 0 0 1.5rem color-mix(in srgb, transparent var(--light), #ff7a2666);
+  --font: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-display: Luminari, "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-label: var(--font);
+  --weight-display: 400;
+  --radius-s: 0.25rem;
+  --radius-m: 0.25rem;
+  --radius-l: 0.25rem;
+}
+
+/* A galaxy to win: space, with gold for those who rule it. */
+[data-look="twilight-imperium"] {
+  --bg: color-mix(in srgb, #f4f5f9 var(--light), #070912);
+  --surface: color-mix(in srgb, #ffffff var(--light), #10141f);
+  --text: color-mix(in srgb, #151a28 var(--light), #eef1f8);
+  --text-muted: color-mix(in srgb, #586078 var(--light), #99a2ba);
+  --border: color-mix(in srgb, #dde1ea var(--light), #252b3d);
+  --border-field: color-mix(in srgb, #7e8599 var(--light), #69718c);
+  --accent: #8a6a12;
+  --accent-text: color-mix(in srgb, #7a5d0e var(--light), #e9c868);
+  --festive-1: #e2bd55;
+  --festive-2: #4cc9f0;
+  --festive-3: #e0524f;
+  --festive-4: #9a87ff;
+  --backdrop: radial-gradient(
+    46rem 24rem at 50% -8rem,
+    color-mix(in srgb, #dfe5f5 var(--light), #1b2347),
+    transparent
+  );
+  --glow: 0 0 1.5rem color-mix(in srgb, transparent var(--light), #c99a2a99);
+  --font-display: Copperplate, "Copperplate Gothic", "Copperplate Gothic Bold", Bahnschrift, "Trebuchet MS", sans-serif;
+  --weight-display: 600;
+  --radius-s: 0.125rem;
+  --radius-m: 0.25rem;
+  --radius-l: 0.25rem;
+}
+
 /* 3. Base */
 
 * {
@@ -1706,6 +1788,9 @@ button.vote[aria-pressed="true"] {
    emoji. */
 [data-look="christmas"] .confetti i::before,
 [data-look="party"] .confetti i::before,
+[data-look="twilight-imperium"] .confetti i::before,
+[data-look="board-games"] .confetti i:nth-child(2n + 1)::before,
+[data-look="dnd"] .confetti i:nth-child(4n + 1)::before,
 [data-look="halloween"] .confetti i:nth-child(4n + 1)::before,
 [data-look="housewarming"] .confetti i:nth-child(4n + 1)::before {
   width: auto;
@@ -1731,6 +1816,25 @@ button.vote[aria-pressed="true"] {
 [data-look="halloween"] .confetti i:nth-child(4n + 1)::before {
   content: "🦇";
 }
+
+/* Dice, swords and stars, drawn rather than emoji, as the snowflake is. */
+[data-look="board-games"] .confetti i:nth-child(2n + 1)::before {
+  content: "⚄\fe0e";
+  font-size: 1.25rem;
+}
+
+[data-look="board-games"] .confetti i:nth-child(4n + 3)::before { content: "⚂\fe0e"; }
+
+[data-look="dnd"] .confetti i:nth-child(4n + 1)::before {
+  content: "⚔\fe0e";
+  font-size: 1.25rem;
+}
+
+[data-look="twilight-imperium"] .confetti i::before {
+  content: "✦";
+}
+
+[data-look="twilight-imperium"] .confetti i:nth-child(3n)::before { content: "·"; }
 
 [data-look="housewarming"] .confetti i:nth-child(4n + 1)::before {
   content: "🔑";
@@ -1773,6 +1877,8 @@ button.vote[aria-pressed="true"] {
 [data-look="party"] .scenery::before,
 [data-look="party"] .scenery::after,
 [data-look="housewarming"] .scenery::before,
+[data-look="twilight-imperium"] .scenery::before,
+[data-look="twilight-imperium"] .scenery::after,
 .stars::before {
   content: "";
   position: absolute;
@@ -1781,7 +1887,8 @@ button.vote[aria-pressed="true"] {
   background: url("art/stars.svg");
 }
 
-[data-look="party"] .scenery::after {
+[data-look="party"] .scenery::after,
+[data-look="twilight-imperium"] .scenery::after {
   inset: 0 0 0 calc(100% - var(--side));
   background-position: -25rem -20rem;
 }
@@ -1790,6 +1897,13 @@ button.vote[aria-pressed="true"] {
   inset: 0 var(--side);
   background-position: -50rem -40rem;
   opacity: 0.3;
+}
+
+/* Twilight Imperium's sky is deeper: more stars, of more sizes, and a few that sparkle,
+   fainter behind the page as Party's are. */
+[data-look="twilight-imperium"] :is(.scenery, .stars)::before,
+[data-look="twilight-imperium"] .scenery::after {
+  background-image: url("art/deep.svg");
 }
 
 .jellyfish,
@@ -2160,7 +2274,11 @@ button.vote[aria-pressed="true"] {
 [data-look="christmas"] .standing::before,
 [data-look="christmas"] .standing::after,
 [data-look="neon"] .overhead::before,
-[data-look="neon"] .overhead::after {
+[data-look="neon"] .overhead::after,
+[data-look="dnd"] .beneath::before,
+[data-look="dnd"] .beneath::after,
+[data-look="twilight-imperium"] .beneath::before,
+[data-look="twilight-imperium"] .beneath::after {
   animation: fade 2.6s ease-in-out infinite alternate;
 }
 
@@ -2168,7 +2286,9 @@ button.vote[aria-pressed="true"] {
 [data-look="summer"] :is(.overhead, .beneath)::after,
 [data-look="garden"] .beneath::after,
 [data-look="christmas"] .standing::after,
-[data-look="neon"] .overhead::after {
+[data-look="neon"] .overhead::after,
+[data-look="dnd"] .beneath::after,
+[data-look="twilight-imperium"] .beneath::after {
   animation-delay: -2.6s;
 }
 
@@ -2243,6 +2363,36 @@ button.vote[aria-pressed="true"] {
 [data-look="neon"] .overhead { --rows: 40; background-image: url("art/mirrorball.svg"); }
 [data-look="neon"] .beneath { --rows: 43; --beat: 1s; background-image: url("art/boombox.svg"); }
 
+/* A tower of games with an hourglass on it, dice in the air, and a game on the table
+   where a piece hops along. */
+[data-look="board-games"] .standing { --rows: 56; --beat: 2s; background-image: url("art/games.svg"); }
+[data-look="board-games"] .beneath { --rows: 26; --beat: 1.2s; background-image: url("art/board.svg"); }
+
+[data-look="board-games"] .overhead {
+  --rows: 32;
+  --beat: 1.2s;
+  background-image: url("art/dice.svg");
+  animation: glide 6s ease-in-out infinite alternate;
+}
+
+/* A dragon on its tower, breathing fire and then smoke, a die of twenty sides, and a
+   chest of treasure that glints. */
+[data-look="dnd"] .standing { --rows: 69; --beat: 2s; background-image: url("art/dragon.svg"); }
+[data-look="dnd"] .beneath { --rows: 44; background-image: url("art/chest.svg"); }
+
+[data-look="dnd"] .overhead {
+  --rows: 30;
+  --beat: 2.4s;
+  background-image: url("art/d20.svg");
+  animation: glide 8s ease-in-out infinite alternate;
+}
+
+/* A galaxy of hexagons with Mecatol Rex at its heart and fleets of every colour closing
+   in, a fleet under way, and Mecatol Rex rising, dawn on its clouds and its city lit. */
+[data-look="twilight-imperium"] .standing { --rows: 70; --beat: 4s; background-image: url("art/hexes.svg"); }
+[data-look="twilight-imperium"] .overhead { --rows: 30; --beat: 0.6s; background-image: url("art/fleet.svg"); }
+[data-look="twilight-imperium"] .beneath { --rows: 24; background-image: url("art/mecatol.svg"); }
+
 /* Where there's no room beside the page, the pictures stand below it, with only the
    footer under them, at the foot of the screen if the page is short: two of them, as wide
    together as a phone. */
@@ -2302,6 +2452,55 @@ button.vote[aria-pressed="true"] {
 
   .lamp,
   .overhead {
+    display: none;
+  }
+
+  /* D&D's die stands in for its chest: no night of it goes without one. */
+  [data-look="dnd"] .overhead {
+    display: block;
+    top: auto;
+    right: calc(50% - 0.5 * var(--foot));
+    bottom: 0;
+    width: calc(0.5 * var(--foot));
+    height: auto;
+    translate: none;
+  }
+
+  [data-look="dnd"] .beneath {
+    display: none;
+  }
+
+  /* Twilight Imperium's galaxy is too tall for a phone: its fleet flies over Mecatol Rex
+     instead, which rises across the whole width. */
+  [data-look="twilight-imperium"] .standing {
+    display: none;
+  }
+
+  [data-look="twilight-imperium"] .overhead {
+    display: block;
+    top: 0;
+    left: calc(50% - 0.5 * var(--foot));
+    right: auto;
+    width: calc(0.68 * var(--foot));
+    height: auto;
+    translate: none;
+  }
+
+  [data-look="twilight-imperium"] .beneath {
+    width: var(--foot);
+  }
+
+  /* Its sky goes behind the whole page, not only the pictures below it. */
+  [data-look="twilight-imperium"] .stars::before {
+    position: fixed;
+    inset: 0;
+  }
+
+  [data-look="twilight-imperium"] .scenery::before {
+    inset: 0;
+  }
+
+  [data-look="twilight-imperium"] .scenery::after {
     display: none;
   }
 }
@@ -2379,6 +2578,21 @@ button.vote[aria-pressed="true"] {
 [data-look="neon"] .pictured .hero .facts::before,
 [data-look="neon"] .pictured .hero .facts div:first-child::before {
   background-image: url("art/cassette.svg");
+}
+
+[data-look="board-games"] .pictured .hero .facts::before,
+[data-look="board-games"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/meeple.svg");
+}
+
+[data-look="dnd"] .pictured .hero .facts::before,
+[data-look="dnd"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/mimic.svg");
+}
+
+[data-look="twilight-imperium"] .pictured .hero .facts::before,
+[data-look="twilight-imperium"] .pictured .hero .facts div:first-child::before {
+  background-image: url("art/ship.svg");
 }
 
 /* The cat's face alone changes, when it blinks. Its tail hangs over the edge, where no

@@ -281,9 +281,10 @@ const HEADER: &str = "\
 # open_questions are those guests answer in their own words, a list by language. qr is
 # the style of the QR codes: shape (square, rounded, dots), color, and icon (none, heart,
 # star, emoji). style is how the pages look to guests: look (innby, party, housewarming,
-# elegant, summer, garden, christmas, halloween, neon), color_scheme, what they start in:
-# light, dark, or auto for what the guest's device prefers; without it, what suits the
-# look, which is dark for party and auto for the others. ascii_art is whether the look's
+# elegant, summer, garden, christmas, halloween, neon, board-games, dnd,
+# twilight-imperium), color_scheme, what they start in: light, dark, or auto for what the
+# guest's device prefers; without it, what suits the look, which is dark for party and
+# twilight-imperium and auto for the others. ascii_art is whether the look's
 # pictures are around the page, and title_emoji whether its emoji stand beside the title.
 # ascii_title is the letters the title is drawn in as ASCII art (elegant, calligraphy,
 # engraved, poster, pearls, typewriter, scary, christmas-card, blackletter, grimoire,

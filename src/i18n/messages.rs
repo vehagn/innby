@@ -483,6 +483,9 @@ pub struct AdminMessages {
     pub look_christmas: String,
     pub look_halloween: String,
     pub look_neon: String,
+    pub look_board_games: String,
+    pub look_dnd: String,
+    pub look_twilight_imperium: String,
     /// Which of the two a guest's page starts in: what suits the look, what the guest's
     /// device prefers, or `theme_light` or `theme_dark`.
     pub style_scheme: String,
@@ -804,6 +807,9 @@ impl AdminMessages {
             Look::Christmas => &self.look_christmas,
             Look::Halloween => &self.look_halloween,
             Look::Neon => &self.look_neon,
+            Look::BoardGames => &self.look_board_games,
+            Look::Dnd => &self.look_dnd,
+            Look::TwilightImperium => &self.look_twilight_imperium,
         }
     }
 

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A dreadnought, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="102" y="21" textLength="12">=-</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="78" y="21" textLength="12">##</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="18" y="9" textLength="90">_.--''''''''|n|</text>
+<text xml:space="preserve" x="6" y="21" textLength="96">&lt;:___o=_o=_[  ]|</text>
+<text xml:space="preserve" x="18" y="33" textLength="90">'--.........|u|</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="102" y="21" textLength="6">-</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="78" y="21" textLength="12">##</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="18" y="9" textLength="90">_.--''''''''|n|</text>
+<text xml:space="preserve" x="6" y="21" textLength="96">&lt;:___o=_o=_[  ]|</text>
+<text xml:space="preserve" x="18" y="33" textLength="90">'--.........|u|</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M8 18L22 7L94 3L106 3L106 33L94 33L22 29z" fill="#2c3446"/>
+<use href="#a" fill="#a0e8ff"/>
+<use href="#b" fill="#fff0b0"/>
+<use href="#c" fill="#e4eaf6"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M8 18L22 7L94 3L106 3L106 33L94 33L22 29z" fill="#2c3446"/>
+<use href="#d" fill="#a0e8ff"/>
+<use href="#e" fill="#fff0b0"/>
+<use href="#f" fill="#e4eaf6"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M8 18L22 7L94 3L106 3L106 33L94 33L22 29z" fill="#d6dcea"/>
+<use href="#a" fill="#0f6a8f"/>
+<use href="#b" fill="#b8860b"/>
+<use href="#c" fill="#4a5468"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M8 18L22 7L94 3L106 3L106 33L94 33L22 29z" fill="#d6dcea"/>
+<use href="#d" fill="#0f6a8f"/>
+<use href="#e" fill="#b8860b"/>
+<use href="#f" fill="#4a5468"/>
+</svg>
+</g>
+</svg>

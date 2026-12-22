@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A treasure chest that bites, in two poses (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<g id="a">
+<text xml:space="preserve" x="48" y="21" textLength="24">=()=</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="12" y="9" textLength="96">.--------------.</text>
+<text xml:space="preserve" x="12" y="21" textLength="96">|              |</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="18" y="21" textLength="84">=====    =====</text>
+<text xml:space="preserve" x="12" y="33" textLength="96">|______________|</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="18" y="21" textLength="84">o            o</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="54" y="33" textLength="12">()</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="12" y="9" textLength="96">.vVvVvVvVvVvVvV.</text>
+<text xml:space="preserve" x="36" y="21" textLength="48">^^^^^^^^</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="12" y="21" textLength="96">|              |</text>
+<text xml:space="preserve" x="12" y="33" textLength="96">|______  ______|</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M14 4L106 4L106 36L14 36z" fill="#3a2214"/>
+<use href="#a" fill="#ffd77a"/>
+<use href="#b" fill="#a8a8b4"/>
+<use href="#c" fill="#d29a6a"/>
+</svg>
+<svg x="0" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M14 4L106 4L106 36L14 36z" fill="#3a2214"/>
+<use href="#d" fill="#ffe98a"/>
+<use href="#e" fill="#ffd77a"/>
+<use href="#f" fill="#eef4fa"/>
+<use href="#g" fill="#d29a6a"/>
+</svg>
+</g>
+<g>
+<svg x="120" y="0" width="120" height="36" viewBox="0 0 120 36">
+<path d="M14 4L106 4L106 36L14 36z" fill="#c99a6e"/>
+<use href="#a" fill="#9a6a08"/>
+<use href="#b" fill="#4a4a52"/>
+<use href="#c" fill="#5c3418"/>
+</svg>
+<svg x="120" y="36" width="120" height="36" viewBox="0 0 120 36">
+<path d="M14 4L106 4L106 36L14 36z" fill="#c99a6e"/>
+<use href="#d" fill="#b8460c"/>
+<use href="#e" fill="#9a6a08"/>
+<use href="#f" fill="#5a6470"/>
+<use href="#g" fill="#5c3418"/>
+</svg>
+</g>
+</svg>

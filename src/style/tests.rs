@@ -177,7 +177,7 @@ fn an_event_starts_in_what_suits_its_look_unless_its_host_says() {
             PageStyle::from(style).theme
         };
         let suits = match look {
-            Look::Party => Theme::Dark,
+            Look::Party | Look::TwilightImperium => Theme::Dark,
             _ => Theme::Auto,
         };
         assert_eq!(starts(None), suits, "{}", look.code());

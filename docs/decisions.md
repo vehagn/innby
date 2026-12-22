@@ -148,5 +148,9 @@ main steps, oldest first:
 37. A switch for a look's pictures, for hosts who like its colours and want a quiet page.
 38. Pictures in ASCII art for every look, from a candelabra for *Elegant* to pumpkins for
     *Halloween*, by night and by day.
+39. Looks for games nights: *Board games*, *D&D* and *Twilight Imperium*, the last dark
+    as *Party* is, with letters for their titles: *Tiles*, *Grimoire* and *Hyperspace*.
+    The pictures are drawn for Innby: the ships go by the shapes of the game's pieces, so
+    players know them, but nothing is traced from the games' own art.
 
 `git log` has the details.

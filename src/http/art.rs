@@ -1,8 +1,8 @@
 //! The pictures around the pages of each look, drawn in characters (`static/art/`): for
 //! most a tall one, one that hangs or shines, one beneath that and a small one that sits
-//! above when and where, and a few more for Party and Housewarming. Only the stylesheet
-//! names them, by paths beside its own, so both sites answer there, and only a page in one
-//! of those looks asks.
+//! above when and where, and a few more for Party, Housewarming and Twilight Imperium. Only
+//! the stylesheet names them, by paths beside its own, so both sites answer there, and only
+//! a page in one of those looks asks.
 //!
 //! They're text in an SVG, a line of it to each row, which takes a few kilobytes gzipped
 //! and is sharp on any screen. Unlike the blocks of an ASCII title (`style::ascii`), every
@@ -32,7 +32,7 @@ macro_rules! pictures {
 }
 
 /// Look by look.
-static PICTURES: [(&str, &str); 42] = pictures![
+static PICTURES: [(&str, &str); 55] = pictures![
     "jellyfish" "galaxy" "balloons" "stars"
     "flats" "guests" "lift" "lamp" "boxes" "blink" "nap" "tail" "lights" "glow"
     "door" "plane" "letterbox" "letter"
@@ -42,6 +42,9 @@ static PICTURES: [(&str, &str); 42] = pictures![
     "tree" "baubles" "hearth" "robin"
     "haunted" "moon" "pumpkins" "crow"
     "speakers" "mirrorball" "boombox" "cassette"
+    "games" "dice" "board" "meeple"
+    "dragon" "d20" "chest" "mimic"
+    "hexes" "fleet" "mecatol" "ship" "deep"
 ];
 
 /// Each picture, gzipped once.
@@ -115,6 +118,6 @@ mod tests {
             }
             both += 1;
         }
-        assert_eq!(both, 37);
+        assert_eq!(both, 49);
     }
 }

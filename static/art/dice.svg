@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 1152" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="600">
+<!-- A pair of dice in the air (src/http/art.rs):
+     by night, and beside it the same characters by day. Below them is what comes and goes. -->
+<defs>
+<radialGradient id="glow0g0"><stop stop-color="#f2b632" stop-opacity="0.16"/><stop offset="1" stop-color="#f2b632" stop-opacity="0"/></radialGradient>
+<g id="a">
+<text xml:space="preserve" x="60" y="129" textLength="6">|</text>
+<text xml:space="preserve" x="60" y="141" textLength="6">|</text>
+<text xml:space="preserve" x="60" y="153" textLength="6">|</text>
+<text xml:space="preserve" x="54" y="165" textLength="6">|</text>
+<text xml:space="preserve" x="54" y="177" textLength="6">|</text>
+<text xml:space="preserve" x="48" y="189" textLength="6">/</text>
+<text xml:space="preserve" x="42" y="201" textLength="6">/</text>
+<text xml:space="preserve" x="36" y="213" textLength="6">/</text>
+<text xml:space="preserve" x="30" y="225" textLength="6">/</text>
+<text xml:space="preserve" x="24" y="237" textLength="60">/        /</text>
+<text xml:space="preserve" x="18" y="249" textLength="66">/         /</text>
+<text xml:space="preserve" x="72" y="261" textLength="6">/</text>
+<text xml:space="preserve" x="60" y="273" textLength="6">/</text>
+<text xml:space="preserve" x="48" y="285" textLength="6">/</text>
+<text xml:space="preserve" x="36" y="297" textLength="6">/</text>
+<text xml:space="preserve" x="210" y="321" textLength="6">/</text>
+<text xml:space="preserve" x="210" y="333" textLength="6">|</text>
+<text xml:space="preserve" x="204" y="345" textLength="6">/</text>
+<text xml:space="preserve" x="180" y="357" textLength="24">_.-/</text>
+<text xml:space="preserve" x="150" y="369" textLength="90">_.--'         |</text>
+<text xml:space="preserve" x="234" y="381" textLength="6">/</text>
+<text xml:space="preserve" x="204" y="393" textLength="30">__.-/</text>
+<text xml:space="preserve" x="174" y="405" textLength="30">-''''</text>
+</g>
+<g id="b">
+<text xml:space="preserve" x="282" y="201" textLength="6">.</text>
+<text xml:space="preserve" x="300" y="213" textLength="30">. ...</text>
+<text xml:space="preserve" x="318" y="225" textLength="6">.</text>
+</g>
+<g id="c">
+<text xml:space="preserve" x="276" y="189" textLength="24">_.._</text>
+<text xml:space="preserve" x="246" y="201" textLength="96">_.--'    ''--.__</text>
+<text xml:space="preserve" x="240" y="213" textLength="132">/--.._           '---_</text>
+<text xml:space="preserve" x="234" y="225" textLength="138">/      ''--.__   __.-'/</text>
+<text xml:space="preserve" x="228" y="237" textLength="144">/             ''/''    /</text>
+<text xml:space="preserve" x="228" y="249" textLength="138">/              //     /</text>
+<text xml:space="preserve" x="222" y="261" textLength="138">/               /     /</text>
+<text xml:space="preserve" x="222" y="273" textLength="138">/              /      /</text>
+<text xml:space="preserve" x="216" y="285" textLength="138">/               /     /</text>
+<text xml:space="preserve" x="216" y="297" textLength="138">--.__          /      /</text>
+<text xml:space="preserve" x="240" y="309" textLength="108">''--.._   /  _.--'</text>
+<text xml:space="preserve" x="282" y="321" textLength="36">''-/-'</text>
+</g>
+<g id="d">
+<text xml:space="preserve" x="102" y="93" textLength="78">.   .   .   .</text>
+<text xml:space="preserve" x="90" y="105" textLength="66">.   ..  ...</text>
+<text xml:space="preserve" x="96" y="117" textLength="6">.</text>
+</g>
+<g id="e">
+<text xml:space="preserve" x="198" y="57" textLength="12">__</text>
+<text xml:space="preserve" x="144" y="69" textLength="72">__..---'-/'|</text>
+<text xml:space="preserve" x="96" y="81" textLength="120">/..---''        /  |</text>
+<text xml:space="preserve" x="90" y="93" textLength="126">/              /    |</text>
+<text xml:space="preserve" x="84" y="105" textLength="138">/           __./      |</text>
+<text xml:space="preserve" x="72" y="117" textLength="150">/    __.---'''  |       |</text>
+<text xml:space="preserve" x="66" y="129" textLength="162">.--'''            |       |</text>
+<text xml:space="preserve" x="66" y="141" textLength="162">|                 |       |</text>
+<text xml:space="preserve" x="66" y="153" textLength="168">|                  |       |</text>
+<text xml:space="preserve" x="66" y="165" textLength="168">|                  |       \</text>
+<text xml:space="preserve" x="72" y="177" textLength="156">|                  |     /</text>
+<text xml:space="preserve" x="72" y="189" textLength="150">|                  |   //</text>
+<text xml:space="preserve" x="78" y="201" textLength="132">|                  | /</text>
+<text xml:space="preserve" x="78" y="213" textLength="120">|               __.\</text>
+<text xml:space="preserve" x="84" y="225" textLength="96">|     __..---'''</text>
+<text xml:space="preserve" x="84" y="237" textLength="42">\---'''</text>
+</g>
+<g id="f">
+<text xml:space="preserve" x="168" y="81" textLength="6">@</text>
+<text xml:space="preserve" x="132" y="93" textLength="6">@</text>
+<text xml:space="preserve" x="96" y="117" textLength="96">@              @</text>
+<text xml:space="preserve" x="150" y="141" textLength="6">@</text>
+<text xml:space="preserve" x="96" y="153" textLength="6">@</text>
+<text xml:space="preserve" x="216" y="153" textLength="6">@</text>
+<text xml:space="preserve" x="126" y="177" textLength="6">@</text>
+<text xml:space="preserve" x="162" y="189" textLength="6">@</text>
+<text xml:space="preserve" x="108" y="201" textLength="6">@</text>
+</g>
+<g id="g">
+<text xml:space="preserve" x="306" y="213" textLength="6">o</text>
+<text xml:space="preserve" x="252" y="237" textLength="6">@</text>
+<text xml:space="preserve" x="300" y="249" textLength="36">@    o</text>
+<text xml:space="preserve" x="240" y="285" textLength="108">@                o</text>
+<text xml:space="preserve" x="282" y="297" textLength="6">@</text>
+</g>
+<g id="h">
+<text xml:space="preserve" x="168" y="81" textLength="6">@</text>
+<text xml:space="preserve" x="204" y="105" textLength="6">@</text>
+<text xml:space="preserve" x="96" y="117" textLength="96">@              @</text>
+<text xml:space="preserve" x="150" y="141" textLength="6">@</text>
+<text xml:space="preserve" x="96" y="153" textLength="6">@</text>
+<text xml:space="preserve" x="216" y="153" textLength="6">@</text>
+<text xml:space="preserve" x="156" y="165" textLength="6">@</text>
+<text xml:space="preserve" x="102" y="177" textLength="102">@               @</text>
+<text xml:space="preserve" x="162" y="201" textLength="6">@</text>
+<text xml:space="preserve" x="108" y="213" textLength="6">@</text>
+</g>
+<g id="i">
+<text xml:space="preserve" x="294" y="201" textLength="6">o</text>
+<text xml:space="preserve" x="270" y="213" textLength="72">o     o    o</text>
+<text xml:space="preserve" x="318" y="225" textLength="6">o</text>
+<text xml:space="preserve" x="252" y="237" textLength="6">@</text>
+<text xml:space="preserve" x="270" y="261" textLength="6">@</text>
+<text xml:space="preserve" x="336" y="273" textLength="6">o</text>
+<text xml:space="preserve" x="282" y="297" textLength="6">@</text>
+</g>
+</defs>
+<g>
+<svg x="0" y="0" width="372" height="384" viewBox="0 36 372 384">
+<circle cx="186" cy="200" r="170" fill="url(#glow0g0)"/>
+<path d="M64 128L101 82L209 58L172 104z" fill="#b8ab92"/>
+<path d="M172 104L209 58L233 165L196 212z" fill="#b8ab92"/>
+<path d="M64 128L172 104L196 212L88 236z" fill="#b8ab92"/>
+<path d="M242 206L287 188L373 214L328 232z" fill="#6e1f19"/>
+<path d="M328 232L373 214L347 300L302 318z" fill="#6e1f19"/>
+<path d="M242 206L328 232L302 318L216 292z" fill="#6e1f19"/>
+<use href="#a" fill="#c1b6a9" opacity="0.7"/>
+<use href="#b" fill="#ff8a7a" opacity="0.4"/>
+<use href="#c" fill="#ff8a7a"/>
+<use href="#d" fill="#ffffff" opacity="0.4"/>
+<use href="#e" fill="#ffffff"/>
+</svg>
+<svg x="0" y="384" width="372" height="384" viewBox="0 36 372 384">
+<ellipse cx="97" cy="149" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="151" cy="137" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="130" cy="170" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="109" cy="203" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="163" cy="191" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="100" cy="111" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="136" cy="93" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="173" cy="75" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="187" cy="120" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="217" cy="150" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="257" cy="234" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="300" cy="247" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="244" cy="277" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="287" cy="290" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="308" cy="210" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="333" cy="249" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="342" cy="283" rx="5" ry="4" fill="#b8ab92"/>
+<use href="#f" fill="#2a2119"/>
+<use href="#g" fill="#ffffff"/>
+</svg>
+<svg x="0" y="768" width="372" height="384" viewBox="0 36 372 384">
+<ellipse cx="96" cy="146" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="150" cy="134" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="103" cy="176" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="157" cy="164" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="110" cy="206" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="164" cy="194" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="100" cy="111" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="173" cy="75" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="187" cy="120" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="205" cy="96" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="199" cy="173" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="217" cy="150" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="257" cy="234" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="272" cy="262" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="287" cy="290" rx="8" ry="6" fill="#b8ab92"/>
+<ellipse cx="275" cy="208" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="298" cy="199" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="308" cy="210" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="318" cy="221" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="341" cy="212" rx="5" ry="4" fill="#b8ab92"/>
+<ellipse cx="338" cy="266" rx="5" ry="4" fill="#b8ab92"/>
+<use href="#h" fill="#2a2119"/>
+<use href="#i" fill="#ffffff"/>
+</svg>
+</g>
+<g>
+<svg x="372" y="0" width="372" height="384" viewBox="0 36 372 384">
+<path d="M64 128L101 82L209 58L172 104z" fill="#ffffff"/>
+<path d="M172 104L209 58L233 165L196 212z" fill="#ffffff"/>
+<path d="M64 128L172 104L196 212L88 236z" fill="#ffffff"/>
+<path d="M242 206L287 188L373 214L328 232z" fill="#f0907f"/>
+<path d="M328 232L373 214L347 300L302 318z" fill="#f0907f"/>
+<path d="M242 206L328 232L302 318L216 292z" fill="#f0907f"/>
+<use href="#a" fill="#8f8270" opacity="0.7"/>
+<use href="#b" fill="#a3261d" opacity="0.4"/>
+<use href="#c" fill="#a3261d"/>
+<use href="#d" fill="#9a8b72" opacity="0.4"/>
+<use href="#e" fill="#9a8b72"/>
+</svg>
+<svg x="372" y="384" width="372" height="384" viewBox="0 36 372 384">
+<ellipse cx="97" cy="149" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="151" cy="137" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="130" cy="170" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="109" cy="203" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="163" cy="191" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="100" cy="111" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="136" cy="93" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="173" cy="75" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="187" cy="120" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="217" cy="150" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="257" cy="234" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="300" cy="247" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="244" cy="277" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="287" cy="290" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="308" cy="210" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="333" cy="249" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="342" cy="283" rx="5" ry="4" fill="#ffffff"/>
+<use href="#f" fill="#2a2119"/>
+<use href="#g" fill="#9a8b72"/>
+</svg>
+<svg x="372" y="768" width="372" height="384" viewBox="0 36 372 384">
+<ellipse cx="96" cy="146" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="150" cy="134" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="103" cy="176" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="157" cy="164" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="110" cy="206" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="164" cy="194" rx="9" ry="7" fill="#2a2119"/>
+<ellipse cx="100" cy="111" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="173" cy="75" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="187" cy="120" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="205" cy="96" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="199" cy="173" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="217" cy="150" rx="6" ry="5" fill="#2a2119"/>
+<ellipse cx="257" cy="234" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="272" cy="262" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="287" cy="290" rx="8" ry="6" fill="#ffffff"/>
+<ellipse cx="275" cy="208" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="298" cy="199" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="308" cy="210" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="318" cy="221" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="341" cy="212" rx="5" ry="4" fill="#ffffff"/>
+<ellipse cx="338" cy="266" rx="5" ry="4" fill="#ffffff"/>
+<use href="#h" fill="#2a2119"/>
+<use href="#i" fill="#9a8b72"/>
+</svg>
+</g>
+</svg>

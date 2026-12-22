@@ -40,10 +40,21 @@ pub enum Look {
     Christmas,
     Halloween,
     Neon,
+    /// A night around the table: a tower of game boxes, dice in the air, and a board.
+    #[serde(rename = "board-games")]
+    BoardGames,
+    /// A night of role-playing: a dragon on a tower, a twenty-sided die and a chest of
+    /// treasure, by torchlight in the dark and on parchment in light.
+    Dnd,
+    /// For a game of Twilight Imperium: a galaxy of hexagons with Mecatol Rex at its heart,
+    /// a fleet and Mecatol Rex at dawn, made for the dark as Party is. Drawn for Innby: the ships go by
+    /// the shapes of the game's pieces, but nothing is traced from its art.
+    #[serde(rename = "twilight-imperium")]
+    TwilightImperium,
 }
 
 impl Look {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 12] = [
         Self::Innby,
         Self::Party,
         Self::Housewarming,
@@ -53,6 +64,9 @@ impl Look {
         Self::Christmas,
         Self::Halloween,
         Self::Neon,
+        Self::BoardGames,
+        Self::Dnd,
+        Self::TwilightImperium,
     ];
 
     /// The form value, what the database keeps, and `<html data-look>`.
@@ -67,6 +81,9 @@ impl Look {
             Self::Christmas => "christmas",
             Self::Halloween => "halloween",
             Self::Neon => "neon",
+            Self::BoardGames => "board-games",
+            Self::Dnd => "dnd",
+            Self::TwilightImperium => "twilight-imperium",
         }
     }
 
@@ -85,7 +102,7 @@ impl Look {
     /// it's the one the guest's device is in.
     pub fn theme(self) -> Theme {
         match self {
-            Self::Party => Theme::Dark,
+            Self::Party | Self::TwilightImperium => Theme::Dark,
             _ => Theme::Auto,
         }
     }
@@ -102,6 +119,9 @@ impl Look {
             Self::Christmas => ("🎄", "✨"),
             Self::Halloween => ("🎃", "🦇"),
             Self::Neon => ("🪩", "⚡"),
+            Self::BoardGames => ("🎲", "♟️"),
+            Self::Dnd => ("🐉", "⚔️"),
+            Self::TwilightImperium => ("🪐", "🚀"),
         }
     }
 }
