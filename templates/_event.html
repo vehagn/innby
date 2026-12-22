@@ -39,5 +39,8 @@
     </div>
     {% endif %}
   </dl>
+  {#- On a phone the form is below what the host wrote, out of sight: the way there, for
+      a guest who's asked to answer. `to_answer` is set by the page too. #}
+  {% if to_answer %}<p class="to-answer"><a class="button" href="#answer-heading">{{ t.answer_invitation }}</a></p>{% endif %}
 </div>
 <p class="description">{{ event.description }}</p>

@@ -31,8 +31,7 @@ async fn an_invited_household_answers_and_shows_on_the_guest_list(db: PgPool) {
     kari.open(&link)
         .await
         .expect(&filled(&t.greeting, "name", "Kari Nordmann"))
-        .expect(&t.answer_pending);
-    kari.page().expect(t.first_visit_notice.trim());
+        .expect(t.first_visit_notice.trim());
     // How many comes first, and the button gives it with the answer.
     kari.select(&t.how_many, &t.people_count(3));
     kari.press(&t.attend)

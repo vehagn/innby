@@ -65,6 +65,8 @@ når du har sagt at du kommer, med mindre du velger noe annet."""
 keep_link = """
 Dette er din personlige side. Ta vare på lenken for å endre svaret senere, og ikke del \
 den med andre."""
+# On a phone, the link at the top of the page to the answer's form.
+answer_invitation = "Svar på invitasjonen"
 details_heading = "Om svaret ditt"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
 tab_event = "Arrangementet"

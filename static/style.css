@@ -541,6 +541,10 @@ a.button:hover::after {
   }
 }
 
+.answers + .checkbox {
+  margin-top: var(--space-5);
+}
+
 /* Field: a label above its input. Fields stack, each with room below. */
 label {
   display: block;
@@ -1455,6 +1459,23 @@ button.vote[aria-pressed="true"] {
   .hero .facts div {
     grid-template-columns: 3.5rem 1fr;
     gap: var(--space-3);
+  }
+}
+
+/* The way to the answer's form, on a phone, where it's out of sight below. A wider page
+   has it in view, or nearly. */
+.to-answer {
+  display: none;
+}
+
+@media (max-width: 30rem) {
+  .to-answer {
+    display: block;
+    margin: var(--space-5) 0 0;
+  }
+
+  .to-answer .button::after {
+    content: "↓";
   }
 }
 

@@ -41,6 +41,8 @@ otherwise."""
 keep_link = """
 This page is yours alone. Do keep the link should you wish to change your reply, and \
 kindly don't share it."""
+# On a phone, the link at the top of the page to the answer's form.
+answer_invitation = "Reply to the invitation"
 details_heading = "About your reply"
 tab_you = "Update reply"
 changed_notice = "The time or place has changed since you replied. Kindly check it above, and change your reply should you need to."

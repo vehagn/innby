@@ -38,6 +38,8 @@ You're invited! We save your name and what you add here, and delete it all 30 da
 the party. Other guests see your first name and initial, then your full name once you're \
 going. You can change that."""
 keep_link = "This is your page. Keep the link to change your answer. Don't share it."
+# On a phone, the link at the top of the page to the answer's form.
+answer_invitation = "RSVP now"
 details_heading = "About your RSVP"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
 tab_you = "Update RSVP"

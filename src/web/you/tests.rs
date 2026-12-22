@@ -184,7 +184,6 @@ async fn a_guest_takes_their_answer_back(db: PgPool) {
     // The Event tab says so, and asks again.
     let html = body(site.get(&back).await).await;
     assert!(html.contains(&escape(&en().withdrawn_notice)), "{html}");
-    assert!(html.contains(&escape(&en().answer_pending)), "{html}");
     assert!(html.contains(r#"name="response""#), "{html}");
 
     // Not once answers have closed.

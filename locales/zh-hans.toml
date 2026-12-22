@@ -61,6 +61,8 @@ first_visit_notice = """
 你被邀请啦！为了筹备聚会，我们会保存你的姓名和你在这里填写的内容，并在聚会结束 30 天后全部删除。其他宾客\
 会看到你的部分姓名；你确认参加后，他们会看到你的全名，除非你另有选择。"""
 keep_link = "这是你的个人页面。请保存好链接，以便日后修改回复，不要分享给别人。"
+# On a phone, the link at the top of the page to the answer's form.
+answer_invitation = "回复邀请"
 details_heading = "关于你的回复"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
 tab_event = "活动"

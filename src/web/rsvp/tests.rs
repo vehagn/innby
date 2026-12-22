@@ -17,12 +17,19 @@ async fn guest_answers_through_their_link(db: PgPool) {
     let html = body(response).await;
     assert!(html.contains("Hei, Kari &#38; Ola!"), "{html}");
     assert!(html.contains("Du er invitert!"));
-    assert!(html.contains("Ikke svart ennå"));
-    // How many and how the name shows come before the buttons, which give them too.
+    // On a phone, the way to the form is up by when and where. The form says they haven't
+    // answered, so nothing else does.
+    let to_answer = r##"href="#answer-heading""##;
+    assert!(html.contains(to_answer), "{html}");
+    assert!(!html.contains("Ikke svart ennå"), "{html}");
+    // How many and how the name shows come before the buttons, which give them too. The
+    // device's box, which the host has no need of, is after them.
     let party = html.find(r#"name="party_size""#).expect("how many");
     let name = html.find(r#"name="name_display""#).expect("the name");
     let buttons = html.find(r#"name="response""#).expect("the answer");
+    let remember = html.find(r#"name="remember""#).expect("the device");
     assert!(party < buttons && name < buttons, "{html}");
+    assert!(buttons < remember, "{html}");
     // Neither button is their answer yet.
     assert!(!html.contains("aria-pressed"), "{html}");
 
@@ -46,7 +53,7 @@ async fn guest_answers_through_their_link(db: PgPool) {
     let html = body(site.get(&format!("/r/{link}?lang=en&notice=saved")).await).await;
     assert!(html.contains(&escape(&en().saved)));
     assert!(html.contains(&escape(&en().answer(rsvp::Response::Attending, 2, 3))));
-    assert!(!html.contains("You're invited!"));
+    assert!(!html.contains("You're invited!") && !html.contains(to_answer));
     // The button that's their answer says so, on Update answer, where it's changed now.
     let html = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
     assert!(
@@ -219,6 +226,7 @@ async fn answers_close_at_the_deadline(db: PgPool) {
 
     let html = body(site.get(&format!("/r/{link}")).await).await;
     assert!(html.contains("Svarfristen har gått ut."));
+    assert!(html.contains("Ikke svart ennå"), "{html}");
     assert!(!html.contains(r#"value="attending""#));
     // Nor is there an answer left to keep the link for changing.
     assert!(!html.contains(&escape(&Lang::NB.messages().keep_link)));
@@ -351,9 +359,9 @@ async fn chinese_pages_and_names(db: PgPool) {
     let html = body(site.get(&format!("/r/{link}?lang=zh-hans")).await).await;
     assert!(html.contains(r#"<html lang="zh-Hans" "#));
     assert!(html.contains("王小明，你好！"));
-    assert!(html.contains("你的回复：<strong>尚未回复</strong>"));
     // Before answering, other guests see only the family name.
     let html = body(site.get(&format!("/r/{link}/you?lang=zh-hans")).await).await;
+    assert!(html.contains("你的回复：<strong>尚未回复</strong>"));
     assert!(html.contains(r#"<option value="partial">部分姓名（王**）</option>"#));
     let html = body(site.get(&format!("/r/{link}/guests?lang=zh-hant")).await).await;
     assert!(html.contains("<li>王** <span"));

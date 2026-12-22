@@ -67,6 +67,8 @@ pub struct Messages {
     /// message board, games.
     pub first_visit_notice: String,
     pub keep_link: String,
+    /// On a phone, the link at the top of the Event tab to the answer's form further down.
+    pub answer_invitation: String,
     /// The heading of the answer's form on the Update answer tab, where the Event tab
     /// leads once the guest has answered.
     pub details_heading: String,

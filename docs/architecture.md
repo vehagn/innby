@@ -25,7 +25,8 @@ below it the message board when it's on for guests), **Guest list**, **Games** w
 event offers any, and **Update answer** (the answer's form again, name, e-mail, this
 device, their data). Until they've answered, the Event tab is the answer's form: how
 many are coming, how their name shows, the host's questions, and the box to have the
-device remember them, given all at once with **Attending** or **Can't come**. Once they
+device remember them, given all at once with **Attending** or **Can't come**. On a phone,
+a link by when and where leads down to it, past what the host wrote. Once they
 have, the card there is their answer and a link, *Change your answer*, to the same form
 on Update answer. None of the rest is needed for a "coming" to count: left as it is,
 they're one person, with nothing picked or answered. There they:
@@ -338,7 +339,7 @@ event as a calendar file, as their page offers it.
 ## The front page and remembered devices
 
 `/` is about Innby, not any one event: event details show only on link pages. If a guest
-asks a device to remember them, by ticking the box above the answer buttons or on the
+asks a device to remember them, by ticking the box below the answer buttons or on the
 group sign-up form (unticked until they do, since a box ticked for them wouldn't be
 asking; once answers close, a button does it), the browser keeps their link in one
 cookie per invitation (`__Host-innby-{invitation}` over HTTPS, so two sign-ups to one
