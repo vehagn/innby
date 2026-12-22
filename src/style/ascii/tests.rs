@@ -42,15 +42,20 @@ fn sets_a_title_in_letters_of_blocks() {
     assert_eq!(text(Lettering::Scary, "Blå jul"), scary);
     // The same with the ring as a character of its own, and emoji around it.
     assert_eq!(text(Lettering::Scary, "🎄 Bla\u{30a} jul ❤️"), scary);
-    // An accent takes the place of the star over an i.
-    let rows = |title| -> Vec<String> {
-        let text = text(Lettering::ChristmasCard, title);
+    // An accent takes the place of what's over an i.
+    let rows = |lettering, title| -> Vec<String> {
+        let text = text(lettering, title);
         text.lines().map(|row| row.trim().to_owned()).collect()
     };
-    let (star, accent) = (rows("i"), rows("í"));
-    assert_eq!(star[1..3], ["▄▄▄█▄▄▄", "▄█▀█▄"]);
-    assert_eq!(accent[1..3], ["▄█", "▀▀"]);
-    assert_eq!(star[3..], accent[3..]);
+    for (lettering, dot) in [
+        (Lettering::ChristmasCard, ["▄▄▄█▄▄▄", "▄█▀█▄"]),
+        (Lettering::Blackletter, ["", "██"]),
+    ] {
+        let (dotted, accented) = (rows(lettering, "i"), rows(lettering, "í"));
+        assert_eq!(dotted[1..3], dot);
+        assert_eq!(accented[1..3], ["▄█", "▀▀"]);
+        assert_eq!(dotted[3..], accented[3..]);
+    }
 }
 
 /// Letters small enough for what's drawn of them to be followed by hand.

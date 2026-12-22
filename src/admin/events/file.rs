@@ -286,9 +286,9 @@ const HEADER: &str = "\
 # look, which is dark for party and auto for the others. ascii_art is whether the look's
 # pictures are around the page, and title_emoji whether its emoji stand beside the title.
 # ascii_title is the letters the title is drawn in as ASCII art (elegant, calligraphy,
-# engraved, poster, pearls, typewriter, scary, christmas-card, modern, slanted, fine-line,
-# shadow, light-bulbs, dollar-signs, arcade); without it, it's in plain text. css is the
-# host's own, which may not load anything.
+# engraved, poster, pearls, typewriter, scary, christmas-card, blackletter, modern,
+# slanted, fine-line, shadow, light-bulbs, dollar-signs, arcade); without it, it's in
+# plain text. css is the host's own, which may not load anything.
 
 ";
 

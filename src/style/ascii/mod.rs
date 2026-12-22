@@ -37,6 +37,9 @@ pub enum Lettering {
     Scary,
     /// Curls that end in a drop, and a star for a dot over the i.
     ChristmasCard,
+    /// The calligraphy's letters with nothing faded or dripping, each stroke cut clean at
+    /// its foot.
+    Blackletter,
     /// Strokes of one width, and round corners.
     Modern,
     /// A single line, and much air.
@@ -55,7 +58,7 @@ pub enum Lettering {
 
 impl Lettering {
     /// Those with serifs, in the order a host is shown them.
-    pub const SERIF: [Self; 8] = [
+    pub const SERIF: [Self; 9] = [
         Self::Elegant,
         Self::Calligraphy,
         Self::Engraved,
@@ -64,6 +67,7 @@ impl Lettering {
         Self::Typewriter,
         Self::Scary,
         Self::ChristmasCard,
+        Self::Blackletter,
     ];
 
     /// Those without, each beside the one with them that it's most like.
@@ -92,6 +96,7 @@ impl Lettering {
             Self::Typewriter => "typewriter",
             Self::Scary => "scary",
             Self::ChristmasCard => "christmas-card",
+            Self::Blackletter => "blackletter",
             Self::Modern => "modern",
             Self::FineLine => "fine-line",
             Self::Slanted => "slanted",
@@ -150,17 +155,18 @@ impl Lettering {
             space: 6,
             ..elegant()
         };
+        let calligraphy = || Design {
+            letters: letters!("calligraphy"),
+            columns: 59..=192,
+            height: 11,
+            space: 4,
+            tuck: 1,
+            leading: 1,
+            ..elegant()
+        };
         match self {
             Self::Elegant => elegant(),
-            Self::Calligraphy => Design {
-                letters: letters!("calligraphy"),
-                columns: 59..=192,
-                height: 11,
-                space: 4,
-                tuck: 1,
-                leading: 1,
-                ..elegant()
-            },
+            Self::Calligraphy => calligraphy(),
             Self::Engraved => Design {
                 letters: letters!("engraved"),
                 columns: 48..=157,
@@ -198,6 +204,10 @@ impl Lettering {
             Self::ChristmasCard => Design {
                 letters: letters!("christmas-card"),
                 ..elegant()
+            },
+            Self::Blackletter => Design {
+                letters: letters!("blackletter"),
+                ..calligraphy()
             },
             Self::Modern => modern(),
             Self::FineLine => Design {
