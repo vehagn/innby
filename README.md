@@ -20,8 +20,8 @@ An RSVP site for a host's events that keeps as little about its guests as it can
   and its group links go into a versioned TOML file, to keep, or to import as next
   year's.
 - **Each event looks its own:** [a ready-made look](#the-looks), from *Elegant* to
-  *Halloween*, with pictures in ASCII art, the title in one of 19 kinds of ASCII letters if
-  you like, and [the host's own CSS](docs/styling.md) on top.
+  *Twilight Imperium*, with pictures in ASCII art, the title in one of 19 kinds of ASCII
+  letters if you like, and [the host's own CSS](docs/styling.md) on top.
 - **Minigames, if the host wants them:** any web page on an origin of its own can be one,
   with a high score table on each guest's page.
 
@@ -101,6 +101,29 @@ of characters, and [move a little](docs/styling.md#the-pictures). A host can lea
         <img src="docs/pictures/neon-light.webp" alt="An event in the Neon look, with ASCII art beside it: a stack of speakers, a mirror ball and a boombox">
       </picture>
       <br><em>Neon</em>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/board-games-dark.webp">
+        <img src="docs/pictures/board-games-light.webp" alt="An event in the Board games look, with ASCII art beside it: a tower of games, dice in the air, and a game on the table">
+      </picture>
+      <br><em>Board games</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/dnd-dark.webp">
+        <img src="docs/pictures/dnd-light.webp" alt="An event in the D&amp;D look, with ASCII art beside it: a dragon on a tower, a die of twenty sides rolled to 20, and a chest of treasure">
+      </picture>
+      <br><em>D&amp;D</em>
+    </td>
+    <td width="33%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/twilight-imperium-dark.webp">
+        <img src="docs/pictures/twilight-imperium-light.webp" alt="An event in the Twilight Imperium look, with ASCII art beside it: a galaxy of hexagons with Mecatol Rex at its heart, a fleet, and Mecatol Rex at dawn, under a sky of stars">
+      </picture>
+      <br><em>Twilight Imperium</em>
     </td>
   </tr>
 </table>
