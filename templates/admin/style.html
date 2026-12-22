@@ -78,7 +78,8 @@
 .title { letter-spacing: 0.05em; }">{{ style.css }}</textarea>
       <p class="hint">{{ crate::i18n::filled(a.style_css_limit, "max", max_css) }}</p>
     </details>
-    <div class="buttons">
+    {#- The form is several screens long on a phone, and a look is picked near the top. #}
+    <div class="buttons save-bar">
       <button>{{ a.style_save }}</button>
       <a class="button secondary" href="{{ links.style_preview }}">{{ a.style_preview }}</a>
     </div>

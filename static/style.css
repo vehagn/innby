@@ -527,6 +527,31 @@ a.button:hover::after {
   gap: var(--space-2);
 }
 
+/* The buttons of a long form, at the bottom of the screen until the form's own end is in
+   view, so what's changed can be saved from where it was. */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface);
+  border-top: var(--rule) solid var(--border);
+}
+
+/* On a phone they're smaller, to share a line and leave the form the rest. */
+@media (max-width: 30rem) {
+  .save-bar > * {
+    padding-inline: var(--space-3);
+    font-size: var(--text-xs);
+  }
+}
+
+/* What the keyboard moves to, or types, is scrolled clear of the bar. */
+:root:has(.save-bar) {
+  scroll-padding-bottom: 8rem;
+}
+
 /* A guest's answer: the button that's their answer now says so with a tick. On a phone
    the buttons fill the width, one above the other where they can't share it, rather
    than each ending where its words do. */
@@ -674,7 +699,8 @@ input[type="color"] {
   position: relative;
   margin: 0 0 var(--space-6);
   padding: var(--space-5);
-  overflow: hidden;
+  /* Not hidden, which would make the card what a .save-bar sticks to. */
+  overflow: clip;
   background: var(--surface);
   border: var(--rule) solid var(--border);
   border-radius: var(--radius-l);

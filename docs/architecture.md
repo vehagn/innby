@@ -117,6 +117,7 @@ fits on a phone. The pages are:
   each shown as itself, whether the pages start light or dark, whether the look's emoji
   stand beside the title, the letters the title is drawn in if it's to be ASCII art, each
   shown on the title itself, and the host's own CSS on top, with a page to see it on.
+  The form is long, so its Save stays at the bottom of the screen.
   [styling.md](styling.md) is the guide to all of it.
 - **Access**, for admins: who else may see or run this event alone, by the name they log
   in with, as a viewer, an organiser or an editor.
