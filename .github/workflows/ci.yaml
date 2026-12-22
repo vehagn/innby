@@ -134,12 +134,15 @@ jobs:
             "https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz"
           echo "${HELM_SHA256}  $RUNNER_TEMP/helm.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/helm.tar.gz" -C /usr/local/bin --strip-components=1 linux-amd64/helm
+      # Helm sends the chart's manifest, then reads it back to tag it, and GHCR doesn't
+      # always find it that soon. Another try sends the same manifest, there by then.
       - name: Push the chart to GHCR
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GITHUB_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          helm push chart/innby-*.tgz "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
+          push() { helm push chart/innby-*.tgz "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"; }
+          push || { sleep 5; push; } || { sleep 30; push; }
 
   # The binaries the images hold, each on a runner of its own architecture, at once.
   build:
