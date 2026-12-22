@@ -34,10 +34,10 @@ rsvp_hint = "Received an invitation? Kindly reply using the link that came with 
 greeting = "Good day, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-You are cordially invited! To plan the occasion, we keep your name, your reply and the \
-size of your party. Nothing more, and every last bit is deleted 30 days after the event. \
-On the guest list, other guests see your first name and initial, and you may choose what \
-they see."""
+You are cordially invited! To plan the occasion, we keep your name and whatever you add \
+here, and delete every last bit 30 days after. Other guests see your first name and \
+initial, and your full name once you have said you will attend, unless you choose \
+otherwise."""
 keep_link = """
 This page is yours alone. Do keep the link should you wish to change your reply, and \
 kindly don't share it."""
@@ -113,10 +113,9 @@ join_group = "Invited via {group}"
 join_heading = "Kindly confirm your attendance"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-We keep only your name, and the size of your party once you give it on your page, to \
-plan the occasion. Other guests see your full name on the guest list, which you may change \
-there. Everything is deleted 30 days after the event, and you may delete it yourself at \
-any time."""
+To plan the occasion, we keep your name and whatever you add on your own page. Other \
+guests see your full name on the guest list, which you may change there. Everything is \
+deleted 30 days after the event, and you may delete it yourself at any time."""
 join_button = "I shall attend!"
 
 # Errors and outcomes

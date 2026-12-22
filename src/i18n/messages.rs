@@ -62,7 +62,9 @@ pub struct Messages {
 
     // RSVP page
     pub greeting: String,
-    /// Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
+    /// Shown until the guest has answered: what we store and why (GDPR Art. 13/14). It's
+    /// the whole notice in short, so it holds for whatever the event has: questions, a
+    /// message board, games.
     pub first_visit_notice: String,
     pub keep_link: String,
     /// The heading of the answer's form on the Update answer tab, where the Event tab
@@ -261,7 +263,8 @@ pub struct Messages {
     // Group sign-up
     pub join_group: String,
     pub join_heading: String,
-    /// What we store and why (GDPR Art. 13), shown where the data is collected.
+    /// What we store and why (GDPR Art. 13), shown where the data is collected; as
+    /// `first_visit_notice`, it holds for whatever the guest's page then asks.
     pub join_notice: String,
     pub your_name: String,
     pub join_button: String,

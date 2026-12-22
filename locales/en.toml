@@ -60,9 +60,9 @@ rsvp_hint = "Got an invitation? Use the link that came with it to answer."
 greeting = "Hello, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-You're invited! To plan the event, we keep your name, your answer and how many of you \
-are coming. Nothing more, and all of it is deleted 30 days after the event. On the guest \
-list, other guests see your first name and initial, and you can choose what they see."""
+You're invited! To plan the event, we keep your name and what you add here, and delete it \
+all 30 days after. Other guests see your first name and initial, and your full name once \
+you're coming, unless you choose otherwise."""
 keep_link = "This page is yours. Keep the link to change your answer later, and don't share it."
 # The answer's form on the Update answer tab, once the guest has answered.
 details_heading = "About your answer"
@@ -259,10 +259,9 @@ join_group = "Invited through {group}"
 join_heading = "Sign up"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-We keep your name, and how many of you are coming once you say so on your page, to \
-plan the event. Other guests see your full name on the guest list, which you can change \
-there. Everything is deleted 30 days after the event, and you can delete it yourself at \
-any time."""
+To plan the event, we keep your name and what you add on your own page. Other guests see \
+your full name on the guest list, which you can change there. Everything is deleted 30 \
+days after the event, and you can delete it yourself at any time."""
 your_name = "Your name"
 join_button = "I'm coming!"
 

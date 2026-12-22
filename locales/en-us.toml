@@ -34,9 +34,9 @@ rsvp_hint = "Got an invite? Use your link to RSVP."
 greeting = "Hi, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-You're invited! We save your name, your answer, and how many are coming. That's it. It's \
-all deleted 30 days after the party. Other guests see your first name and initial on the \
-guest list. You can change that."""
+You're invited! We save your name and what you add here, and delete it all 30 days after \
+the party. Other guests see your first name and initial, then your full name once you're \
+going. You can change that."""
 keep_link = "This is your page. Keep the link to change your answer. Don't share it."
 details_heading = "About your RSVP"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
@@ -106,9 +106,8 @@ join_group = "Invited with: {group}"
 join_heading = "RSVP"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-We only save your name, and how many are coming once you say on your page. Others see \
-your full name, which you can change there. It's deleted 30 days after the party, or \
-anytime you want."""
+We save your name, and what you add on your page. Others see your full name, which you can \
+change there. It's deleted 30 days after the party, or anytime you want."""
 join_button = "I'm going!"
 
 # Errors and outcomes

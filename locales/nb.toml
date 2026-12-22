@@ -59,9 +59,9 @@ rsvp_hint = "Har du fått en invitasjon? Bruk lenken du fikk for å svare."
 greeting = "Hei, {name}!"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-Du er invitert! For å planlegge festen lagrer vi navnet ditt, svaret ditt og hvor mange \
-dere blir. Ikke noe mer, og alt slettes 30 dager etter festen. På gjestelisten ser andre \
-gjester fornavnet og initialen din, og du kan velge hva de ser."""
+Du er invitert! For å planlegge festen lagrer vi navnet ditt og det du legger inn her, og \
+sletter alt 30 dager etter. Andre gjester ser fornavnet og initialen din, og hele navnet \
+når du har sagt at du kommer, med mindre du velger noe annet."""
 keep_link = """
 Dette er din personlige side. Ta vare på lenken for å endre svaret senere, og ikke del \
 den med andre."""
@@ -247,9 +247,9 @@ join_group = "Invitert via: {group}"
 join_heading = "Si at du kommer"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-Vi lagrer bare navnet ditt, og hvor mange dere blir når du sier det på siden din, for å \
-planlegge festen. Andre gjester ser hele navnet ditt på gjestelisten, og det kan du endre \
-der. Alt slettes 30 dager etter festen, og du kan slette det selv når som helst."""
+For å planlegge festen lagrer vi navnet ditt og det du legger inn på siden din. Andre \
+gjester ser hele navnet ditt på gjestelisten, og det kan du endre på siden din. Alt \
+slettes 30 dager etter festen, og du kan slette det selv når som helst."""
 your_name = "Navnet ditt"
 join_button = "Jeg kommer!"
 

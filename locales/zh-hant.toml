@@ -55,8 +55,8 @@ rsvp_hint = "收到邀請了嗎？請用隨邀請收到的連結回覆。"
 greeting = "{name}，你好！"
 # Shown until the guest has answered: what we store and why (GDPR Art. 13/14).
 first_visit_notice = """
-你被邀請囉！為了籌備聚會，我們只儲存你的姓名、回覆和同行人數，別無其他，所有內容會在聚會結束 30 天\
-後刪除。在賓客名單上，其他賓客會看到你的部分姓名，你也可以選擇他們看到什麼。"""
+你被邀請囉！為了籌備聚會，我們會儲存你的姓名和你在這裡填寫的內容，並在聚會結束 30 天後全部刪除。其他賓客\
+會看到你的部分姓名；你確認參加後，他們會看到你的全名，除非你另有選擇。"""
 keep_link = "這是你的個人頁面。請保存好連結，以便日後修改回覆，不要分享給別人。"
 details_heading = "關於你的回覆"
 # The tabs of a guest's pages, and what the bar is called for screen readers.
@@ -221,8 +221,8 @@ join_group = "邀請來自：{group}"
 join_heading = "告訴我們你會來"
 # What we store and why (GDPR Art. 13), shown where the data is collected.
 join_notice = """
-我們只儲存你的姓名，以及你之後在自己頁面上填寫的同行人數，用於籌備聚會。其他賓客會在賓客名單上看到你的全名，你可\
-以在那裡更改。所有內容會在聚會結束 30 天後刪除，你也可以隨時自行刪除。"""
+為了籌備聚會，我們會儲存你的姓名，以及你之後在自己頁面上填寫的內容。其他賓客會在賓客名單上看到你的全名，你可\
+以在自己的頁面上更改。所有內容會在聚會結束 30 天後刪除，你也可以隨時自行刪除。"""
 your_name = "你的姓名"
 join_button = "我會參加！"
 
