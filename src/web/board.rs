@@ -4,7 +4,8 @@
 //! shows them, in a little Markdown (`crate::markdown`), so many an hour. Nobody posts
 //! anonymously: a guest who isn't on the guest list, having hidden their name or said
 //! they aren't coming, reads and votes but doesn't post. A guest may delete their own
-//! posts; hosts any, in the admin UI. The page itself is `rsvp`'s; this is its board
+//! posts, on the Update answer tab when the board isn't shown (`you`); hosts any, in the
+//! admin UI. The page itself is `rsvp`'s; this is its board
 //! (`Section`), and the forms on it.
 
 use askama::Template;
@@ -81,6 +82,12 @@ fn url(guest: &Guest, number: usize, notice: Option<Notice>, post: Option<Uuid>)
     url
 }
 
+/// Where the guest's page posts what's done to one post, as `paths::RSVP_BOARD_DELETE`.
+pub(super) fn post_link(guest: &Guest, pattern: &str, post: Uuid) -> String {
+    let path = paths::path(pattern, &guest.link).replace("{post}", &post.to_string());
+    paths::localized(&path, guest.lang)
+}
+
 /// The board's page `number` for `guest`, if the board is for guests, with a post that
 /// couldn't be posted kept to try again.
 pub(super) async fn section(
@@ -99,12 +106,7 @@ pub(super) async fn section(
     let tz = guest.event.details.starts_at.time_zone();
     let shown = board::page(&state.db, guest.event.id, Some(Voter::Guest(you)), number).await?;
     let pager = Pager::new(t, &shown, |n| url(guest, n, None, None));
-    let at = |pattern: &str, post: Uuid| {
-        paths::localized(
-            &paths::path(pattern, &guest.link).replace("{post}", &post.to_string()),
-            lang,
-        )
-    };
+    let at = |pattern, post| post_link(guest, pattern, post);
     let drafts = Drafts::new(draft);
     let steps = board::threads(shown.posts, |post, answers| {
         let mine = matches!(post.author, Author::Guest { rsvp_id, .. } if rsvp_id == you);
@@ -259,24 +261,32 @@ pub async fn vote(
     Ok(Redirect::to(&url(&guest, number, None, Some(post))).into_response())
 }
 
-/// Deletes one of the guest's own posts.
+/// Deletes one of the guest's own posts, also while the hosts have the board off or
+/// hidden: the posts are kept then, and are still the guest's to take back, from the
+/// Update answer tab.
 pub async fn delete(
     State(state): State<AppState>,
     guest: Guest,
     Path(PostPath { post }): Path<PostPath>,
 ) -> Page {
-    if !guest.board.for_guests() {
-        return Ok(no_board(&guest));
-    }
     // Back to where it was.
-    let number = board::page_of(&state.db, guest.event.id, post).await?;
+    let shown = guest.board.for_guests();
+    let number = match shown {
+        true => board::page_of(&state.db, guest.event.id, post).await?,
+        false => 0,
+    };
     let deleted = board::delete(&state.db, guest.event.id, post, Some(guest.rsvp.id)).await?;
     if !deleted {
         return Ok(StatusCode::NOT_FOUND.into_response());
     }
     tracing::info!(rsvp = %guest.rsvp.id, %post, "deleted a post on the board");
-    let to = url(&guest, number, Some(Notice::PostDeleted), None);
-    Ok(Redirect::to(&to).into_response())
+    Ok(match shown {
+        true => {
+            let to = url(&guest, number, Some(Notice::PostDeleted), None);
+            Redirect::to(&to).into_response()
+        }
+        false => Notice::PostDeleted.redirect(paths::RSVP_YOU, &guest.link, guest.lang),
+    })
 }
 
 #[cfg(test)]

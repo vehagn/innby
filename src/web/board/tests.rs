@@ -235,6 +235,50 @@ async fn a_guest_deletes_only_their_own_posts(db: PgPool) {
     assert_eq!(board::count(&site.db, event).await.unwrap(), 0);
 }
 
+/// With the board put away, what a guest wrote is kept, so it's still theirs to delete.
+#[sqlx::test]
+async fn a_guest_deletes_their_posts_while_the_board_is_put_away(db: PgPool) {
+    let site = Site::new(db);
+    set(&site, BoardState::Open).await;
+    let (kari, kari_link) = site.invite("Kari", 1).await;
+    let (ola, ola_link) = site.invite("Ola", 1).await;
+    let event = site.event().await.id;
+    let you = format!("/r/{kari_link}/you?lang=en");
+    let heading = escape(&en().posts_heading);
+    for (state, text) in [
+        (BoardState::Off, "*Mine*"),
+        (BoardState::Hidden, "Mine too"),
+    ] {
+        let write = |guest, text| board::create(&site.db, event, None, guest, text);
+        let mine = write(Writer::Guest(kari.id), text).await.unwrap().unwrap();
+        let olas = write(Writer::Guest(ola.id), "Olas").await.unwrap().unwrap();
+
+        // On the board while it's shown, and only there.
+        set(&site, BoardState::Open).await;
+        assert!(!body(site.get(&you).await).await.contains(&heading));
+        set(&site, state).await;
+        let html = body(site.get(&you).await).await;
+        assert!(html.contains(&heading), "{html}");
+        assert!(html.contains("Mine"), "{html}");
+        assert!(!html.contains("Olas"), "{html}");
+
+        let delete = |link: &str, post| format!("/r/{link}/board/{post}/delete?lang=en");
+        let response = site.post(&delete(&kari_link, olas), "").await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        let response = site.post(&delete(&kari_link, mine), "").await;
+        let to = location(&response);
+        assert_eq!(
+            to,
+            format!("/r/{kari_link}/you?lang=en&notice=post_deleted")
+        );
+        let html = body(site.get(to).await).await;
+        assert!(html.contains(&en().board_deleted_notice), "{html}");
+        assert!(!html.contains(&heading), "{html}");
+        site.post(&delete(&ola_link, olas), "").await;
+    }
+    assert_eq!(board::count(&site.db, event).await.unwrap(), 0);
+}
+
 #[sqlx::test]
 async fn an_empty_post_is_kept_to_fix(db: PgPool) {
     let site = Site::new(db);

@@ -96,6 +96,27 @@
   {% endif %}
 </section>
 
+{#- The hosts have put the board away with these in it, so it can't offer to delete them. #}
+{% if !posts.is_empty() %}
+<section class="card" aria-labelledby="posts-heading">
+  <h2 id="posts-heading">{{ t.posts_heading }}</h2>
+  <p>{{ t.posts_text }}</p>
+  <ul class="thread">
+    {% for post in posts %}
+    <li>
+      <article class="post">
+        <p class="post-by muted">{{ post.when }}</p>
+        <div class="post-body">{{ post.body|safe }}</div>
+        <div class="post-actions">
+          <form method="post" action="{{ post.delete }}"><button class="link">{{ t.board_delete }}</button></form>
+        </div>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section class="card" aria-labelledby="data-heading">
   <h2 id="data-heading">{{ t.data_heading }}</h2>
   <p>{{ t.data_text }}</p>

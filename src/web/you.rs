@@ -1,30 +1,35 @@
 //! The Update answer tab of a guest's pages, `/r/{link}/you`: their answer, with how
 //! many are coming, how their name shows on the guest list and the host's questions,
-//! their name if they signed up through a group's link, their e-mail address, whether this device remembers them, and their data
-//! to download or delete. The Event tab asks for the answer until it's given, and then
-//! leads here to change it. The answer is posted to `rsvp::answer`, and the forms for
-//! the address and the device to `email` and `remember`; all come back here. The forms for the
-//! address and the device are handled in `email` and `remember`, and come back here.
+//! their name if they signed up through a group's link, their e-mail address, whether
+//! this device remembers them, their posts while the message board isn't shown, and their
+//! data to download or delete. The Event tab asks for the answer until it's given, and
+//! then leads here to change it. The answer is posted to `rsvp::answer`, the forms for the
+//! address and the device to `email` and `remember`, and a post is deleted by
+//! `board::delete`; all come back here.
 
 use askama::Template;
 use axum::{
     Form, Json,
     extract::{Query, State},
     http::{HeaderMap, StatusCode, header},
-    response::{IntoResponse, Response},
+    response::IntoResponse,
 };
 use jiff::Timestamp;
 use serde::Deserialize;
 
 use super::{
     AppState,
+    board::post_link,
     pages::{MessagePage, Page, PageError},
     remember,
     rsvp::{Guest, Notice, ShowQuery},
     views::{DisplayChoice, FormPage, GuestTab, OpenQuestion, PartySize, Question},
 };
 use crate::{
-    db::rsvp::{self, EmailStatus, NameDisplay, Response as Answer, Rsvp},
+    db::{
+        board,
+        rsvp::{self, EmailStatus, NameDisplay, Response as Answer, Rsvp},
+    },
     http::{cookie, render},
     i18n::{Lang, Messages},
     icons::TabLink,
@@ -64,9 +69,20 @@ pub(super) struct YouPage<'a> {
     email_confirmed: bool,
     /// Whether this device remembers the guest.
     remembered: bool,
+    /// What the guest has written on the message board, to delete, while the board isn't
+    /// shown to guests: otherwise it's there, on the Event tab.
+    posts: Vec<PutAway>,
     /// A one-off confirmation after a change, e.g. "Saved!".
     flash: Option<&'static str>,
     error: Option<&'static str>,
+}
+
+/// A post of the guest's that isn't shown to them on the board.
+struct PutAway {
+    when: String,
+    /// As HTML, from its Markdown.
+    body: String,
+    delete: String,
 }
 
 impl<'a> YouPage<'a> {
@@ -99,6 +115,7 @@ impl<'a> YouPage<'a> {
             open_questions: OpenQuestion::all(event, lang, &rsvp.answers),
             email_confirmed: guest.rsvp.email_status == EmailStatus::Confirmed,
             remembered: remember::remembers(headers, state.config.is_https(), guest),
+            posts: Vec::new(),
             flash: None,
             error: None,
         }
@@ -116,11 +133,23 @@ pub async fn show(
     guest: Guest,
     headers: HeaderMap,
     Query(query): Query<ShowQuery>,
-) -> Response {
+) -> Page {
     let lang = guest.lang;
     let mut page = YouPage::new(&state, lang, &guest, &headers);
     page.flash = Notice::flash(query.notice.as_deref(), page.t);
-    render(page)
+    if !guest.board.for_guests() {
+        let tz = guest.event.details.starts_at.time_zone();
+        let written = board::written_by(&state.db, guest.rsvp.id).await?;
+        page.posts = written
+            .into_iter()
+            .map(|post| PutAway {
+                when: lang.format_date(&post.created_at.to_zoned_datetime(tz.clone())),
+                body: crate::markdown::to_html(&post.body),
+                delete: post_link(&guest, paths::RSVP_BOARD_DELETE, post.id),
+            })
+            .collect();
+    }
+    Ok(render(page))
 }
 
 #[derive(Deserialize)]
@@ -173,8 +202,8 @@ struct Export<'a> {
     open_answers: Vec<OpenAnswer<'a>>,
     scores: Vec<crate::db::games::Best>,
     /// What they wrote on the event's board, and how they voted there.
-    posts: Vec<crate::db::board::Written>,
-    votes: Vec<crate::db::board::Voted>,
+    posts: Vec<board::Written>,
+    votes: Vec<board::Voted>,
 }
 
 #[derive(serde::Serialize)]
@@ -185,8 +214,8 @@ struct OpenAnswer<'a> {
 
 pub async fn export(State(state): State<AppState>, guest: Guest) -> Page {
     let scores = crate::db::games::of_guest(&state.db, guest.rsvp.id).await?;
-    let posts = crate::db::board::written_by(&state.db, guest.rsvp.id).await?;
-    let votes = crate::db::board::votes_by(&state.db, guest.rsvp.id).await?;
+    let posts = board::written_by(&state.db, guest.rsvp.id).await?;
+    let votes = board::votes_by(&state.db, guest.rsvp.id).await?;
     let question = guest.event.details.question(guest.rsvp.lang);
     let picked = guest.rsvp.pick().and_then(|pick| {
         let choices = &question.as_ref()?.1;

@@ -56,7 +56,8 @@ guest expects to give.
 - *The message board (purpose 5).* Off unless the host turns it on, for one event. Guests
   write only if they choose to, and only while their name is on the guest list, which
   they choose; they sign as it shows them, or by first name and initial if they leave it
-  later, so nobody writes anonymously. They may delete their posts at any time; deleting
+  later, so nobody writes anonymously. They may delete their posts at any time, also
+  while the board is off or hidden and its posts are kept; deleting
   their RSVP deletes the text of every post and every vote. Votes are never shown, only
   their sum. Free text can hold anything, special categories too, so the notice asks
   guests not to write about anyone's health, beliefs or other sensitive matters, and the

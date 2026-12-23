@@ -162,9 +162,12 @@ pub struct Post {
     pub vote: i16,
 }
 
-/// A guest's post, for their export.
+/// A guest's post, for their export, and to delete it from the Update answer tab.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Written {
+    /// Left out of the export: it means nothing to the guest.
+    #[serde(skip)]
+    pub id: Uuid,
     pub body: String,
     pub created_at: Timestamp,
 }
@@ -599,11 +602,11 @@ pub async fn delete(
     Ok(true)
 }
 
-/// What a guest wrote, for their export.
+/// What a guest wrote, the oldest first.
 pub async fn written_by(db: impl PgExecutor<'_>, rsvp_id: Uuid) -> sqlx::Result<Vec<Written>> {
     sqlx::query_as!(
         Written,
-        r#"select body as "body!", created_at from board_post
+        r#"select id, body as "body!", created_at from board_post
            where rsvp_id = $1 and body is not null order by id"#,
         rsvp_id
     )

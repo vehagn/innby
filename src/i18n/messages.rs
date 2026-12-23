@@ -243,6 +243,9 @@ pub struct Messages {
     pub board_empty: String,
     pub board_posted: String,
     pub board_deleted_notice: String,
+    /// The guest's own posts on Update answer, to delete, while the board isn't shown.
+    pub posts_heading: String,
+    pub posts_text: String,
     /// Under the box: the Markdown it takes, and "{n}" characters at most.
     pub board_format: String,
     /// "{n}" characters at most.

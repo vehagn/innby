@@ -51,7 +51,7 @@ src/
                      event, calendar, the answer, the board below), answering and taking
                      it back, and the Guest list tab
     you.rs           the Update answer tab: the answer's form again, name, e-mail,
-                     this device, export, delete
+                     this device, their posts while the board is away, export, delete
     calendar.rs      /r/{link}/event.ics, for a guest who's coming
     join.rs          group sign-up /join/{link}
     email.rs         the optional e-mail address: consent, double opt-in, "I lost my link"

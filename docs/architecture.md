@@ -516,7 +516,8 @@ in memory as posts are.
 
 Guests sign as the guest list shows them ("A guest" when it doesn't), and see hosts only
 as "The hosts"; hosts see everyone in full. A guest may delete their own posts, and a
-host any. A deleted post with replies stays as "[deleted]", so the replies keep their
+host any. With the board off or hidden the posts are kept, so the guest finds theirs on
+Update answer instead, to delete there. A deleted post with replies stays as "[deleted]", so the replies keep their
 place; without replies it goes, with any empty posts above it that were only kept for
 it. Deleting a guest does the same to their posts, in the database (`board_post_forget`),
 and deletes their votes. Forms post and the page comes back, with no JavaScript: a reply
