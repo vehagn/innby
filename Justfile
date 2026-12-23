@@ -131,6 +131,8 @@ chart:
     #!/usr/bin/env bash
     set -euo pipefail
     chart=charts/innby
+    # Arena's chart, as Chart.lock has it.
+    helm dependency build "$chart" >/dev/null
     for values in "$chart"/ci/*.yaml; do
       helm lint --strict --quiet "$chart" --values "$values"
       helm template innby "$chart" --values "$values" \
@@ -168,7 +170,18 @@ chart:
     fails --set games.enabled=true --set games.url=https://fest.example.com/games
     fails --set games.internal.enabled=true --set ciliumNetworkPolicy.enabled=true \
       --set ciliumNetworkPolicy.ingressFromEntities[0]=ingress
+    arena=(--set arena.enabled=true --set arena.key.value=key)
+    fails "${arena[@]}"
+    fails "${arena[@]}" --set arena.url=https://fest.example.com
+    fails "${arena[@]}" --set arena.url=https://arena.example.com --set fullnameOverride=party
+    fails --set arena.enabled=true --set arena.url=https://arena.example.com
     echo "The chart refuses the settings that can't work."
+    # The site's policy lets in the chart's own games, Arena and those named.
+    let_in="$(helm template innby "$chart" --values "$chart/ci/everything-values.yaml" \
+      --show-only templates/networkpolicy.yaml | sed -n '/sending scores/,/port: 8083/p')"
+    for pods in "component: games" "name: innby-arena" "name: more-games"; do
+      [[ "$let_in" == *"$pods"* ]] || { echo "expected the site to let in $pods" >&2; exit 1; }
+    done
     operator() {
       local expected="$1"
       shift

@@ -86,7 +86,8 @@ extraConfig: {}
 # games' image, Reaction, Snake, Tetris, Balloon and Spot the guest, on a hostname of its
 # own, and lists them for Innby. Or run games of your own, list them in extraConfig
 # (INNBY_GAMES_URL, INNBY_GAMES), and open the internal port to their servers with
-# internal below.
+# internal below. One can be beside the examples too: add it to list, and say where it is in
+# extraConfig, as INNBY_GAME_URL_{ID}.
 games:
   enabled: false
   # Where guests reach the games: a hostname of its own, never the site's, e.g.
@@ -118,12 +119,27 @@ games:
     #  snake: …
   # The site's internal port, 8083, for games' servers to send scores to, through the
   # {release}-internal Service. On with enabled, for the games' pods; for servers of
-  # your own, turn it on and name their pods' labels, which alone the network policies
-  # let in, from this namespace.
+  # your own, turn it on and name their pods' labels, which the network policies let in
+  # too, from this namespace.
   internal:
     enabled: false
     podLabels: {}
     #  app.kubernetes.io/name: my-games
+
+# Arena, a shooter guests play in their browsers, alone or together: OpenArena, on a server
+# of its own (https://github.com/vehagn/innby-arena). It has a chart of its own too, which
+# this one brings along, lists for Innby and lets send scores. The rest of its settings,
+# such as httpRoute, networkPolicy and how many matches there's room for, go here as well,
+# and are in its values.yaml: `helm show values oci://ghcr.io/vehagn/charts/innby-arena`.
+arena:
+  enabled: false
+  # Where guests reach it: a hostname of its own, e.g. https://arena.example.com.
+  url: ""
+  # Its key, from `innby game-key arena`: a Secret you made, which has it as
+  # INNBY_GAME_KEY_ARENA, or the key itself.
+  key:
+    existingSecret: ""
+    value: ""
 
 web:
   # Each pod counts its rate limits by itself, so more pods let more through.

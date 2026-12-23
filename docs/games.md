@@ -361,9 +361,13 @@ network policies, plain or Cilium, let only the games' pods in, and the games re
 nothing else. The games reach Innby at `http://{release}-internal:8083`
 (`INNBY_INTERNAL_URL`), and rounds live in their server's memory, so it runs one replica.
 
+[Arena](https://github.com/vehagn/innby-arena), which isn't among the examples, has a chart
+of its own, which comes with Innby's and is turned on with `arena.enabled`
+([its README](../charts/innby/README.md#arena)).
+
 For a games server of your own, run it in the release's namespace with labels of its
-own, list its games in `extraConfig`, and set `games.internal.enabled` with those labels
-in `games.internal.podLabels`.
+own, list its games in `extraConfig`, or in `games.list` with the examples, and set
+`games.internal.enabled` with those labels in `games.internal.podLabels`.
 
 ## How Innby keeps scores
 

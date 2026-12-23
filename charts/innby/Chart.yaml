@@ -16,3 +16,10 @@ keywords: [rsvp, invitations, events, gdpr]
 maintainers:
   - name: Vegard Hagen
     url: https://github.com/vehagn
+dependencies:
+  # Arena, a game with a repository and releases of its own; `arena` in values.yaml.
+  - name: innby-arena
+    alias: arena
+    repository: oci://ghcr.io/vehagn/charts
+    version: 0.1.0
+    condition: arena.enabled

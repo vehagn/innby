@@ -175,11 +175,37 @@ kubectl create secret generic innby-games-keys \
 or give them as `games.keys.values` (`snake: …`), which go into one the chart makes. Hosts
 turn games on per event in the admin UI.
 
+### Arena
+
+[Arena](https://github.com/vehagn/innby-arena) is a shooter guests play in their browsers,
+alone against bots or up to eight together: OpenArena, in matches on a server of its own. It
+isn't one of the example games, but has a repository, an image and a chart of its own, which
+comes with this one and is off until you turn it on:
+
+```yaml
+arena:
+  enabled: true
+  url: https://arena.example.com          # a hostname of its own, never the site's
+  key: { existingSecret: innby-games-keys }   # INNBY_GAME_KEY_ARENA, from innby game-key arena
+  httpRoute:
+    enabled: true
+    parentRefs: [{ name: external, namespace: gateway }]
+```
+
+This chart then lists it for Innby and lets its pods send scores. The rest is that chart's:
+it doesn't go by the routes, Ingresses and network policies set for Innby, so set those it
+should have under `arena` too. It gives the game 1 GB, for eight matches at once.
+[Its values](https://github.com/vehagn/innby-arena/blob/main/charts/innby-arena/values.yaml)
+say what else there is.
+
+### Games of your own
+
 For games of your own, serve them on their own origin, list them in `extraConfig`
 (`INNBY_GAMES_URL`, `INNBY_GAMES`), and for any with a server, set
 `games.internal.enabled` and the labels of its pods in `games.internal.podLabels`, which
-alone the network policies let in. [docs/games.md](../../docs/games.md) has the details,
-and what a game must do.
+the network policies then let in. To have one beside the examples, put it in `games.list`
+with them, and its address in `extraConfig`, as `INNBY_GAME_URL_{ID}`.
+[docs/games.md](../../docs/games.md) has the details, and what a game must do.
 
 ## Metrics
 
