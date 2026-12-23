@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "update outbox set next_try_at = next_try_at - make_interval(secs => $1)\n             where kind = 'rsvp_link'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bd5709dfe72794cac1df5b9c8696aa14e20def62b1cca366e9f36216b80311c0"
+}

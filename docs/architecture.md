@@ -332,11 +332,15 @@ event as a calendar file, as their page offers it.
   answers the same whether or not the address is known, and looks it up after answering,
   so its timing doesn't tell either.
 - Mail is in the language the guest used when adding the address.
-- The **mailer** checks the outbox every 5 seconds, taking jobs with `FOR UPDATE SKIP
-  LOCKED`, re-reads the guest (skipping the mail if the address changed), signs a fresh
-  link, and sends it. A failed send is retried with backoff, from a minute up to six
-  hours, ten times at most. SMTP errors go into the outbox row, not the logs, since they
-  often quote the address.
+- The **mailer** checks the outbox every 5 seconds and takes one job at a time: it moves
+  the job's next try five minutes on, which keeps other mailers off it, re-reads the guest
+  (skipping the mail if the address changed), signs a fresh link, sends the mail and
+  records how it went. No lock is held while the mail server has it, so a slow one never
+  keeps a guest from deleting their answer. A server that hasn't taken a mail within a
+  minute has failed, and a failed send is retried with backoff, from a minute up to six
+  hours, ten times at most. Told to stop, the mailer finishes the mail it's on; one killed
+  before it could record a mail that went sends that one again. SMTP errors go into the
+  outbox row, not the logs, since they often quote the address.
 - Rate limits: adding an address and `/lost` allow 5 mails an hour per client address and
   100 a day in all.
 

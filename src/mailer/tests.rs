@@ -113,6 +113,21 @@ async fn guest_with_email(db: &PgPool, email: &str, lang: Lang) -> Rsvp {
     rsvp::find(db, guest.id).await.unwrap().unwrap()
 }
 
+/// Sends all the mail that's due, and returns how much there was.
+async fn send_due(
+    config: &Config,
+    from: &Mailbox,
+    admin_url: Option<&str>,
+    db: &PgPool,
+    sender: &impl Sender,
+) -> sqlx::Result<usize> {
+    let mut sent = 0;
+    while send_next(config, from, admin_url, db, sender).await? {
+        sent += 1;
+    }
+    Ok(sent)
+}
+
 async fn unsent(db: &PgPool) -> i64 {
     sqlx::query_scalar!(r#"select count(*) as "n!" from outbox where sent_at is null"#)
         .fetch_one(db)
@@ -130,7 +145,7 @@ async fn sends_confirmation_with_a_working_link(db: PgPool) {
 
     let sender = Outbox::default();
     assert_eq!(
-        process_batch(&config, &from(), None, &db, &sender)
+        send_due(&config, &from(), None, &db, &sender)
             .await
             .unwrap(),
         1
@@ -174,7 +189,7 @@ async fn drops_mail_for_a_removed_or_unconfirmed_address(db: PgPool) {
 
     let sender = Outbox::default();
     assert_eq!(
-        process_batch(&config, &from(), None, &db, &sender)
+        send_due(&config, &from(), None, &db, &sender)
             .await
             .unwrap(),
         2
@@ -198,7 +213,7 @@ async fn sends_link_and_reminder_in_the_guests_language(db: PgPool) {
         .unwrap();
 
     let sender = Outbox::default();
-    process_batch(&config, &from(), None, &db, &sender)
+    send_due(&config, &from(), None, &db, &sender)
         .await
         .unwrap();
     let mails = sender.mails();
@@ -230,7 +245,7 @@ async fn failed_sends_are_retried_later(db: PgPool) {
         ..Outbox::default()
     };
     assert_eq!(
-        process_batch(&config, &from(), None, &db, &failing)
+        send_due(&config, &from(), None, &db, &failing)
             .await
             .unwrap(),
         1
@@ -246,7 +261,7 @@ async fn failed_sends_are_retried_later(db: PgPool) {
     );
     // Not due again yet.
     assert_eq!(
-        process_batch(&config, &from(), None, &db, &Outbox::default())
+        send_due(&config, &from(), None, &db, &Outbox::default())
             .await
             .unwrap(),
         0
@@ -286,7 +301,7 @@ async fn failed_guest_and_host_mail_keep_identities_and_provider_details_out_of_
             ..Outbox::default()
         };
         assert_eq!(
-            process_batch(
+            send_due(
                 &config,
                 &from(),
                 Some("https://admin.example.com"),
@@ -320,7 +335,7 @@ async fn failed_guest_and_host_mail_keep_identities_and_provider_details_out_of_
         // Both branches wait before retrying, then use the same success bookkeeping.
         let sender = Outbox::default();
         assert_eq!(
-            process_batch(
+            send_due(
                 &config,
                 &from(),
                 Some("https://admin.example.com"),
@@ -336,7 +351,7 @@ async fn failed_guest_and_host_mail_keep_identities_and_provider_details_out_of_
             .await
             .unwrap();
         assert_eq!(
-            process_batch(
+            send_due(
                 &config,
                 &from(),
                 Some("https://admin.example.com"),
@@ -359,7 +374,7 @@ async fn failed_guest_and_host_mail_keep_identities_and_provider_details_out_of_
             .await
             .unwrap();
         assert_eq!(
-            process_batch(&config, &from(), None, &db, &sender)
+            send_due(&config, &from(), None, &db, &sender)
                 .await
                 .unwrap(),
             2
@@ -396,4 +411,68 @@ async fn failed_guest_and_host_mail_keep_identities_and_provider_details_out_of_
         );
     })
     .await;
+}
+
+/// A guest who deletes everything while the mail server has their mail, on a connection
+/// that waits for no lock.
+struct DeletesMeanwhile<'a> {
+    db: &'a PgPool,
+    guest: Uuid,
+}
+
+impl Sender for DeletesMeanwhile<'_> {
+    async fn send(&self, _from: &Mailbox, _mail: Mail) -> Result<()> {
+        let mut tx = self.db.begin().await?;
+        sqlx::query("set local lock_timeout = '1s'")
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("delete from rsvp where id = $1")
+            .bind(self.guest)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+}
+
+#[sqlx::test]
+async fn a_guest_may_delete_everything_while_their_mail_is_sent(db: PgPool) {
+    let guest = guest_with_email(&db, "kari@example.com", Lang::NB).await;
+    outbox::enqueue(&db, guest.id, Kind::ConfirmEmail)
+        .await
+        .unwrap();
+    let sender = DeletesMeanwhile {
+        db: &db,
+        guest: guest.id,
+    };
+    let logs = crate::testing::logs::Capture::new();
+    let sent = logs
+        .run(send_due(&config(), &from(), None, &db, &sender))
+        .await;
+    assert_eq!(sent.unwrap(), 1);
+    assert!(logs.text().contains("mail sent"), "{}", logs.text());
+    assert!(rsvp::find(&db, guest.id).await.unwrap().is_none());
+    assert_eq!(unsent(&db).await, 0);
+}
+
+#[tokio::test]
+async fn gives_up_on_a_server_that_says_nothing() {
+    // Takes connections, and never answers.
+    let server = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("smtp://{}", server.local_addr().unwrap());
+    let smtp = Smtp {
+        transport: AsyncSmtpTransport::<Tokio1Executor>::from_url(&url)
+            .unwrap()
+            .build(),
+        within: Duration::from_millis(100),
+    };
+    let mail = Mail {
+        to: "kari@example.com".into(),
+        subject: "Hei".into(),
+        body: "Hei".into(),
+        calendar: None,
+    };
+    let sent = tokio::time::timeout(Duration::from_secs(10), smtp.send(&from(), mail)).await;
+    let error = sent.expect("still waiting").unwrap_err();
+    assert_eq!(error.to_string(), "the mail server took too long to answer");
 }

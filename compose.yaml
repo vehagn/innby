@@ -62,6 +62,8 @@ services:
   mailer:
     <<: *innby
     command: mailer
+    # Time to finish the mail it's sending.
+    stop_grace_period: 75s
     depends_on:
       migrate:
         condition: service_completed_successfully

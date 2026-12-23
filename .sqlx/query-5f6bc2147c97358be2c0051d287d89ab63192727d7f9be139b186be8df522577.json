@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select id, rsvp_id, admin_user, lang as \"lang: Lang\", kind as \"kind: Kind\", attempts,\n            created_at\n        from outbox\n        where sent_at is null and next_try_at <= now() and attempts < $2\n        order by id\n        limit $1\n        for update skip locked\n        ",
+  "query": "\n        update outbox set next_try_at = now() + make_interval(secs => $2)\n        where id = (\n            select id from outbox\n            where sent_at is null and next_try_at <= now() and attempts < $1\n            order by id\n            limit 1\n            for update skip locked\n        )\n        returning id, rsvp_id, admin_user, lang as \"lang: Lang\", kind as \"kind: Kind\", attempts,\n            created_at\n        ",
   "describe": {
     "columns": [
       {
@@ -98,8 +98,8 @@
     ],
     "parameters": {
       "Left": [
-        "Int8",
-        "Int4"
+        "Int4",
+        "Float8"
       ]
     },
     "nullable": [
@@ -112,5 +112,5 @@
       false
     ]
   },
-  "hash": "6296e06cd582d889a94dea366cd5256e4a06733abd43648d41028454dbf2053b"
+  "hash": "5f6bc2147c97358be2c0051d287d89ab63192727d7f9be139b186be8df522577"
 }

@@ -1,14 +1,18 @@
 //! Mail jobs, to guests and to hosts made in the admin UI. Whatever causes a mail writes
 //! its job in the same transaction, and `innby mailer` sends them.
 
-use jiff::Timestamp;
-use sqlx::{PgConnection, PgExecutor};
+use jiff::{SignedDuration, Timestamp};
+use sqlx::PgExecutor;
 use uuid::Uuid;
 
 use crate::i18n::Lang;
 
 /// After this many failed sends a job is left alone; `last_error` says why.
 pub const MAX_ATTEMPTS: i32 = 10;
+
+/// How long a job is the mailer's that claimed it. One that stops before it says how the
+/// mail went leaves the job to be tried again after this.
+pub const CLAIMED_FOR: SignedDuration = SignedDuration::from_mins(5);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
 #[sqlx(type_name = "outbox_kind", rename_all = "snake_case")]
@@ -115,24 +119,27 @@ pub async fn cancel_unsent(db: impl PgExecutor<'_>, rsvp_id: Uuid) -> sqlx::Resu
     Ok(result.rows_affected())
 }
 
-/// Locks up to `limit` jobs that are due. Other mailers skip them until the transaction
-/// ends.
-pub async fn claim_due(tx: &mut PgConnection, limit: i64) -> sqlx::Result<Vec<Job>> {
+/// The next job that's due, if any, which is then the caller's for `CLAIMED_FOR`: it isn't
+/// due again until then, so other mailers leave it alone, with no lock held on it.
+pub async fn claim_next(db: impl PgExecutor<'_>) -> sqlx::Result<Option<Job>> {
     sqlx::query_as!(
         Job,
         r#"
-        select id, rsvp_id, admin_user, lang as "lang: Lang", kind as "kind: Kind", attempts,
+        update outbox set next_try_at = now() + make_interval(secs => $2)
+        where id = (
+            select id from outbox
+            where sent_at is null and next_try_at <= now() and attempts < $1
+            order by id
+            limit 1
+            for update skip locked
+        )
+        returning id, rsvp_id, admin_user, lang as "lang: Lang", kind as "kind: Kind", attempts,
             created_at
-        from outbox
-        where sent_at is null and next_try_at <= now() and attempts < $2
-        order by id
-        limit $1
-        for update skip locked
         "#,
-        limit,
         MAX_ATTEMPTS,
+        CLAIMED_FOR.as_secs_f64(),
     )
-    .fetch_all(tx)
+    .fetch_optional(db)
     .await
 }
 
@@ -155,20 +162,20 @@ pub async fn unsent(db: impl PgExecutor<'_>) -> sqlx::Result<(i64, i64)> {
 }
 
 /// Marks a job done. `note` records why a job was dropped without sending.
-pub async fn mark_done(tx: &mut PgConnection, id: i64, note: Option<&str>) -> sqlx::Result<()> {
+pub async fn mark_done(db: impl PgExecutor<'_>, id: i64, note: Option<&str>) -> sqlx::Result<()> {
     sqlx::query!(
         "update outbox set sent_at = now(), last_error = $2 where id = $1",
         id,
         note,
     )
-    .execute(tx)
+    .execute(db)
     .await?;
     Ok(())
 }
 
 /// Records a failed send and retries with exponential backoff: 1, 2, 4… minutes, at
 /// most 6 hours apart.
-pub async fn mark_failed(tx: &mut PgConnection, id: i64, error: &str) -> sqlx::Result<()> {
+pub async fn mark_failed(db: impl PgExecutor<'_>, id: i64, error: &str) -> sqlx::Result<()> {
     sqlx::query!(
         r#"
         update outbox
@@ -180,7 +187,7 @@ pub async fn mark_failed(tx: &mut PgConnection, id: i64, error: &str) -> sqlx::R
         id,
         error,
     )
-    .execute(tx)
+    .execute(db)
     .await?;
     Ok(())
 }
@@ -264,10 +271,12 @@ mod tests {
         assert!(!enqueue_once(&pool, guest.id, Kind::RsvpLink).await?);
         assert!(enqueue_once(&pool, guest.id, Kind::Reminder).await?);
 
-        let mut tx = pool.begin().await?;
-        let jobs = claim_due(&mut tx, 10).await?;
-        mark_done(&mut tx, jobs[0].id, None).await?;
-        tx.commit().await?;
+        let job = claim_next(&pool).await?.unwrap();
+        assert!(
+            !enqueue_once(&pool, guest.id, Kind::RsvpLink).await?,
+            "it's on its way"
+        );
+        mark_done(&pool, job.id, None).await?;
         assert!(enqueue_once(&pool, guest.id, Kind::RsvpLink).await?);
         Ok(())
     }
@@ -284,12 +293,21 @@ mod tests {
         enqueue(&pool, guest.id, Kind::RsvpLink).await?;
         enqueue(&pool, guest.id, Kind::Reminder).await?;
 
-        let mut first = pool.begin().await?;
-        assert_eq!(claim_due(&mut first, 1).await?.len(), 1);
-        let mut second = pool.begin().await?;
-        let others = claim_due(&mut second, 10).await?;
-        assert_eq!(others.len(), 1);
-        assert_eq!(others[0].kind, Kind::Reminder);
+        assert_eq!(claim_next(&pool).await?.unwrap().kind, Kind::RsvpLink);
+        assert_eq!(claim_next(&pool).await?.unwrap().kind, Kind::Reminder);
+        assert!(claim_next(&pool).await?.is_none());
+
+        // Whoever claimed the first has stopped without a word, so it's tried again.
+        sqlx::query!(
+            "update outbox set next_try_at = next_try_at - make_interval(secs => $1)
+             where kind = 'rsvp_link'",
+            CLAIMED_FOR.as_secs_f64(),
+        )
+        .execute(&pool)
+        .await?;
+        let again = claim_next(&pool).await?.unwrap();
+        assert_eq!((again.kind, again.attempts), (Kind::RsvpLink, 0));
+        assert!(claim_next(&pool).await?.is_none());
         Ok(())
     }
 
@@ -303,20 +321,16 @@ mod tests {
         )
         .await?;
         enqueue(&pool, guest.id, Kind::RsvpLink).await?;
-        let mut tx = pool.begin().await?;
-        let job = claim_due(&mut tx, 1).await?.remove(0);
-        mark_failed(&mut tx, job.id, "connection refused").await?;
-        tx.commit().await?;
-
-        let mut tx = pool.begin().await?;
-        assert!(claim_due(&mut tx, 10).await?.is_empty(), "not due yet");
+        let job = claim_next(&pool).await?.unwrap();
+        mark_failed(&pool, job.id, "connection refused").await?;
+        assert!(claim_next(&pool).await?.is_none(), "not due yet");
         sqlx::query!(
             "update outbox set next_try_at = now(), attempts = $1",
             MAX_ATTEMPTS
         )
-        .execute(&mut *tx)
+        .execute(&pool)
         .await?;
-        assert!(claim_due(&mut tx, 10).await?.is_empty(), "given up");
+        assert!(claim_next(&pool).await?.is_none(), "given up");
         Ok(())
     }
 

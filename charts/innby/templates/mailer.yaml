@@ -19,6 +19,9 @@ spec:
       {{- include "innby.podMetadata" $ctx | nindent 6 }}
     spec:
       {{- include "innby.podSpec" . | nindent 6 }}
+      # Told to stop, the mailer finishes the mail it's sending, which takes a minute at
+      # most: killed first, it may not have recorded one that went, which then goes twice.
+      terminationGracePeriodSeconds: 75
       containers:
         - name: innby
           {{- include "innby.container" . | nindent 10 }}

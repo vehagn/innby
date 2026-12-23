@@ -24,7 +24,10 @@ use crate::{
 };
 
 const POLL_INTERVAL: Duration = Duration::from_secs(5);
-const BATCH_SIZE: i64 = 10;
+/// How long one mail may take to send, before it counts as failed. Well under
+/// `outbox::CLAIMED_FOR`, or another mailer could take the job meanwhile, and under the
+/// time the chart gives the mailer to stop (`terminationGracePeriodSeconds`).
+const SEND_WITHIN: Duration = Duration::from_secs(60);
 
 /// Something that delivers a mail: SMTP in production, a list in tests.
 pub trait Sender: Send + Sync {
@@ -49,23 +52,33 @@ fn message(from: &Mailbox, mail: Mail) -> Result<Message> {
     )?)
 }
 
-struct Smtp(AsyncSmtpTransport<Tokio1Executor>);
+struct Smtp {
+    transport: AsyncSmtpTransport<Tokio1Executor>,
+    within: Duration,
+}
 
 impl Smtp {
     fn new(mail: &MailConfig) -> Result<Self> {
         let mut builder = AsyncSmtpTransport::<Tokio1Executor>::from_url(&mail.smtp_url)
-            .context("INNBY_SMTP_URL")?
-            .timeout(Some(Duration::from_secs(30)));
+            .context("INNBY_SMTP_URL")?;
         if let (Some(user), Some(password)) = (&mail.smtp_user, &mail.smtp_password) {
             builder = builder.credentials(Credentials::new(user.clone(), password.clone()));
         }
-        Ok(Self(builder.build()))
+        Ok(Self {
+            transport: builder.build(),
+            within: SEND_WITHIN,
+        })
     }
 }
 
 impl Sender for Smtp {
     async fn send(&self, from: &Mailbox, mail: Mail) -> Result<()> {
-        self.0.send(message(from, mail)?).await?;
+        // lettre's own timeout is for connecting alone, so a server that takes the
+        // connection and then says nothing would keep the mailer waiting for good.
+        let send = self.transport.send(message(from, mail)?);
+        tokio::time::timeout(self.within, send)
+            .await
+            .context("the mail server took too long to answer")??;
         Ok(())
     }
 }
@@ -80,97 +93,70 @@ pub async fn run(config: Config, mail: MailConfig, db: PgPool) -> Result<()> {
     tracing::info!("mailer started");
     loop {
         tokio::select! {
-            _ = &mut shutdown => return Ok(()),
+            biased;
+            () = &mut shutdown => return Ok(()),
             _ = interval.tick() => {}
         }
-        // Keep going while there are full batches; errors wait for the next tick.
+        // Keep going while there's mail; errors wait for the next tick.
         loop {
-            match process_batch(&config, &mail.from, mail.admin_url.as_deref(), &db, &smtp).await {
-                Ok(sent) if sent == BATCH_SIZE as usize => continue,
-                Ok(_) => break,
+            match send_next(&config, &mail.from, mail.admin_url.as_deref(), &db, &smtp).await {
+                Ok(true) => {}
+                Ok(false) => break,
                 Err(err) => {
-                    tracing::warn!(error = %Cause::from(&err), "mailer batch failed");
+                    tracing::warn!(error = %Cause::from(&err), "mailer failed");
                     break;
                 }
+            }
+            // Told to stop, it does so between two mails: one that's been sent is always
+            // recorded as sent, or the next mailer would send it again.
+            tokio::select! {
+                biased;
+                () = &mut shutdown => return Ok(()),
+                () = std::future::ready(()) => {}
             }
         }
     }
 }
 
-/// Sends one batch of due mail and returns how many jobs it handled. A mail that can't
-/// be sent is its job's to record, so a batch fails only as the database does.
+/// Sends the next mail that's due, and returns whether there was one. A mail that can't
+/// be sent is its job's to record, so this fails only as the database does.
 /// `admin_url` is where hosts' links to set their password lead (`MailConfig`).
-pub async fn process_batch(
+///
+/// No transaction is open while the mail server has the mail, since it may take its time:
+/// a lock on the job would keep its guest from deleting their answer or their address.
+pub async fn send_next(
     config: &Config,
     from: &Mailbox,
     admin_url: Option<&str>,
     db: &PgPool,
     sender: &impl Sender,
-) -> sqlx::Result<usize> {
-    let mut tx = db.begin().await?;
-    let jobs = outbox::claim_due(&mut tx, BATCH_SIZE).await?;
-    for job in &jobs {
-        if let (Some(user), Some(lang)) = (&job.admin_user, job.lang) {
-            let host = HostJob { job, user, lang };
-            send_to_host(config, from, admin_url, &mut tx, sender, host).await?;
-            continue;
-        }
-        let Some(rsvp_id) = job.rsvp_id else {
-            continue;
-        };
-        // The foreign key cascades, so the guest is still there.
-        let Some(guest) = rsvp::find(&mut *tx, rsvp_id).await? else {
-            continue;
-        };
-        // The event cascades too.
-        let Some(event) = event::find(&mut *tx, guest.event_id).await? else {
-            continue;
-        };
-        deliver(
-            &mut tx,
-            from,
-            sender,
-            job,
-            compose::compose(config, job.kind, &guest, &event),
-            Some(guest.id),
-        )
-        .await?;
-    }
-    tx.commit().await?;
-    Ok(jobs.len())
-}
-
-/// A job for a host made in the admin UI: whose, and in what language.
-struct HostJob<'a> {
-    job: &'a outbox::Job,
-    user: &'a str,
-    lang: crate::i18n::Lang,
-}
-
-/// Sends a host the link to set their password, in the batch's transaction. Their
-/// address goes in no log, as a guest's doesn't.
-async fn send_to_host(
-    config: &Config,
-    from: &Mailbox,
-    admin_url: Option<&str>,
-    tx: &mut sqlx::PgConnection,
-    sender: &impl Sender,
-    HostJob { job, user, lang }: HostJob<'_>,
-) -> sqlx::Result<()> {
-    // The foreign key cascades, so the host is still there.
-    let Some(host) = admin_user::find(&mut *tx, user).await? else {
-        return Ok(());
+) -> sqlx::Result<bool> {
+    let Some(job) = outbox::claim_next(db).await? else {
+        return Ok(false);
     };
-    let composed =
-        compose::compose_for_host(config, admin_url, job.kind, &host, lang, job.created_at);
-    deliver(tx, from, sender, job, composed, None).await
+    if let (Some(user), Some(lang)) = (&job.admin_user, job.lang) {
+        // Their address goes in no log, as a guest's doesn't. A host deleted meanwhile
+        // took the job along, and so did a guest or an event below.
+        if let Some(host) = admin_user::find(db, user).await? {
+            let mail =
+                compose::compose_for_host(config, admin_url, job.kind, &host, lang, job.created_at);
+            deliver(db, from, sender, &job, mail, None).await?;
+        }
+    } else if let Some(rsvp_id) = job.rsvp_id
+        && let Some(guest) = rsvp::find(db, rsvp_id).await?
+        && let Some(event) = event::find(db, guest.event_id).await?
+    {
+        let mail = compose::compose(config, job.kind, &guest, &event);
+        deliver(db, from, sender, &job, mail, Some(guest.id)).await?;
+    }
+    Ok(true)
 }
 
-/// Sends a composed message and records its outcome in the batch transaction. Identity
-/// fields and provider errors stay out of logs; delivery details remain in the outbox.
+/// Sends a composed message and records its outcome. Identity fields and provider errors
+/// stay out of logs; delivery details remain in the outbox.
 /// `rsvp` is the guest's id, which a host's mail has none of.
 async fn deliver(
-    tx: &mut sqlx::PgConnection,
+    db: &PgPool,
     from: &Mailbox,
     sender: &impl Sender,
     job: &outbox::Job,
@@ -184,7 +170,7 @@ async fn deliver(
             // Why it's dropped is in the composer's own words, as "address removed".
             tracing::info!(job = job.id, rsvp, kind = ?job.kind, reason, "mail dropped");
             MAILS.inc(&[("outcome", "dropped".into())]);
-            outbox::mark_done(tx, job.id, Some(reason)).await?;
+            outbox::mark_done(db, job.id, Some(reason)).await?;
             return Ok(());
         }
     };
@@ -192,12 +178,12 @@ async fn deliver(
         Ok(()) => {
             tracing::info!(job = job.id, rsvp, kind = ?job.kind, "mail sent");
             MAILS.inc(&[("outcome", "sent".into())]);
-            outbox::mark_done(tx, job.id, None).await?;
+            outbox::mark_done(db, job.id, None).await?;
         }
         Err(err) => {
             tracing::warn!(job = job.id, rsvp, kind = ?job.kind, attempt = job.attempts + 1, "mail failed, see outbox.last_error");
             MAILS.inc(&[("outcome", "failed".into())]);
-            outbox::mark_failed(tx, job.id, &format!("{err:#}")).await?;
+            outbox::mark_failed(db, job.id, &format!("{err:#}")).await?;
         }
     }
     Ok(())
