@@ -22,7 +22,7 @@ pub enum Player {
     Host(Uuid),
 }
 
-/// How a line of a high score table names its player.
+/// What a player is named by, in a high score table or to those they play with.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Name {
     /// A guest, as the guest list shows them.
@@ -31,8 +31,8 @@ pub enum Name {
         response: Response,
         name_display: Option<NameDisplay>,
     },
-    /// A host, by the name they log in with and their role for the event when they set
-    /// the score.
+    /// A host, by the name they sign with and their role for the event, in a table the one
+    /// they had when they set the score.
     Host { name: String, role: String },
 }
 
@@ -49,6 +49,8 @@ pub struct Entry {
 pub struct Host {
     pub id: Uuid,
     pub event_id: Uuid,
+    /// The name they sign with.
+    pub name: String,
 }
 
 /// A guest's best score in one game, for their export.
@@ -341,9 +343,14 @@ pub async fn playing(
 
 /// The playing host a score token names, if they still play.
 pub async fn host(db: impl PgExecutor<'_>, id: Uuid) -> sqlx::Result<Option<Host>> {
-    sqlx::query_as!(Host, "select id, event_id from game_host where id = $1", id)
-        .fetch_optional(db)
-        .await
+    sqlx::query_as!(
+        Host,
+        r#"select id, event_id, coalesce(host_label, host_name) as "name!"
+           from game_host where id = $1"#,
+        id,
+    )
+    .fetch_optional(db)
+    .await
 }
 
 /// Stops the host playing the event's games, which deletes their scores and stops their

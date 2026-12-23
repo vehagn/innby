@@ -225,6 +225,27 @@ To write one, copy `games/reaction/`: its `server.js` has `play(connection)`, wh
 a round and returns the score, or nothing for one that doesn't count. `connect` in
 `../lib/client.js` is the page's end of it.
 
+### Playing each other
+
+A game played on its server can have several guests in one round. Innby tells the server
+[whose a token is](#innbys-internal-api) and at which event, and the rest is the game's to
+do. None of the examples does it. [Arena](https://github.com/vehagn/innby-arena), a shooter
+in a repository of its own, does. Some things to keep to:
+
+- **Only guests of the same `event` meet.** A game's server has every event's guests at
+  once, and those of one shouldn't learn of another.
+- **Names are Innby's.** `name` is what the guest list shows, "a guest" for who isn't on it,
+  and a host's as the table has it. Show that, and never a name the browser sends, which
+  could be anyone's or anything. Don't keep it past the round or log it.
+- **Tell them first.** Innby's privacy notice says that others see a guest's best score by
+  their name, and that a game gets only a key to save it with. That others see who's playing
+  is for the game's page to say, before anyone joins and in the guest's language, and only
+  then may its server ask for the name.
+- **They can't write to each other.** That's for the message board, where hosts can delete
+  what's said.
+- **The score table is for what compares.** A score against friends depends on the
+  friends, who may also give it away, so don't send it.
+
 ### Writing one that's replayed
 
 Copy `games/snake/` and change three files:
@@ -289,6 +310,19 @@ browser's calls do, with the same answers, but take:
 |---|---|
 | `Authorization: Bearer {key}` | The game's key, which says which game is speaking |
 | `Innby-Token: {token}` | The guest's score token, from the page, which says for whom |
+
+**`GET /internal/games/{id}/player`**, with the same headers, says who a token is for, as far
+as a game where guests play each other needs to know:
+
+```json
+{ "player": "0198f3c2-…", "event": "0198f3b0-…" }
+```
+
+`player` is the same whichever of a player's tokens it is, and `event` the same for everyone
+at the event, hosts who play too. Both are ids that mean nothing outside Innby. With
+`?name=true` there's also a `name`, `"Kari N."`, as in the table, with `&lang=` for the
+words around it: ask for it only when others are to see it, and the player [has been told
+so](#playing-each-other). If the event doesn't offer the game, it's a 404.
 
 A wrong or missing key is a 401, as is a token that isn't valid for the game. A browser
 sending a score for such a game to the public API gets a 403.

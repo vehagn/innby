@@ -58,6 +58,7 @@ pub const CONFIRM_EMAIL: &str = "/e/{link}";
 pub const GAME_SCORES: &str = "/api/games/{game}/scores";
 /// The same for a game's own server, on the internal port (`INNBY_INTERNAL_LISTEN`).
 pub const INTERNAL_GAME_SCORES: &str = "/internal/games/{game}/scores";
+pub const INTERNAL_GAME_PLAYER: &str = "/internal/games/{game}/player";
 /// On the metrics' own port (`crate::metrics`), not the sites'.
 pub const METRICS: &str = "/metrics";
 

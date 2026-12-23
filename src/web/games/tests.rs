@@ -8,7 +8,10 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 
 use crate::{
-    db::{games, rsvp},
+    db::{
+        games,
+        rsvp::{self, NameDisplay},
+    },
     web::testing::{Site, body, en},
 };
 
@@ -402,4 +405,71 @@ async fn a_game_with_a_server_takes_scores_only_from_it(db: PgPool) {
         games::of_guest(&site.db, kari.id).await.unwrap()[0].score,
         500
     );
+}
+
+#[sqlx::test]
+async fn a_games_server_learns_who_may_play_together(db: PgPool) {
+    let site = Site::with(
+        db,
+        &[
+            ("INNBY_GAMES_URL", "https://games.example.com"),
+            ("INNBY_GAMES", "arena:points:server:Arena"),
+        ],
+    );
+    let (kari, _) = site.invite("Kari Nordmann", 1).await;
+    let (ola, _) = site.invite("Ola Nordmann", 1).await;
+    let party = site.event().await;
+    let key = &site.config.link_key;
+    let arena_key = key.game_key("arena");
+    let call = |token: String, game_key: &str, named: &str| {
+        let request = Request::get(format!("/internal/games/arena/player?lang=en{named}"))
+            .header(header::AUTHORIZATION, format!("Bearer {game_key}"))
+            .header("innby-token", token);
+        site.send_internal(request.body(Body::empty()).unwrap())
+    };
+    let ask = |token: String, game_key: &str| call(token, game_key, "&name=true");
+    let token = |rsvp: &rsvp::Rsvp| key.score_token(rsvp.id, rsvp.link_nonce, "arena");
+
+    // Nobody, until their event offers the game.
+    let response = ask(token(&kari), &arena_key).await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    games::offer(&site.db, party.id, &["arena".into()])
+        .await
+        .unwrap();
+
+    // Guests of one event have it in common, and are called what the guest list has them as.
+    let who = |guest: &rsvp::Rsvp, name: &str| json!({ "player": guest.id, "event": party.id, "name": name });
+    for (guest, name) in [(&kari, "Kari N."), (&ola, "Ola N.")] {
+        let answer = json(ask(token(guest), &arena_key).await).await;
+        assert_eq!(answer, who(guest, name));
+    }
+    // Which is only for a server that asks, as for one who plays with others.
+    let answer = json(call(token(&kari), &arena_key, "").await).await;
+    assert_eq!(answer, json!({ "player": kari.id, "event": party.id }));
+    rsvp::set_name_display(&site.db, kari.id, NameDisplay::Hidden)
+        .await
+        .unwrap();
+    let answer = json(ask(token(&kari), &arena_key).await).await;
+    assert_eq!(answer, who(&kari, "A guest"));
+    // A host is the same player with each token the admin UI makes them.
+    let hagen = games::join(&site.db, party.id, "hagen", None)
+        .await
+        .unwrap();
+    for (role, signed, hours) in [("viewer", "Viewer", 1), ("editor", "Editor", 2)] {
+        let expires = Timestamp::now() + SignedDuration::from_hours(hours);
+        let token = key.host_score_token(hagen, role, "arena", expires);
+        let answer = json(ask(token, &arena_key).await).await;
+        let name = format!("hagen ({signed})");
+        assert_eq!(
+            answer,
+            json!({ "player": hagen, "event": party.id, "name": name })
+        );
+    }
+
+    // A forged token, or a server without the game's key, learns nothing.
+    let forged = key.score_token(kari.id, kari.link_nonce, "snake");
+    let response = ask(forged, &arena_key).await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    let response = ask(token(&kari), &key.game_key("snake")).await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
 }

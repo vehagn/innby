@@ -31,10 +31,14 @@
 //!   with the game's key as `Authorization: Bearer {key}` and the guest's score token
 //!   as `Innby-Token: {token}`. The key (`innby game-key {game}`) proves which game is
 //!   speaking, and the token which guest it's for.
+//! - `GET /internal/games/{game}/player`, with the same headers: ids of the player and
+//!   their event, for a game whose server has guests play each other, to put only those of
+//!   one event together. With `?name=true`, the player's name too, as in the table, to show
+//!   the others: for a player who's been told so, and chose to play with them.
 
 use axum::{
     Json, Router,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     response::{IntoResponse, Redirect, Response},
     routing::get,
@@ -162,21 +166,26 @@ fn lines(t: &Messages, kind: ScoreKind, you: games::Player, entries: Vec<Entry>)
         .into_iter()
         .map(|entry| Line {
             host: matches!(entry.name, Name::Host { .. }),
-            name: match entry.name {
-                Name::Guest {
-                    name,
-                    response,
-                    name_display,
-                } => NameDisplay::listed(response, name_display)
-                    .apply(&name)
-                    .unwrap_or_else(|| t.a_guest.clone()),
-                Name::Host { name, role } => Role::signature(t, &name, &role, false),
-            },
+            name: shown(t, entry.name),
             shown: kind.show(entry.score, t),
             score: entry.score,
             you: entry.player == you,
         })
         .collect()
+}
+
+/// A player's name as other guests see it: a guest's as on the guest list.
+fn shown(t: &Messages, name: Name) -> String {
+    match name {
+        Name::Guest {
+            name,
+            response,
+            name_display,
+        } => NameDisplay::listed(response, name_display)
+            .apply(&name)
+            .unwrap_or_else(|| t.a_guest.clone()),
+        Name::Host { name, role } => Role::signature(t, &name, &role, false),
+    }
 }
 
 /// The scores API, for the games' origin alone, when there are games.
@@ -203,10 +212,12 @@ pub(super) fn internal_router(state: &AppState) -> Option<Router<AppState>> {
         .iter()
         .any(|game| game.server)
         .then(|| {
-            Router::new().route(
-                paths::INTERNAL_GAME_SCORES,
-                get(internal_table).post(internal_record),
-            )
+            Router::new()
+                .route(
+                    paths::INTERNAL_GAME_SCORES,
+                    get(internal_table).post(internal_record),
+                )
+                .route(paths::INTERNAL_GAME_PLAYER, get(internal_player))
         })
 }
 
@@ -227,9 +238,9 @@ pub struct Table {
 /// The guest or host a score token is for, and the game it's for, once both check out.
 struct Player {
     who: games::Player,
+    /// With a host's role for the event, which their scores are signed with.
+    name: Name,
     event_id: uuid::Uuid,
-    /// A host's role for the event, which their scores are signed with.
-    role: Option<String>,
     game: Game,
 }
 
@@ -301,7 +312,11 @@ async fn player(state: &AppState, game: Game, token: Option<&str>) -> Result<Pla
         return Ok(Player {
             who: games::Player::Guest(rsvp.id),
             event_id: rsvp.event_id,
-            role: None,
+            name: Name::Guest {
+                name: rsvp.name,
+                response: rsvp.response,
+                name_display: rsvp.name_display,
+            },
             game,
         });
     }
@@ -316,7 +331,10 @@ async fn player(state: &AppState, game: Game, token: Option<&str>) -> Result<Pla
     Ok(Player {
         who: games::Player::Host(host.id),
         event_id: host.event_id,
-        role: Some(token.role),
+        name: Name::Host {
+            name: host.name,
+            role: token.role,
+        },
         game,
     })
 }
@@ -354,12 +372,19 @@ async fn answer(state: &AppState, lang: Lang, player: Player) -> Result<Json<Tab
     }))
 }
 
+/// Refuses a player whose event doesn't offer the game.
+async fn offered(state: &AppState, player: &Player) -> Result<(), Refusal> {
+    let offered = games::offered(&state.db, player.event_id).await?;
+    if offered.contains(&player.game.id) {
+        Ok(())
+    } else {
+        Err(Refusal::NoGame)
+    }
+}
+
 /// The table, if the player's event offers the game.
 async fn show(state: &AppState, lang: Lang, player: Player) -> Result<Json<Table>, Refusal> {
-    let offered = games::offered(&state.db, player.event_id).await?;
-    if !offered.contains(&player.game.id) {
-        return Err(Refusal::NoGame);
-    }
+    offered(state, &player).await?;
     answer(state, lang, player).await
 }
 
@@ -379,7 +404,10 @@ async fn keep(
             games::record(&state.db, rsvp, game, score, higher_wins).await?
         }
         games::Player::Host(host) => {
-            let role = player.role.as_deref().unwrap_or_default();
+            let role = match &player.name {
+                Name::Host { role, .. } => role,
+                Name::Guest { .. } => "",
+            };
             games::record_host(&state.db, host, role, game, score, higher_wins).await?
         }
     };
@@ -438,6 +466,43 @@ async fn internal_table(
 ) -> Result<Json<Table>, Refusal> {
     let player = server_player(&state, &id, &headers).await?;
     show(&state, lang, player).await
+}
+
+/// Whether a game's server asks for the player's name, which it needn't have to keep their
+/// score: the privacy notice says that games get only a key for that.
+#[derive(Deserialize)]
+struct Named {
+    #[serde(default)]
+    name: bool,
+}
+
+/// Who a token is for, as far as a game's server needs to know: the same id whichever of
+/// their tokens it is, one that everyone at the event has in common, and, if it asks, what
+/// the others there may see them called.
+#[derive(Serialize)]
+struct Who {
+    player: uuid::Uuid,
+    event: uuid::Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+}
+
+/// The player, for a game's server, if their event offers the game.
+async fn internal_player(
+    State(state): State<AppState>,
+    lang: Lang,
+    Path(id): Path<String>,
+    Query(named): Query<Named>,
+    headers: HeaderMap,
+) -> Result<Json<Who>, Refusal> {
+    let player = server_player(&state, &id, &headers).await?;
+    offered(&state, &player).await?;
+    let (games::Player::Guest(id) | games::Player::Host(id)) = player.who;
+    Ok(Json(Who {
+        player: id,
+        event: player.event_id,
+        name: named.name.then(|| shown(lang.messages(), player.name)),
+    }))
 }
 
 /// A score the game's server worked out.
