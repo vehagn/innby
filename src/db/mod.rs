@@ -41,6 +41,11 @@ use crate::config::database_url;
 /// database runs with its checksum, and refuses to go on if a file no longer matches.
 static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 
+/// How the name of a migration begins that takes away what earlier releases use, as in
+/// `0042_breaking_drop_old_column.sql`: sqlx keeps the name in the database, which so
+/// tells a release from before it, installed again, that it can't run there.
+const BREAKING: &str = "breaking ";
+
 fn pool_options() -> PgPoolOptions {
     PgPoolOptions::new()
         .max_connections(5)
@@ -63,10 +68,48 @@ pub async fn connect() -> Result<PgPool> {
         .context("connecting to the database")
 }
 
+/// Brings the database up to this release's schema. A database that's ahead of it already,
+/// since a later release ran here and is being taken back, is left as it is: migrations
+/// suit the releases before them, but for those that say they don't (`BREAKING`).
 pub async fn migrate(pool: &PgPool) -> Result<()> {
-    MIGRATOR.run(pool).await.context("running migrations")?;
+    let mut migrator = sqlx::migrate!();
+    let later = later_migrations(pool)
+        .await
+        .context("reading which migrations have run")?;
+    if let Some((newest, _)) = later.last() {
+        let breaking = later.iter().find(|(_, name)| name.starts_with(BREAKING));
+        if let Some((version, name)) = breaking {
+            anyhow::bail!(
+                "a later release has run migration {version} ({name}) on this database, which \
+                 this release can't run on: install one that has that migration"
+            );
+        }
+        tracing::warn!(
+            newest,
+            "the database is a later release's, and suits this one"
+        );
+        migrator.set_ignore_missing(true);
+    }
+    migrator.run(pool).await.context("running migrations")?;
     tracing::info!("database migrated");
     Ok(())
+}
+
+/// The migrations the database has run that come after this release's, by number and name.
+async fn later_migrations(pool: &PgPool) -> sqlx::Result<Vec<(i64, String)>> {
+    let any: bool = sqlx::query_scalar("select to_regclass('_sqlx_migrations') is not null")
+        .fetch_one(pool)
+        .await?;
+    if !any {
+        return Ok(Vec::new());
+    }
+    let ours = MIGRATOR.iter().map(|migration| migration.version).max();
+    sqlx::query_as(
+        "select version, description from _sqlx_migrations where version > $1 order by version",
+    )
+    .bind(ours.unwrap_or_default())
+    .fetch_all(pool)
+    .await
 }
 
 pub async fn ping(pool: &PgPool) -> sqlx::Result<()> {
@@ -77,7 +120,7 @@ pub async fn ping(pool: &PgPool) -> sqlx::Result<()> {
 mod tests {
     use sqlx::PgPool;
 
-    use super::MIGRATOR;
+    use super::{BREAKING, MIGRATOR, migrate};
 
     /// Every migration, by version, with the SHA-384 sqlx checks it by. A migration on
     /// main may have run on a database already, which would then refuse to migrate if
@@ -162,6 +205,71 @@ mod tests {
             CHECKSUMS.len(),
             "a migration in CHECKSUMS is gone"
         );
+    }
+
+    /// A release whose schema is older than the database's runs there, unless a migration
+    /// since says it can't.
+    #[sqlx::test(migrations = false)]
+    async fn an_earlier_release_runs_on_a_later_ones_database(db: PgPool) {
+        // The first time, with no migrations run at all, and again.
+        migrate(&db).await.unwrap();
+        migrate(&db).await.unwrap();
+
+        let later = |version: i64, name: &'static str| {
+            sqlx::query(
+                "insert into _sqlx_migrations
+                     (version, description, success, checksum, execution_time)
+                 values ($1, $2, true, '', 0)",
+            )
+            .bind(version)
+            .bind(name)
+            .execute(&db)
+        };
+        later(9001, "add a column").await.unwrap();
+        migrate(&db).await.unwrap();
+
+        later(9002, "breaking drop a column").await.unwrap();
+        later(9003, "add another").await.unwrap();
+        let error = migrate(&db).await.unwrap_err().to_string();
+        assert!(error.contains("migration 9002"), "{error}");
+    }
+
+    /// A migration that takes away what earlier releases use says so in its name, so that
+    /// they aren't run on it. Those until 12 came before there was anything to say it to.
+    #[test]
+    fn a_migration_that_takes_something_away_says_so() {
+        for migration in MIGRATOR.iter().filter(|migration| migration.version > 12) {
+            let sql: String = (migration.sql.as_str().lines())
+                .map(|line| line.split("--").next().unwrap_or_default().to_lowercase() + " ")
+                .collect();
+            let words: Vec<_> = sql.split_whitespace().collect();
+            let takes = [
+                "drop column",
+                "drop table",
+                "drop trigger",
+                "rename",
+                "type",
+            ]
+            .into_iter()
+            .find(|taken| {
+                let taken: Vec<_> = taken.split(' ').collect();
+                // `alter column … type`, but not `create type` or `alter type … add`.
+                words.windows(taken.len()).enumerate().any(|(at, found)| {
+                    found == taken
+                        && !(taken == ["type"]
+                            && at > 0
+                            && ["create", "alter"].contains(&words[at - 1]))
+                })
+            });
+            assert!(
+                takes.is_none() || migration.description.starts_with(BREAKING),
+                "migration {} has `{}`, which an earlier release may still use: name it \
+                 {:04}_breaking_….sql",
+                migration.version,
+                takes.unwrap_or_default(),
+                migration.version,
+            );
+        }
     }
 
     /// A title that was drawn while there was one kind of letters keeps them.

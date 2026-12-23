@@ -64,6 +64,14 @@ secret`), with these keys, and name it in `secrets.existingSecret`:
 Or give them under `secrets` and the chart makes the Secret, though they then sit in
 Helm's release history. The database's URL has a section of its own, below.
 
+## Going back a release
+
+`helm rollback`, or an earlier `--version`, works while the database suits that release:
+migrations only add, as a rule, and a release leaves what it doesn't know alone. One that
+can't run on what a later one left refuses to migrate, so its pods don't start and the
+later one's keep serving. Releases up to v0.14.2 refuse every database with a migration
+they don't have.
+
 ## The database
 
 Innby needs a database of its own on Postgres 18 or later, for `uuidv7()`, in one of

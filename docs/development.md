@@ -141,6 +141,11 @@ agents, but it's the quickest tour for people too. In short:
   The site's pods run the migrations as they start, while the last release's pods
   still serve, so a migration has to suit both: add a column with a default or as
   nullable, and drop or rename one only in a later release, once nothing reads it.
+  A release can then be taken back too: `innby migrate` leaves a database that's ahead of
+  it as it is, and starts. A migration that takes away what an earlier release uses, as
+  dropping, renaming or changing the type of a column does, is named for it, as
+  `just db new breaking_drop_old_column`; a release that doesn't have that one yet refuses
+  to start rather than fail page by page, and a test asks for the name.
   Each migration runs in a transaction, and fails whole; one that can't, such as
   `create index concurrently`, starts with the line `-- no-transaction`. A function a
   check calls, if it calls another of the schema's, has its body as an expression

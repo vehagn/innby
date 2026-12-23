@@ -163,9 +163,10 @@ parts too, so the top of a file is the way into it.
 - `just test`, `just lint` and `just chart` must pass; CI runs them.
 - After changing a query, run `just db prepare` and commit `.sqlx/`.
 - Change the schema with a new migration (`just db new NAME`), never by editing one
-  that's on main: a database may have run it. Add its checksum to `CHECKSUMS` in
-  `src/db/mod.rs` (`just test` prints it). Keep `seed/sample.sql` and `bench/data.sql`
-  in step with the schema (`src/e2e/sample.rs` loads the sample).
+  that's on main: a database may have run it. One that takes away what the last release
+  uses is named `breaking_…`, so that release isn't put back on it. Add its checksum to
+  `CHECKSUMS` in `src/db/mod.rs` (`just test` prints it). Keep `seed/sample.sql` and
+  `bench/data.sql` in step with the schema (`src/e2e/sample.rs` loads the sample).
 - A new text goes in `src/i18n/messages.rs` and the base language's file,
   `locales/en.toml`, at least; placeholders must match English's. Fill them with
   `i18n::fill` or `filled`, never `format!`.
