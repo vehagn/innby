@@ -38,7 +38,10 @@ name MailerSend and Authelia by hostname.
    uncomment `sealed-secrets.yaml` in `kustomization.yaml`. `secrets.env` is gitignored;
    never commit it.
 4. **MailerSend.** Verify the sender domain (SPF, DKIM, DMARC), accept the DPA, and
-   create SMTP credentials for step 3.
+   create SMTP credentials for step 3. In the domain's settings, turn off tracking of
+   opens and clicks: opens are told by a picture in the mail, and clicks by sending each
+   link, the guest's own among them, by way of MailerSend. SMTP has no way to say so per
+   mail, so check it's still off now and then.
 5. **Argo CD.** Copy this directory (without `secrets.env`) to
    `k8s/apps/<group>/innby` in `vehagn/homelab`, and add `innby` to that group's
    `AppProject` destinations.

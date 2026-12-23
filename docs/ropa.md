@@ -97,6 +97,8 @@ is an appropriate basis.
       your data protection authority, or leave them unset for the notice's general
       wording.
 - [ ] Accept the mail service's DPA; check its sub-processors.
+- [ ] Turn off the mail service's tracking of opens and clicks for the sender domain: it
+      would record when guests read their mail, and see their personal links.
 - [ ] Verify the sender domain with the mail service (SPF, DKIM, DMARC).
 - [ ] Set `log_min_messages: fatal` in Postgres, as the chart's README says, so its log
       never holds a guest's name or address.
