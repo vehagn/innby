@@ -1,0 +1,27 @@
+# Checks the dependencies on main against the RustSec advisories every week. `just lint`
+# does too, but only when something is pushed, and a flaw can be found in a dependency
+# long after that. GitHub mails whoever last changed the schedule when it fails, and stops
+# a public repository's schedules after 60 days without a commit.
+name: Advisories
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Same version as .devcontainer/Containerfile and ci.yaml.
+  CARGO_DENY_VERSION: 0.22.3
+
+jobs:
+  advisories:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with:
+          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }}
+      - run: cargo deny check advisories

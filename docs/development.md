@@ -70,7 +70,8 @@ settings read-only if you have them.
 | `just innby …` | Runs an `innby` command, e.g. `just innby invite "Kari & Ola" 2` or `just innby hash-password` |
 | `just bench` | Benchmarks a release build; see below |
 
-`just test`, `just lint` and `just chart` are what CI runs; all three must pass.
+`just test`, `just lint` and `just chart` are what CI runs; all three must pass. Every
+Monday it also checks main's dependencies for new advisories.
 
 **The benchmark.** `just bench` builds the static musl binary the images ship (for this
 machine) and runs it, site and admin UI, against a database of its own, `innby_bench`:
