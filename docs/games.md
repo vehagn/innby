@@ -47,6 +47,10 @@ and `just up` runs it on :8082.
    `server:` before the name, as for Reaction here, and Innby takes its scores from that
    server alone. In the chart, put both under
    `extraConfig`, and see [the server's own section](#a-game-with-a-server-of-its-own).
+
+   A game that's served somewhere else has its page's address in `INNBY_GAME_URL_{ID}`, as
+   `INNBY_GAME_URL_BIG_QUIZ=https://big-quiz.example.org` for `big-quiz`. If all of them do,
+   `INNBY_GAMES_URL` can be left out.
 3. On an event's **Games** tab, tick the games it offers. Turning one off deletes its
    scores.
 
@@ -54,7 +58,7 @@ and `just up` runs it on :8082.
 
 A game is JavaScript, and JavaScript on the site's own origin can do whatever the
 guest's browser can there: read the guest's pages, their personal link with them, and
-answer or delete their reply. So Innby refuses an `INNBY_GAMES_URL` on the site's origin,
+answer or delete their reply. So Innby refuses an address for a game on the site's origin,
 and a game gets a **score token** instead of the link. It saves and reads that guest's
 scores in that one game, nothing else, and stops working when the guest gets a new link.
 
@@ -65,7 +69,8 @@ origin is what counts.
 
 ### Starting
 
-The guest's page links to `{INNBY_GAMES_URL}/{id}/`, with three values in the fragment:
+The guest's page links to `{INNBY_GAMES_URL}/{id}/`, or the game's own address, with three
+values in the fragment:
 
 ```
 https://games.example.com/reaction/#innby=https://fest.example.com&token=AZJ3….k2Pq…&lang=en
@@ -114,7 +119,7 @@ A game that uses `../lib/client.js` gets both from `wayBack(button)`, called aft
 ### The API
 
 Both calls take the token as `Authorization: Bearer {token}`, and `?lang=` for the names
-of those who aren't on the guest list. Only `INNBY_GAMES_URL`'s origin may call them.
+of those who aren't on the guest list. Only the games' origins may call them.
 
 **`GET {innby}/api/games/{id}/scores`**: the event's high score table.
 

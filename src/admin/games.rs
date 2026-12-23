@@ -155,9 +155,7 @@ pub(super) async fn show(
                     .host_score_token(id, role.name(), &game.id, expires);
                 Play {
                     name: game.name.clone(),
-                    url: config
-                        .games
-                        .play_url(game, &config.base_url, &token, lang.code()),
+                    url: game.play_url(&config.base_url, &token, lang.code()),
                 }
             })
             .collect()
