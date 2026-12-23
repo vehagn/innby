@@ -102,5 +102,9 @@ is an appropriate basis.
 - [ ] Verify the sender domain with the mail service (SPF, DKIM, DMARC).
 - [ ] Set `log_min_messages: fatal` in Postgres, as the chart's README says, so its log
       never holds a guest's name or address.
+- [ ] Set how long the cluster keeps logs, at most the 30 days after the event, and say it
+      in §1. Innby's hold ids and what was done, never names or addresses, but a gateway
+      or a network monitor that logs requests' paths keeps guests' links, each of which
+      opens its guest's page: turn that off, or leave the paths out.
 - [ ] Set CNPG backup retention to end at most 30 days after the event, or note the policy in §1.
 - [ ] Bump `PRIVACY_VERSION` in `src/web/mod.rs` if the notice changes.

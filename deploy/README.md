@@ -61,5 +61,8 @@ To see what Argo CD will apply, `helm template innby charts/innby --namespace in
 - **Network policies.** No other app in the cluster uses Cilium network policies yet. If
   something can't connect, `hubble observe --namespace innby --verdict DROPPED` shows
   what was blocked.
+- **Logs.** A guest's link is in the path of each request they make. Innby never logs it;
+  see that the gateways' access logs and Hubble don't either, and that no log is kept
+  past the 30 days after the event.
 - **Backups.** The cluster has no backup configured, on purpose: nothing here should
   outlive the 30 days after the event. If you add one, keep its retention within that.
