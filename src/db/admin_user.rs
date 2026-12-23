@@ -226,7 +226,8 @@ pub async fn set_full_name(
 /// see one name for them, and a wrong one is put right everywhere. `user` is who they
 /// are, however they log in (`admin::role::Host::user`), and `label` the name others see,
 /// or None for `user` itself. What an earlier account of the same name signed is someone
-/// else's, and stays as it is: ids are UUIDv7, which sort by when they were made.
+/// else's, and stays as it is: `delete` sets it aside now, but up to v0.14.2 left it by
+/// that name, so it's told by its age. Ids are UUIDv7, which sort by when they were made.
 pub async fn sign_as(db: impl PgExecutor<'_>, user: &str, label: Option<&str>) -> sqlx::Result<()> {
     sqlx::query!(
         "with since as (
@@ -325,7 +326,9 @@ pub async fn consume_password_reset(
 }
 
 /// Deletes the user, the roles events gave them by name, and their name on the events
-/// they made, none of which another login of the same name may inherit.
+/// they made, none of which another login of the same name may inherit. Nor may it what
+/// they leave on the events' boards and high scores, which stays, signed as it was, but
+/// belongs to a name no one can log in with.
 pub async fn delete(db: &PgPool, name: &str) -> sqlx::Result<bool> {
     let mut tx = db.begin().await?;
     sqlx::query!("delete from event_access where user_name = $1", name)
@@ -333,6 +336,24 @@ pub async fn delete(db: &PgPool, name: &str) -> sqlx::Result<bool> {
         .await?;
     sqlx::query!(
         "update event set created_by = null where created_by = $1",
+        name
+    )
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query!(
+        "with posts as (
+             update board_post
+             set host_label = coalesce(host_label, host_name),
+                 host_name = 'deleted ' || gen_random_uuid()
+             where host_name = $1
+         ), votes as (
+             update board_host_vote set host_name = 'deleted ' || gen_random_uuid()
+             where host_name = $1
+         )
+         update game_host
+         set host_label = coalesce(host_label, host_name),
+             host_name = 'deleted ' || gen_random_uuid()
+         where host_name = $1",
         name
     )
     .execute(&mut *tx)

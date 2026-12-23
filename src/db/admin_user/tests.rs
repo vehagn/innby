@@ -301,14 +301,18 @@ async fn signatures(db: &PgPool, user: &str) -> Vec<Option<String>> {
     .unwrap()
 }
 
-/// A post by a host with no name but `user`, and a place in the event's games.
-async fn write_and_play(db: &PgPool, event: Uuid, user: &str) {
-    let writer = board::Writer::Host {
+/// A host with no name but `user`, who writes on a board.
+fn host(user: &str) -> board::Writer<'_> {
+    board::Writer::Host {
         name: user,
         label: None,
         role: "editor",
-    };
-    board::create(db, event, None, writer, "Welcome")
+    }
+}
+
+/// A post by a host with no name but `user`, and a place in the event's games.
+async fn write_and_play(db: &PgPool, event: Uuid, user: &str) {
+    board::create(db, event, None, host(user), "Welcome")
         .await
         .unwrap()
         .unwrap();
@@ -352,37 +356,72 @@ async fn a_new_name_goes_on_what_they_have_signed(db: PgPool) {
     }
 }
 
+/// What a deleted host leaves is still signed by them, and a later account of the same
+/// name neither owns it nor renames it.
 #[sqlx::test]
-async fn a_later_account_of_the_same_name_signs_only_its_own(db: PgPool) {
-    let first = event::tests::event(&db).await.id;
-    let second = event::create(&db, &event::tests::details())
+async fn a_later_account_of_the_same_name_inherits_nothing(db: PgPool) {
+    let party = event::tests::event(&db).await.id;
+    board::set_state(&db, party, board::BoardState::Open)
+        .await
+        .unwrap();
+    let news = board::create(&db, party, None, host("ola"), "News")
         .await
         .unwrap()
-        .id;
+        .unwrap();
     let mut conn = db.acquire().await.unwrap();
-    for (party, full_name) in [(first, "Kari Nordmann"), (second, "Kari Olsen")] {
-        board::set_state(&db, party, board::BoardState::Open)
-            .await
-            .unwrap();
+    for full_name in [None, Some("Kari Olsen")] {
         create(&db, "kari", Some("editor"), Some(HASH), None)
             .await
             .unwrap()
             .unwrap();
+        // Nothing is theirs yet: no post, no place in the games, no vote on Ola's news.
+        assert!(signatures(&db, "kari").await.is_empty());
+        let vote = board::Voter::Host("kari");
+        let shown = board::page(&db, party, Some(vote), 0).await.unwrap();
+        assert!(shown.posts.iter().all(|post| post.vote == 0));
+
         write_and_play(&db, party, "kari").await;
-        set_full_name(&mut conn, "kari", Some(full_name))
-            .await
-            .unwrap();
+        board::vote(&db, party, news, vote, 1).await.unwrap();
+        set_full_name(&mut conn, "kari", full_name).await.unwrap();
         delete(&db, "kari").await.unwrap();
     }
-    let signed: Vec<_> = signatures(&db, "kari")
+    // Both of them voted, posted and played, and both still sign what they did.
+    let shown = board::page(&db, party, None, 0).await.unwrap();
+    let on_news = shown.posts.iter().find(|post| post.id == news).unwrap();
+    assert_eq!(on_news.score, 2);
+    let signed: Vec<String> = sqlx::query_scalar(
+        "select coalesce(host_label, host_name) from (
+             select id, host_label, host_name from board_post
+             union all select id, host_label, host_name from game_host
+         ) signed order by id",
+    )
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(signed, ["ola", "kari", "kari", "Kari Olsen", "Kari Olsen"]);
+}
+
+/// A host deleted up to v0.14.2 left what they signed by the name they logged in with. A
+/// later account of that name gives its own name to none of it.
+#[sqlx::test]
+async fn a_new_name_leaves_what_an_earlier_account_signed(db: PgPool) {
+    let party = event::tests::event(&db).await.id;
+    board::set_state(&db, party, board::BoardState::Open)
         .await
-        .into_iter()
-        .flatten()
-        .collect();
-    assert_eq!(
-        signed,
-        ["Kari Nordmann", "Kari Nordmann", "Kari Olsen", "Kari Olsen"]
-    );
+        .unwrap();
+    write_and_play(&db, party, "kari").await;
+    create(&db, "kari", Some("editor"), Some(HASH), None)
+        .await
+        .unwrap()
+        .unwrap();
+    let post = board::create(&db, party, None, host("kari"), "Mine");
+    post.await.unwrap().unwrap();
+    let mut conn = db.acquire().await.unwrap();
+    set_full_name(&mut conn, "kari", Some("Kari Olsen"))
+        .await
+        .unwrap();
+    let signed = signatures(&db, "kari").await;
+    assert_eq!(signed, [None, None, Some("Kari Olsen".to_owned())]);
 }
 
 #[sqlx::test]

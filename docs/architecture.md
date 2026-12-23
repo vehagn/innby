@@ -447,8 +447,9 @@ provider's host has the one it gives (see [single-sign-on.md](single-sign-on.md)
 the config's users have none. Without one, their user name stands in its place. Posts and
 scores keep the name they're signed with beside who signed them (`host_label`), and a
 change goes on those there already, so a wrong name is put right everywhere at once: an
-admin's when they save it, a provider's at the host's next login. An account made later
-with a deleted one's user name leaves what the first one signed as it was.
+admin's when they save it, a provider's at the host's next login. Deleting a
+password user leaves what they signed, under a random name in place of their user name, so
+an account made later with that name doesn't own it, vote as them or beat their scores.
 
 **Roles:** a *viewer* sees events, headcounts, who's coming and the hosts' notes on them,
 but not links, e-mail status or the guest export, since those let you act as a guest. An
