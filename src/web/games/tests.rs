@@ -228,8 +228,9 @@ async fn only_a_valid_token_for_an_offered_game_counts(db: PgPool) {
 }
 
 #[sqlx::test]
-async fn only_the_games_origin_may_call(db: PgPool) {
-    let site = Site::with(db, GAMES);
+async fn only_the_games_origins_may_call(db: PgPool) {
+    let own = ("INNBY_GAME_URL_QUIZ", "https://quiz.example.org/play");
+    let site = Site::with(db, &[GAMES, &[own]].concat());
     let preflight = |origin: &str| {
         Request::builder()
             .method("OPTIONS")
@@ -243,16 +244,19 @@ async fn only_the_games_origin_may_call(db: PgPool) {
             .body(Body::empty())
             .unwrap()
     };
-    let response = site.send(preflight("https://games.example.com")).await;
-    assert_eq!(
-        response.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
-        "https://games.example.com"
-    );
-    // Another origin is told the games' origin, which its browser then refuses.
+    for origin in ["https://games.example.com", "https://quiz.example.org"] {
+        let response = site.send(preflight(origin)).await;
+        assert_eq!(
+            response.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
+            origin
+        );
+    }
+    // Another is told of none it may call from, so its browser doesn't let it.
     let response = site.send(preflight("https://evil.example.org")).await;
-    assert_eq!(
-        response.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
-        "https://games.example.com"
+    assert!(
+        !response
+            .headers()
+            .contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN)
     );
 
     // Without games, there's no API.

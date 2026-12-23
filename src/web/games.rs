@@ -1,11 +1,11 @@
 //! The minigames: the Games tab of a guest's pages, `/r/{link}/games`, with each game's
 //! best scores and a way to play it, and the scores API the games call.
 //!
-//! A game is JavaScript on an origin of its own (`INNBY_GAMES_URL`, see docs/games.md),
-//! so it can't read Innby's pages, and the guest's link with them. The guest's page links
-//! to it with a score token in the URL's fragment, which browsers never send to a
-//! server. The token saves and reads only that guest's scores in that game, and stops
-//! working with their link. A game opened any other way plays without saving.
+//! A game is JavaScript on an origin other than the site's (`INNBY_GAMES_URL`, see
+//! docs/games.md), so it can't read Innby's pages, and the guest's link with them. The
+//! guest's page links to it with a score token in the URL's fragment, which browsers never
+//! send to a server. The token saves and reads only that guest's scores in that game, and
+//! stops working with their link. A game opened any other way plays without saving.
 //!
 //! A host plays too, from the admin UI's Games tab (`admin::games`), with a token of
 //! their own (`LinkKey::host_score_token`): it names their row of `game_host`, and their
@@ -149,7 +149,7 @@ async fn for_page(state: &AppState, lang: Lang, guest: &Guest) -> sqlx::Result<V
             .score_token(rsvp.id, rsvp.link_nonce, &game.id);
         views.push(GameView {
             name: game.name.clone(),
-            url: games.play_url(game, &state.config.base_url, &token, lang.code()),
+            url: game.play_url(&state.config.base_url, &token, lang.code()),
             lines: lines(
                 lang.messages(),
                 game.kind,
@@ -188,11 +188,20 @@ fn shown(t: &Messages, name: Name) -> String {
     }
 }
 
-/// The scores API, for the games' origin alone, when there are games.
+/// The scores API, for the games' origins alone, when there are games.
 pub(super) fn router(state: &AppState) -> Option<Router<AppState>> {
-    let origin = state.config.games.origin()?;
+    let origins: Vec<HeaderValue> = state
+        .config
+        .games
+        .origins()
+        .iter()
+        .filter_map(|origin| HeaderValue::from_str(origin).ok())
+        .collect();
+    if origins.is_empty() {
+        return None;
+    }
     let cors = CorsLayer::new()
-        .allow_origin(HeaderValue::from_str(origin).ok()?)
+        .allow_origin(origins)
         .allow_methods([Method::GET, Method::POST])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE])
         .max_age(Duration::from_secs(60 * 60));

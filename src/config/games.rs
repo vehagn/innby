@@ -1,10 +1,10 @@
 //! The minigames a host can offer on an event's page: `INNBY_GAMES`, each game's id,
 //! whether it scores points or time, whether its own server sends the scores, and its
-//! name; and `INNBY_GAMES_URL`, the origin they're served from, under `/{id}/`. See
-//! docs/games.md.
+//! name; and where they're served from, each under `/{id}/` at `INNBY_GAMES_URL`, or at an
+//! address of its own, `INNBY_GAME_URL_{ID}`. See docs/games.md.
 //!
-//! The games are JavaScript, so they live on an origin of their own: on the site's,
-//! a game could read a guest's pages, and their link with them.
+//! The games are JavaScript, so they live on origins other than the site's: there, a game
+//! could read a guest's pages, and their link with them.
 
 use anyhow::{Result, anyhow, bail, ensure};
 
@@ -46,8 +46,10 @@ impl ScoreKind {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Game {
-    /// Its path under `INNBY_GAMES_URL`, and how events and scores name it.
+    /// How events and scores name it, and its path under `INNBY_GAMES_URL`.
     pub id: String,
+    /// Where its page is, with no slash at the end: `https://games.example.com/snake`.
+    pub url: String,
     pub kind: ScoreKind,
     /// Whether the game's own server sends its scores, through the internal API with
     /// the game's key, having worked them out itself. Browsers can't send them then,
@@ -57,11 +59,16 @@ pub struct Game {
     pub name: String,
 }
 
+impl Game {
+    /// Where a guest plays it. The fragment, which browsers never send to a server, tells
+    /// the game where Innby is, the guest's score token and their language.
+    pub fn play_url(&self, site: &str, token: &str, lang: &str) -> String {
+        format!("{}/#innby={site}&token={token}&lang={lang}", self.url)
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Games {
-    /// The games' origin, with any path, and no slash at the end:
-    /// `https://games.example.com`.
-    pub url: String,
     pub list: Vec<Game>,
 }
 
@@ -73,70 +80,84 @@ impl Games {
         self.list.iter().find(|game| game.id == id)
     }
 
-    /// Where a guest plays a game. The fragment, which browsers never send to a server,
-    /// tells the game where Innby is, the guest's score token and their language.
-    pub fn play_url(&self, game: &Game, site: &str, token: &str, lang: &str) -> String {
-        format!(
-            "{}/{}/#innby={site}&token={token}&lang={lang}",
-            self.url, game.id
-        )
-    }
-
-    /// The origin scores may come from, for CORS: the URL without its path.
-    pub fn origin(&self) -> Option<&str> {
-        let (scheme, rest) = self.url.split_once("://")?;
-        let host = rest.split('/').next()?;
-        Some(&self.url[..scheme.len() + 3 + host.len()])
+    /// The games' origins, which alone may call the scores API from a browser.
+    pub fn origins(&self) -> Vec<String> {
+        let mut origins: Vec<String> = self
+            .list
+            .iter()
+            .filter_map(|game| url::Url::parse(&game.url).ok())
+            .map(|url| url.origin().ascii_serialization())
+            .collect();
+        origins.sort_unstable();
+        origins.dedup();
+        origins
     }
 }
 
 impl<F: Fn(&str) -> Option<String>> Env<F> {
     /// `INNBY_GAMES`: `id:points|time:Name` each, apart by lines or `;`, as in
     /// `pinball:points:Pinball; quiz:time:Quick quiz`, with `server:` before the name
-    /// for a game whose server sends the scores: `snake:points:server:Snake`. Needs `INNBY_GAMES_URL`, on an
-    /// origin other than the site's.
+    /// for a game whose server sends the scores: `snake:points:server:Snake`. Each is under
+    /// `INNBY_GAMES_URL` by its id, unless it has an address of its own, as in
+    /// `INNBY_GAME_URL_SNAKE`.
     pub(super) fn games(&self, base_url: &str) -> Result<Games> {
         let Some(list) = self.optional("INNBY_GAMES") else {
             return Ok(Games::default());
         };
-        let url = self
-            .optional("INNBY_GAMES_URL")
-            .ok_or_else(|| anyhow!("INNBY_GAMES_URL must be set for INNBY_GAMES"))?;
+        let shared = self.games_address("INNBY_GAMES_URL", base_url)?;
+        let mut games = Games::default();
+        for entry in list
+            .split([';', '\n'])
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty())
+        {
+            let mut game = parse_game(entry).map_err(|err| anyhow!("INNBY_GAMES: {err}"))?;
+            ensure!(
+                games.find(&game.id).is_none(),
+                "INNBY_GAMES: there's already a game {}",
+                game.id
+            );
+            let own = format!(
+                "INNBY_GAME_URL_{}",
+                game.id.to_ascii_uppercase().replace('-', "_")
+            );
+            game.url = match (self.games_address(&own, base_url)?, &shared) {
+                (Some(url), _) => url,
+                (None, Some(shared)) => format!("{shared}/{}", game.id),
+                (None, None) => bail!(
+                    "INNBY_GAMES_URL must be set for INNBY_GAMES, or {own} for {}",
+                    game.id
+                ),
+            };
+            games.list.push(game);
+        }
+        Ok(games)
+    }
+
+    /// An address games are served from, with any path and no slash at the end, on an
+    /// origin other than the site's.
+    fn games_address(&self, key: &str, base_url: &str) -> Result<Option<String>> {
+        let Some(url) = self.optional(key) else {
+            return Ok(None);
+        };
         let url = url.trim().trim_end_matches('/').to_owned();
         let parsed = url::Url::parse(&url)
             .ok()
             .filter(|parsed| matches!(parsed.scheme(), "http" | "https") && parsed.host().is_some())
             .filter(|parsed| parsed.query().is_none() && parsed.fragment().is_none())
             .ok_or_else(|| {
-                anyhow!("INNBY_GAMES_URL: expected an address like https://games.example.com, got {url:?}")
+                anyhow!("{key}: expected an address like https://games.example.com, got {url:?}")
             })?;
-        let site = url::Url::parse(base_url)?;
         ensure!(
-            parsed.origin() != site.origin(),
-            "INNBY_GAMES_URL: the games need an origin of their own, such as \
-             https://games.example.com: on the site's, a game could read guests' links"
+            parsed.origin() != url::Url::parse(base_url)?.origin(),
+            "{key}: games need an origin of their own, such as https://games.example.com: \
+             on the site's, a game could read guests' links"
         );
-        let mut games = Games {
-            url,
-            list: Vec::new(),
-        };
-        for entry in list
-            .split([';', '\n'])
-            .map(str::trim)
-            .filter(|entry| !entry.is_empty())
-        {
-            let game = parse_game(entry).map_err(|err| anyhow!("INNBY_GAMES: {err}"))?;
-            ensure!(
-                games.find(&game.id).is_none(),
-                "INNBY_GAMES: there's already a game {}",
-                game.id
-            );
-            games.list.push(game);
-        }
-        Ok(games)
+        Ok(Some(url))
     }
 }
 
+/// A game as it's listed, still without its address.
 fn parse_game(entry: &str) -> Result<Game> {
     let mut fields = entry.splitn(3, ':').map(str::trim);
     let (Some(id), Some(kind), Some(rest)) = (fields.next(), fields.next(), fields.next()) else {
@@ -164,6 +185,7 @@ fn parse_game(entry: &str) -> Result<Game> {
     );
     Ok(Game {
         id: id.to_owned(),
+        url: String::new(),
         kind,
         server,
         name: name.to_owned(),
@@ -193,8 +215,7 @@ mod tests {
             ),
         ])
         .unwrap();
-        assert_eq!(found.url, "https://games.example.com");
-        assert_eq!(found.origin(), Some("https://games.example.com"));
+        assert_eq!(found.origins(), ["https://games.example.com"]);
         assert_eq!(found.list.len(), 2);
         let quiz = found.find("quiz").unwrap();
         assert!(!quiz.server);
@@ -203,7 +224,7 @@ mod tests {
             (ScoreKind::Time, "Quick quiz: round 1")
         );
         assert_eq!(
-            found.play_url(quiz, "https://fest.example.com", "a.b", "en"),
+            quiz.play_url("https://fest.example.com", "a.b", "en"),
             "https://games.example.com/quiz/#innby=https://fest.example.com&token=a.b&lang=en"
         );
         // Under a path of its own.
@@ -212,7 +233,45 @@ mod tests {
             ("INNBY_GAMES", "quiz:time:Quiz"),
         ])
         .unwrap();
-        assert_eq!(under.origin(), Some("https://example.org"));
+        assert_eq!(under.list[0].url, "https://example.org/games/quiz");
+        assert_eq!(under.origins(), ["https://example.org"]);
+    }
+
+    #[test]
+    fn a_game_can_have_an_address_of_its_own() {
+        let list = (
+            "INNBY_GAMES",
+            "quiz:time:Quiz; big-game:points:server:Big game",
+        );
+        let own = ("INNBY_GAME_URL_BIG_GAME", "https://big.example.org:8443/");
+        let shared = ("INNBY_GAMES_URL", "https://games.example.com");
+        let found = games(&[list, own, shared]).unwrap();
+        let urls: Vec<&str> = found.list.iter().map(|game| game.url.as_str()).collect();
+        assert_eq!(
+            urls,
+            [
+                "https://games.example.com/quiz",
+                "https://big.example.org:8443"
+            ]
+        );
+        assert_eq!(
+            found.origins(),
+            ["https://big.example.org:8443", "https://games.example.com"]
+        );
+        // Where each has one, there's no need of the one they'd share, but only then.
+        assert!(games(&[("INNBY_GAMES", "big-game:points:Big game"), own]).is_ok());
+        let missing = games(&[list, own]).unwrap_err().to_string();
+        assert!(
+            missing.contains("INNBY_GAME_URL_QUIZ for quiz"),
+            "{missing}"
+        );
+        // Nor may one be on the site's own origin.
+        let own = ("INNBY_GAME_URL_BIG_GAME", "https://fest.example.com/big");
+        let refused = games(&[list, own, shared]).unwrap_err().to_string();
+        assert!(
+            refused.starts_with("INNBY_GAME_URL_BIG_GAME") && refused.contains("of their own"),
+            "{refused}"
+        );
     }
 
     #[test]
