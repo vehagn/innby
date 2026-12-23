@@ -162,10 +162,11 @@ agents, but it's the quickest tour for people too. In short:
 - **Add a setting:** read it in `src/config/`, describe it in `.env.example`, and, if the
   cluster needs it, add it to the chart (`values.yaml`, `values.schema.json` and
   `templates/configmap.yaml`).
-- **Change the event file format:** until Innby is live, change `innby/v1` in place.
-  Once it's live, keep reading that version as it is. Even a new optional field needs
-  a new version, since unknown fields are refused; add `innby/v2` beside `v1` in
-  `src/admin/events/file.rs`, write the new one, and keep reading both.
+- **Change the event file format:** add `innby/v2` beside `v1` in
+  `src/admin/events/file.rs`, write the new one, and keep reading both: hosts have files
+  in `v1`, so it stays as it is. Even a new optional field needs a new version, since
+  unknown fields are refused, so an older Innby would refuse a file that calls itself
+  `v1` and has it.
 - **Log an error:** as a `Cause` (`src/cause.rs`), which says what kind of failure it
   was and not what it was about: `tracing::error!(error = %Cause::from(&err), "…")`, or
   `server_error(err)` to answer 500 with it. An error's own words may quote what someone
@@ -217,8 +218,8 @@ responses.
   same tags (`just games-image`): `games/` on Google's distroless Node.js, for the
   chart's `games`. `scripts/games-image.sh` adds that layer; the two builders share
   only OCI blob and index operations in `scripts/lib/oci.sh`.
-- **Releasing:** `just release 0.3.0` bumps the version in `Cargo.toml` and the chart,
-  and makes a signed tag whose message is the release's notes: the changes since the
+- **Releasing:** `just release 0.3.0` bumps the version in `Cargo.toml`, the chart and
+  what installs it, and makes a signed tag whose message is the release's notes: the changes since the
   last release, a line a commit, opened in your editor to tidy before it's signed. It
   then pushes. CI publishes the image as `:v0.3.0` and the chart as
   `oci://ghcr.io/vehagn/charts/innby` version `0.3.0`, benchmarks both binaries, and

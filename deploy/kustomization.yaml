@@ -18,6 +18,7 @@ helmCharts:
     repo: oci://ghcr.io/vehagn/charts
     releaseName: innby
     namespace: innby
-    # The chart is released with the app, under the same version.
-    version: 0.3.0
+    # The chart is released with the app, under the same version. `just release` keeps
+    # this one up to date; the copy in vehagn/homelab says what's running.
+    version: 0.14.2
     valuesFile: values.yaml

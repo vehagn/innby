@@ -252,7 +252,11 @@ release version:
       perl -0pi -e 's/(name = "innby"\nversion = )"[^"]*"/$1"'"$version"'"/' Cargo.lock
       # The chart is released with the app, under the same version.
       perl -pi -e 's/^version: .*/version: '"$version"'/; s/^appVersion: .*/appVersion: "'"$version"'"/' charts/innby/Chart.yaml
-      git commit --quiet --message "Release $tag" -- Cargo.toml Cargo.lock charts/innby/Chart.yaml
+      # And the version the guides say to install.
+      perl -pi -e 's/^(    version: ).*/${1}'"$version"'/' deploy/kustomization.yaml
+      perl -pi -e 's/(--version )\d\S*/${1}'"$version"'/' charts/innby/README.md
+      git commit --quiet --message "Release $tag" -- Cargo.toml Cargo.lock \
+        charts/innby/Chart.yaml charts/innby/README.md deploy/kustomization.yaml
       echo "Bumped $current → $version"
     fi
     # The notes: what changed since the last release, oldest first, without the
