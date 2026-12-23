@@ -187,3 +187,63 @@ async fn sweeps_expired_logins_and_form_tokens(db: PgPool) {
     assert!(admin_login::is_revoked(&db, kept).await.unwrap());
     assert!(!admin_login::is_revoked(&db, gone).await.unwrap());
 }
+
+/// A rule that can't be applied keeps none of the others from it, and the run says so.
+#[sqlx::test]
+async fn one_failing_rule_stops_no_other(db: PgPool) {
+    rsvp::tests::sign_up(&db, "Kari", 1).await.unwrap();
+    // Neither unconfirmed addresses nor tokens can go.
+    sqlx::raw_sql(
+        "create function broken() returns trigger language plpgsql as
+             $$ begin raise exception 'broken'; end $$;
+         create trigger broken before update on rsvp execute function broken();
+         create trigger broken before delete on admin_refresh_token execute function broken();",
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let due = event_start() + KEEP_AFTER_EVENT;
+    let logs = crate::testing::logs::Capture::new();
+    let error = logs.run(run(&db, due)).await.unwrap_err();
+    assert_eq!(error.to_string(), "2 of the retention rules failed");
+    let logs = logs.text();
+    assert!(logs.contains("rule=\"unconfirmed addresses\""), "{logs}");
+    assert!(logs.contains("rule=\"tokens\""), "{logs}");
+    assert!(crate::db::event::list(&db).await.unwrap().is_empty());
+}
+
+#[sqlx::test]
+async fn says_what_is_overdue(db: PgPool) {
+    let guest = rsvp::tests::sign_up(&db, "Kari", 1).await.unwrap();
+    let due = event_start() + KEEP_AFTER_EVENT;
+    let nothing = retention::Overdue {
+        events: 0.0,
+        addresses: 0.0,
+        mail: 0.0,
+    };
+    assert_eq!(overdue(&db, Timestamp::now()).await.unwrap(), nothing);
+    assert_eq!(overdue(&db, due).await.unwrap().events, 0.0);
+    let hour = SignedDuration::from_hours(1);
+    assert_eq!(overdue(&db, due + hour).await.unwrap().events, 3600.0);
+
+    rsvp::set_email(&db, guest.id, "kari@example.com", Lang::NB, PRIVACY_VERSION)
+        .await
+        .unwrap();
+    outbox::enqueue(&db, guest.id, Kind::ConfirmEmail)
+        .await
+        .unwrap();
+    let now = Timestamp::now();
+    sqlx::query("update outbox set sent_at = $1")
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .execute(&db)
+        .await
+        .unwrap();
+    backdate_consent(&db, 49).await;
+    let late = overdue(&db, now + KEEP_SENT_MAIL + hour * 2).await.unwrap();
+    assert!((late.mail - 7200.0).abs() < 1.0, "{late:?}");
+    assert!(late.addresses > 3600.0, "{late:?}");
+    // Nothing is once the rules have been applied.
+    let at = now + KEEP_SENT_MAIL + hour * 2;
+    run(&db, at).await.unwrap();
+    assert_eq!(overdue(&db, at).await.unwrap(), nothing);
+}

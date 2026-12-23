@@ -182,8 +182,8 @@ janitor:
     limits: { memory: 64Mi }
 
 # Anonymous metrics for Prometheus: requests by route pattern and how long they took,
-# mail sent and failed, the outbox, database connections and memory. Nothing per event
-# or guest. The site, the admin UI and the mailer each serve them at /metrics on this
+# mail sent and failed, the outbox, data overdue for deletion, database connections and
+# memory. Nothing per event or guest. The site, the admin UI and the mailer each serve them at /metrics on this
 # port, which no route or Ingress reaches; the network policies below say who may.
 metrics:
   enabled: false
@@ -196,6 +196,18 @@ metrics:
     interval: ""
     # The labels your Prometheus picks ServiceMonitors by, e.g. { release: prometheus }.
     labels: {}
+  # An alert when the janitor isn't deleting what's due, as a PrometheusRule for the same
+  # operator: without it, only a failed Job says so.
+  prometheusRule:
+    enabled: false
+    # How long past its time data may be before it fires: more than the time between two
+    # of the janitor's runs, which is an hour.
+    overdueHours: 2
+    # The labels your Prometheus picks PrometheusRules by, e.g. { release: prometheus }.
+    labels: {}
+    # Labels for the alert itself, for Alertmanager to route it by, beside or in place of
+    # severity: warning.
+    alertLabels: {}
   # A dashboard of them, dashboards/innby.json, for a cluster with the Grafana Operator's
   # CRDs. The JSON imports into any Grafana by hand too.
   grafanaDashboard:

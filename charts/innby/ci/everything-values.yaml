@@ -29,6 +29,7 @@ ingress:
 metrics:
   enabled: true
   serviceMonitor: { enabled: true, interval: 30s, labels: { release: prometheus } }
+  prometheusRule: { enabled: true, labels: { release: prometheus }, alertLabels: { team: home } }
   grafanaDashboard:
     enabled: true
     instanceSelector: { matchLabels: { app: grafana } }

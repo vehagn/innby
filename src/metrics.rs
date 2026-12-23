@@ -1,10 +1,11 @@
 //! Metrics for Prometheus, at `/metrics` on a port of their own (`INNBY_METRICS_LISTEN`),
 //! which no route or ingress reaches, from each long-running workload: `serve`, `admin`
-//! and `mailer`. The janitor is a CronJob, gone before a scrape, and logs what it deletes.
+//! and `mailer`. The janitor is a CronJob, gone before a scrape, and logs what it deletes;
+//! what it should have deleted and hasn't, `serve` says.
 //!
 //! Anonymous by construction. They say how Innby is doing, never who did what: requests
-//! by route, method and status, how long they took, mail sent or failed, the outbox, the
-//! database connections and the memory. Nothing per event or per guest, so a count can't
+//! by route, method and status, how long they took, mail sent or failed, the outbox, data
+//! overdue for deletion, the database connections and the memory. Nothing per event or per guest, so a count can't
 //! single anyone out. A label's value is a `Label`, which can only be made from a string
 //! in the code, a route's pattern or a status code, so nothing a request carries (its
 //! path, with the secret link in it, an address, a header) can end up in one.
@@ -25,9 +26,10 @@ use axum::{
     response::IntoResponse,
     routing::get,
 };
+use jiff::Timestamp;
 use sqlx::PgPool;
 
-use crate::{cause::Cause, db, paths};
+use crate::{cause::Cause, db, janitor, paths};
 
 /// A label's value: from the code, a route's pattern or a status code, never from what a
 /// request carries.
@@ -198,6 +200,11 @@ static OUTBOX: Metric = Metric::new(
     Kind::Gauge,
     "Mail jobs not sent: waiting, or given up on after too many attempts.",
 );
+static OVERDUE: Metric = Metric::new(
+    "innby_retention_overdue_seconds",
+    Kind::Gauge,
+    "How long past its deletion the oldest data is, by kind: 0 when the janitor keeps up.",
+);
 static DB_CONNECTIONS: Metric = Metric::new(
     "innby_db_connections",
     Kind::Gauge,
@@ -288,11 +295,20 @@ fn resident_memory() -> Option<f64> {
     Some(kib * 1024.0)
 }
 
+/// What a workload reads from the database for its metrics, each by one of them alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reads {
+    Nothing,
+    /// The mail that waits: the mailer.
+    Outbox,
+    /// What's overdue for deletion: the site, which always runs.
+    Overdue,
+}
+
 #[derive(Clone)]
 struct Scrape {
     db: PgPool,
-    /// Whether to count the outbox, which only the mailer does.
-    outbox: bool,
+    reads: Reads,
 }
 
 /// Reads what's measured as it is rather than as it happens, then the page.
@@ -306,8 +322,9 @@ async fn metrics(State(scrape): State<Scrape>) -> impl IntoResponse {
     if let Some(bytes) = resident_memory() {
         MEMORY.set(&[], bytes);
     }
-    if scrape.outbox {
-        match db::outbox::unsent(&scrape.db).await {
+    match scrape.reads {
+        Reads::Nothing => {}
+        Reads::Outbox => match db::outbox::unsent(&scrape.db).await {
             Ok((waiting, given_up)) => {
                 OUTBOX.set(&[("state", "waiting".into())], waiting as f64);
                 OUTBOX.set(&[("state", "given_up".into())], given_up as f64);
@@ -315,7 +332,17 @@ async fn metrics(State(scrape): State<Scrape>) -> impl IntoResponse {
             Err(err) => {
                 tracing::warn!(error = %Cause::from(&err), "counting the outbox failed");
             }
-        }
+        },
+        Reads::Overdue => match janitor::overdue(&scrape.db, Timestamp::now()).await {
+            Ok(overdue) => {
+                OVERDUE.set(&[("data", "events".into())], overdue.events);
+                OVERDUE.set(&[("data", "addresses".into())], overdue.addresses);
+                OVERDUE.set(&[("data", "mail".into())], overdue.mail);
+            }
+            Err(err) => {
+                tracing::warn!(error = %Cause::from(&err), "reading what's overdue failed");
+            }
+        },
     }
     (
         [(
@@ -328,10 +355,10 @@ async fn metrics(State(scrape): State<Scrape>) -> impl IntoResponse {
 
 /// The metrics' own listener: `/metrics` and nothing else. Not `http::harden`, which
 /// would log every scrape and count it among the site's requests.
-fn router(db: PgPool, outbox: bool) -> Router {
+fn router(db: PgPool, reads: Reads) -> Router {
     Router::new()
         .route(paths::METRICS, get(metrics))
-        .with_state(Scrape { db, outbox })
+        .with_state(Scrape { db, reads })
 }
 
 /// Runs `workload`, and serves its metrics beside it if `address` is set, until both
@@ -339,7 +366,7 @@ fn router(db: PgPool, outbox: bool) -> Router {
 pub async fn alongside(
     address: Option<SocketAddr>,
     db: PgPool,
-    outbox: bool,
+    reads: Reads,
     workload: impl Future<Output = anyhow::Result<()>>,
 ) -> anyhow::Result<()> {
     let Some(address) = address else {
@@ -359,7 +386,7 @@ pub async fn alongside(
         ],
         1.0,
     );
-    tokio::try_join!(workload, crate::http::listen(address, router(db, outbox))).map(drop)
+    tokio::try_join!(workload, crate::http::listen(address, router(db, reads))).map(drop)
 }
 
 #[cfg(test)]
@@ -412,11 +439,14 @@ mod tests {
         assert_eq!(Label::route(None), "unmatched".into());
     }
 
-    /// Every metric the chart's Grafana dashboard asks for is one there is, so renaming
-    /// one here can't leave a panel empty.
+    /// Every metric the chart's Grafana dashboard and its alert ask for is one there is,
+    /// so renaming one here can't leave a panel empty, or an alert that never fires.
     #[test]
-    fn the_dashboard_asks_for_metrics_there_are() {
-        let dashboard = include_str!("../charts/innby/dashboards/innby.json");
+    fn the_dashboard_and_the_alert_ask_for_metrics_there_are() {
+        let dashboard = concat!(
+            include_str!("../charts/innby/dashboards/innby.json"),
+            include_str!("../charts/innby/templates/metrics.yaml")
+        );
         let code = include_str!("metrics.rs");
         let mut asked = 0;
         for (start, _) in dashboard.match_indices("innby_") {
@@ -445,12 +475,7 @@ mod tests {
 
     #[sqlx::test]
     async fn serves_the_page(db: PgPool) {
-        let response = router(db, true)
-            .oneshot(Request::get(paths::METRICS).body(Body::empty()).unwrap())
-            .await
-            .unwrap();
-        assert_eq!(response.status(), StatusCode::OK);
-        let page = crate::testing::body(response).await;
+        let page = scrape(&db, Reads::Outbox).await;
         assert!(
             page.contains("innby_db_connections{state=\"idle\"}"),
             "{page}"
@@ -459,5 +484,19 @@ mod tests {
             page.contains("innby_outbox_jobs{state=\"waiting\"} 0"),
             "{page}"
         );
+        let page = scrape(&db, Reads::Overdue).await;
+        for data in ["events", "addresses", "mail"] {
+            let line = format!("innby_retention_overdue_seconds{{data=\"{data}\"}} 0\n");
+            assert!(page.contains(&line), "{page}");
+        }
+    }
+
+    async fn scrape(db: &PgPool, reads: Reads) -> String {
+        let response = router(db.clone(), reads)
+            .oneshot(Request::get(paths::METRICS).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        crate::testing::body(response).await
     }
 }

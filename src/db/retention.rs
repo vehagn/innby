@@ -75,3 +75,46 @@ pub async fn delete_old_mail(db: impl PgExecutor<'_>, cutoff: Timestamp) -> sqlx
     .await?;
     Ok(result.rows_affected())
 }
+
+/// How many seconds past its time the oldest of each kind of guests' data is; 0 for none.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Overdue {
+    /// Events, and everything in them.
+    pub events: f64,
+    /// Addresses nobody confirmed.
+    pub addresses: f64,
+    /// Records of sent mail.
+    pub mail: f64,
+}
+
+/// What the rules above should have deleted and haven't, going by the same cutoffs.
+pub async fn overdue(
+    db: impl PgExecutor<'_>,
+    events: Timestamp,
+    addresses: Timestamp,
+    mail: Timestamp,
+) -> sqlx::Result<Overdue> {
+    sqlx::query_as!(
+        Overdue,
+        r#"
+        select
+            coalesce((
+                select extract(epoch from $1 - min(starts_at)) from event where starts_at <= $1
+            ), 0)::float8 as "events!",
+            coalesce((
+                select extract(epoch from $2 - min(email_consent_at)) from rsvp
+                where email_status = 'unconfirmed' and email_consent_at < $2
+            ), 0)::float8 as "addresses!",
+            coalesce((
+                select extract(epoch from $3 - min(coalesce(sent_at, created_at))) from outbox
+                where sent_at < $3 or (sent_at is null and attempts >= $4 and created_at < $3)
+            ), 0)::float8 as "mail!"
+        "#,
+        events.to_sqlx(),
+        addresses.to_sqlx(),
+        mail.to_sqlx(),
+        MAX_ATTEMPTS,
+    )
+    .fetch_one(db)
+    .await
+}

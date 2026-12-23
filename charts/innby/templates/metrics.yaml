@@ -7,7 +7,8 @@
 {{- $ctx := dict "root" $ "component" . }}
 ---
 # The {{ . }} workload's metrics, on a ClusterIP Service of their own, so a LoadBalancer
-# or NodePort for the pages never exposes them. The janitor is gone before a scrape.
+# or NodePort for the pages never exposes them. The janitor is gone before a scrape; the
+# site says what it has left undone.
 apiVersion: v1
 kind: Service
 metadata:
@@ -53,6 +54,41 @@ spec:
       {{- with .interval }}
       interval: {{ . }}
       {{- end }}
+{{- end }}
+{{- end }}
+{{- with .Values.metrics.prometheusRule }}
+{{- if .enabled }}
+{{- if not $.Values.metrics.enabled }}
+{{- fail "metrics.prometheusRule: turn on metrics.enabled too, or the alert has nothing to go by" }}
+{{- end }}
+---
+# An alert for the Prometheus Operator, for what nobody would notice otherwise: guests'
+# data that's still there when it was promised to be gone.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "innby.fullname" $ }}
+  labels:
+    {{- include "innby.labels" (dict "root" $ "component" "metrics") | nindent 4 }}
+    {{- with .labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: {{ include "innby.fullname" $ }}
+      rules:
+        - alert: InnbyDataOverdueForDeletion
+          expr: max by (namespace, data) (innby_retention_overdue_seconds{namespace={{ $.Release.Namespace | quote }}}) > {{ mul .overdueHours 3600 }}
+          for: 5m
+          labels:
+            {{- toYaml (merge (dict) .alertLabels (dict "severity" "warning")) | nindent 12 }}
+          annotations:
+            summary: Innby keeps guests' data past the time it promises to delete it.
+            description: >-
+              The oldest {{ "{{ $labels.data }}" }} due for deletion should have been gone
+              {{ "{{ $value | humanizeDuration }}" }} ago. The janitor's Jobs fail or don't
+              run: see the logs of the CronJob
+              {{ include "innby.component" (dict "root" $ "component" "janitor") }}'s last Job.
 {{- end }}
 {{- end }}
 {{- with .Values.metrics.grafanaDashboard }}

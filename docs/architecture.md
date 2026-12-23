@@ -744,6 +744,10 @@ lower-case address, and a sign-up's group in the sign-up's own event.
 | Client addresses for rate limits | in memory only, for the limit's window, 20 000 at most per limit |
 | Hosts' refresh tokens (as keyed hashes), logged-out JWTs and the admin forms' tokens | until they expire; a day for a form's |
 
+Each rule is applied whatever becomes of the others, and the janitor's Job fails if one
+did. Since nobody watches a CronJob, the site's metrics say what's overdue, and the chart
+has an alert on it (see [Metrics](#metrics)).
+
 Nothing is backed up on purpose: nothing should outlive those 30 days.
 
 ## Privacy and security
@@ -792,7 +796,7 @@ With `INNBY_METRICS_LISTEN` set, the site, the admin UI and the mailer each serv
 metrics for Prometheus at `/metrics` on that address, a port apart from the pages, which
 no route or Ingress leads to and the network policies open only to whoever scrapes them.
 The chart's `metrics` turns them on, with a ClusterIP Service each, a
-ServiceMonitor for the Prometheus Operator, and a dashboard for Grafana
+ServiceMonitor and an alert for the Prometheus Operator, and a dashboard for Grafana
 (`charts/innby/dashboards/innby.json`).
 
 They say how Innby is doing, never who did what:
@@ -803,6 +807,7 @@ They say how Innby is doing, never who did what:
 | `innby_http_request_duration_seconds` | How long they took, by route pattern and method |
 | `innby_mails_total` | Mail jobs sent, failed or dropped (mailer) |
 | `innby_outbox_jobs` | Mail not sent: waiting, or given up on (mailer) |
+| `innby_retention_overdue_seconds` | How long past its deletion the oldest data is, by kind: events, unconfirmed addresses, records of mail; 0 for none (site) |
 | `innby_db_connections` | The database pool's connections, idle or in use |
 | `innby_process_resident_memory_bytes`, `innby_process_start_time_seconds` | The process |
 | `innby_build_info` | The release and commit |

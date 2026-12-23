@@ -165,8 +165,8 @@ and what a game must do.
 `metrics.enabled` has the site, the admin UI and the mailer serve anonymous metrics for
 Prometheus at `/metrics` on `metrics.port`, 9090, a port of its own that no route or
 Ingress reaches: requests by route pattern and status, how long they took, mail sent and
-failed, the outbox, database connections and memory. Nothing per event or guest, and
-never a link; [docs/architecture.md](../../docs/architecture.md#metrics) lists them.
+failed, the outbox, data overdue for deletion, database connections and memory. Nothing
+per event or guest, and never a link; [docs/architecture.md](../../docs/architecture.md#metrics) lists them.
 
 Each workload's metrics get a ClusterIP Service of their own,
 `{release}-{web,admin,mailer}-metrics`, apart from the pages' Services, so a LoadBalancer
@@ -175,8 +175,14 @@ or NodePort for those never exposes them. With the Prometheus Operator,
 their workload, and `metrics.serviceMonitor.labels` the labels your Prometheus selects it
 by.
 
+Everything is promised to be deleted 30 days after an event, and only the janitor's CronJob
+sees to it, so turn on `metrics.prometheusRule.enabled` as well: a PrometheusRule with one
+alert, `InnbyDataOverdueForDeletion`, which fires when data is more than
+`metrics.prometheusRule.overdueHours`, 2, past its time. Raise that if you have
+`janitor.schedule` run less often than hourly.
+
 `dashboards/innby.json` is a Grafana dashboard of them: requests by status and route,
-answer times, mail and the outbox, memory and database connections. With the Grafana
+answer times, mail and the outbox, overdue deletions, memory and database connections. With the Grafana
 Operator, `metrics.grafanaDashboard.enabled` adds it as a GrafanaDashboard for the
 Grafanas `metrics.grafanaDashboard.instanceSelector` picks, in the folder `folder`;
 without it, import the file by hand. It asks for the Prometheus data source and the

@@ -43,7 +43,10 @@ use anyhow::Context;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
-use crate::config::{AdminConfig, Config, MailConfig};
+use crate::{
+    config::{AdminConfig, Config, MailConfig},
+    metrics::Reads,
+};
 
 /// RSVP service for a host's events.
 #[derive(Parser)]
@@ -128,19 +131,25 @@ async fn run() -> anyhow::Result<()> {
         Command::Serve => {
             let (config, db) = (Config::from_env()?, db::pool()?);
             let metrics = config.metrics_listen;
-            metrics::alongside(metrics, db.clone(), false, web::serve(config, db)).await
+            metrics::alongside(metrics, db.clone(), Reads::Overdue, web::serve(config, db)).await
         }
         Command::Admin => {
             let (config, db) = (Config::from_env()?, db::pool()?);
             let admin = AdminConfig::from_env(&config)?;
             let metrics = config.metrics_listen;
-            metrics::alongside(metrics, db.clone(), false, admin::serve(config, admin, db)).await
+            metrics::alongside(
+                metrics,
+                db.clone(),
+                Reads::Nothing,
+                admin::serve(config, admin, db),
+            )
+            .await
         }
         Command::Mailer => {
             let (config, db) = (Config::from_env()?, db::pool()?);
             let metrics = config.metrics_listen;
             let mailer = mailer::run(config, MailConfig::from_env()?, db.clone());
-            metrics::alongside(metrics, db, true, mailer).await
+            metrics::alongside(metrics, db, Reads::Outbox, mailer).await
         }
         Command::Janitor => janitor::run(&db::connect().await?, jiff::Timestamp::now())
             .await

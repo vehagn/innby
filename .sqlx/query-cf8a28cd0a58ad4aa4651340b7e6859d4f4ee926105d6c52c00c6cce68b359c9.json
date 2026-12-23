@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        select\n            coalesce((\n                select extract(epoch from $1 - min(starts_at)) from event where starts_at <= $1\n            ), 0)::float8 as \"events!\",\n            coalesce((\n                select extract(epoch from $2 - min(email_consent_at)) from rsvp\n                where email_status = 'unconfirmed' and email_consent_at < $2\n            ), 0)::float8 as \"addresses!\",\n            coalesce((\n                select extract(epoch from $3 - min(coalesce(sent_at, created_at))) from outbox\n                where sent_at < $3 or (sent_at is null and attempts >= $4 and created_at < $3)\n            ), 0)::float8 as \"mail!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "events!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "addresses!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "mail!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "cf8a28cd0a58ad4aa4651340b7e6859d4f4ee926105d6c52c00c6cce68b359c9"
+}
