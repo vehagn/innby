@@ -10,6 +10,10 @@ spec:
   postgresql:
     parameters:
       timezone: Europe/Oslo
+      # Postgres logs an error with the row it was about, a guest's name and address in it.
+      # log_error_verbosity: terse would leave the row out, but not in the CSV log that
+      # CloudNativePG reads. Innby logs what failed itself, without what's in the row.
+      log_min_messages: fatal
   bootstrap:
     initdb:
       database: innby

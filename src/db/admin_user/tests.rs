@@ -257,6 +257,36 @@ async fn an_address_is_one_users_and_finds_them(db: PgPool) {
     );
 }
 
+/// A name or an address that's taken is no error in the database, which would write the
+/// address to a log of its own: an error would end the transaction, and it goes on.
+#[sqlx::test]
+async fn what_is_taken_is_no_database_error(db: PgPool) {
+    let kari = Some("kari@example.com");
+    create(&db, "kari", None, None, kari)
+        .await
+        .unwrap()
+        .unwrap();
+    create(&db, "ola", None, Some(HASH), None)
+        .await
+        .unwrap()
+        .unwrap();
+    let ola = find(&db, "ola").await.unwrap().unwrap().credential();
+
+    let mut tx = db.begin().await.unwrap();
+    let named = create(&mut *tx, "kari", None, Some(HASH), None).await;
+    assert_eq!(named.unwrap(), Err(Taken::Name));
+    let addressed = create(&mut *tx, "per", None, Some(HASH), kari).await;
+    assert_eq!(addressed.unwrap(), Err(Taken::Email));
+    let set = set_email(&mut *tx, "ola", kari).await;
+    assert_eq!(set.unwrap(), Err(Taken::Email));
+    let own = set_email_for_account(&mut *tx, ola, kari).await;
+    assert_eq!(own.unwrap(), Err(Taken::Email));
+    // Their own again is nobody else's.
+    assert_eq!(set_email(&mut *tx, "kari", kari).await.unwrap(), Ok(true));
+    assert_eq!(set_email(&mut *tx, "per", None).await.unwrap(), Ok(false));
+    tx.commit().await.unwrap();
+}
+
 /// How the host's posts and scores are signed, the oldest first: None is by `user`.
 async fn signatures(db: &PgPool, user: &str) -> Vec<Option<String>> {
     sqlx::query_scalar(

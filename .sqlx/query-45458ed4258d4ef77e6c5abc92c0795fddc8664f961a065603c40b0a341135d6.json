@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        with other as (select from admin_user where email = $3 and id <> $1),\n            done as (\n                update admin_user set email = $3\n                where id = $1 and version = $2 and not exists (select from other)\n                returning 1\n            )\n        select exists (select from other) as \"taken!\", exists (select from done) as \"done!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "taken!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "done!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "45458ed4258d4ef77e6c5abc92c0795fddc8664f961a065603c40b0a341135d6"
+}

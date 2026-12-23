@@ -84,11 +84,21 @@ metadata:
 spec:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie
+  postgresql:
+    parameters:
+      log_min_messages: fatal
   bootstrap:
     initdb: { database: innby, owner: innby }
   enableSuperuserAccess: false
   storage: { size: 1Gi }
 ```
+
+Set `log_min_messages` on any Postgres you give Innby. By default Postgres logs each error
+with the row it was about, which can hold a guest's name and address, and those logs
+outlive the row. Innby logs what failed itself, without what's in the row, so only
+Postgres's own trouble is worth keeping. `log_error_verbosity: terse` isn't enough: it
+leaves the row out of the plain log, but not out of the CSV and JSON ones, and
+CloudNativePG reads the CSV.
 
 Innby keeps nothing past 30 days after an event, so the cluster needs no backups. With
 Cilium, `ciliumNetworkPolicy.cnpg.enabled` also gives the cluster's pods a policy: they

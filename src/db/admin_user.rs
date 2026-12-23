@@ -49,7 +49,9 @@ pub enum Taken {
     Email,
 }
 
-/// Whether a database error is a unique index's, and which.
+/// Whether a database error is a unique index's, and which. The queries look before they
+/// write, so this is only for two hosts taking one address at the same moment: an error
+/// is logged by Postgres too, whose own log would quote the address.
 fn taken(err: &sqlx::Error) -> Option<Taken> {
     let err = err.as_database_error()?;
     match err.constraint()? {
@@ -115,19 +117,28 @@ pub async fn create(
     password_hash: Option<&str>,
     email: Option<&str>,
 ) -> sqlx::Result<Result<(), Taken>> {
-    let result = sqlx::query!(
-        "insert into admin_user (name, role, password_hash, email) values ($1, $2, $3, $4)",
+    let done = sqlx::query!(
+        r#"
+        with made as (
+            insert into admin_user (name, role, password_hash, email) values ($1, $2, $3, $4)
+            on conflict do nothing
+            returning 1
+        )
+        select exists (select from made) as "made!",
+            exists (select from admin_user where name = $1) as "name_taken!"
+        "#,
         name,
         role,
         password_hash,
         email,
     )
-    .execute(db)
-    .await;
-    match result {
-        Ok(_) => Ok(Ok(())),
-        Err(err) => taken(&err).map(Err).ok_or(err),
-    }
+    .fetch_one(db)
+    .await?;
+    Ok(match (done.made, done.name_taken) {
+        (true, _) => Ok(()),
+        (false, true) => Err(Taken::Name),
+        (false, false) => Err(Taken::Email),
+    })
 }
 
 /// Sets or clears the user's address, normalised. Returns whether there's such a user,
@@ -138,14 +149,23 @@ pub async fn set_email(
     email: Option<&str>,
 ) -> sqlx::Result<Result<bool, Taken>> {
     let result = sqlx::query!(
-        "update admin_user set email = $2 where name = $1",
+        r#"
+        with other as (select from admin_user where email = $2 and name <> $1),
+            done as (
+                update admin_user set email = $2
+                where name = $1 and not exists (select from other)
+                returning 1
+            )
+        select exists (select from other) as "taken!", exists (select from done) as "done!"
+        "#,
         name,
         email
     )
-    .execute(db)
+    .fetch_one(db)
     .await;
     match result {
-        Ok(done) => Ok(Ok(done.rows_affected() == 1)),
+        Ok(row) if row.taken => Ok(Err(Taken::Email)),
+        Ok(row) => Ok(Ok(row.done)),
         Err(err) => taken(&err).map(Err).ok_or(err),
     }
 }
@@ -157,15 +177,24 @@ pub async fn set_email_for_account(
     email: Option<&str>,
 ) -> sqlx::Result<Result<bool, Taken>> {
     let result = sqlx::query!(
-        "update admin_user set email = $3 where id = $1 and version = $2",
+        r#"
+        with other as (select from admin_user where email = $3 and id <> $1),
+            done as (
+                update admin_user set email = $3
+                where id = $1 and version = $2 and not exists (select from other)
+                returning 1
+            )
+        select exists (select from other) as "taken!", exists (select from done) as "done!"
+        "#,
         expected.id,
         expected.version,
         email
     )
-    .execute(db)
+    .fetch_one(db)
     .await;
     match result {
-        Ok(done) => Ok(Ok(done.rows_affected() == 1)),
+        Ok(row) if row.taken => Ok(Err(Taken::Email)),
+        Ok(row) => Ok(Ok(row.done)),
         Err(err) => taken(&err).map(Err).ok_or(err),
     }
 }

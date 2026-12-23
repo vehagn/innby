@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        with made as (\n            insert into admin_user (name, role, password_hash, email) values ($1, $2, $3, $4)\n            on conflict do nothing\n            returning 1\n        )\n        select exists (select from made) as \"made!\",\n            exists (select from admin_user where name = $1) as \"name_taken!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "made!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "name_taken!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "f6a03bef1a59e31adb0de3dbcd43dfb77832e284044a0a65bd45371cd887a5bb"
+}

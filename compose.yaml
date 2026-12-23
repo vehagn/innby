@@ -20,6 +20,9 @@ x-innby: &innby
 services:
   db:
     image: docker.io/library/postgres:18.7-trixie
+    # Not its errors, which it logs with the row they were about, a guest's name and
+    # address in it. Innby logs what failed itself.
+    command: postgres -c log_min_messages=fatal
     environment:
       POSTGRES_USER: innby
       POSTGRES_PASSWORD: innby
