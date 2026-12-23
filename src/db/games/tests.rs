@@ -84,7 +84,8 @@ async fn a_host_plays_beside_the_guests_until_they_stop(db: PgPool) {
         host(&db, hagen).await.unwrap(),
         Some(Host {
             id: hagen,
-            event_id: party.id
+            event_id: party.id,
+            name: "hagen".into(),
         })
     );
 
@@ -216,6 +217,10 @@ async fn a_single_sign_on_host_signs_their_scores_with_the_name_they_have_now(db
     );
     assert_eq!(playing(&db, party.id, sub).await.unwrap(), Some(host));
     assert_eq!(names(db.clone()).await, ["kari.n"]);
+    assert_eq!(
+        super::host(&db, host).await.unwrap().unwrap().name,
+        "kari.n"
+    );
     assert_eq!(playing(&db, party.id, "kari.n").await.unwrap(), None);
 }
 

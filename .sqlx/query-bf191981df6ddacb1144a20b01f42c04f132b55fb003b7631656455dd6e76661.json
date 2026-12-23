@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "select id, event_id from game_host where id = $1",
+  "query": "select id, event_id, coalesce(host_label, host_name) as \"name!\"\n           from game_host where id = $1",
   "describe": {
     "columns": [
       {
@@ -24,6 +24,12 @@
             "name": "event_id"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -33,8 +39,9 @@
     },
     "nullable": [
       false,
-      false
+      false,
+      null
     ]
   },
-  "hash": "68e023faadde5af9e4136f7c1e69cebe700135323fbb2ac233f5d1676afb6fea"
+  "hash": "bf191981df6ddacb1144a20b01f42c04f132b55fb003b7631656455dd6e76661"
 }
