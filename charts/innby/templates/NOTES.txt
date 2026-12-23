@@ -19,3 +19,12 @@ internal gateway (httpRoute.admin.parentRefs) or ingress class (ingress.admin.cl
 Register {{ include "innby.adminUrl" . }}/login/oidc/callback as a redirect URI at {{ .Values.oidc.issuer }}.
 {{- end }}
 {{- end }}
+
+Set log_min_messages to fatal on Innby's Postgres, if it isn't: Postgres logs an error
+with the row it was about, which can hold a guest's name and address. The chart can't set
+it, as it doesn't make the database; its README shows how.
+{{- if not (include "innby.makesOperatorKind" (dict "root" . "enabled" .Values.metrics.prometheusRule.enabled "kind" "PrometheusRule")) }}
+
+Nothing warns you if guests' data isn't deleted on time: the alert for it needs the
+Prometheus Operator, and metrics.prometheusRule.enabled at auto or true.
+{{- end }}
