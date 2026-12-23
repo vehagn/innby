@@ -33,7 +33,8 @@ name MailerSend and Authelia by hostname.
 3. **Secrets.** `cp secrets.example.env secrets.env` and fill it in: the link key, the
    admin password hash (`just innby hash-password`; leave it out to log in only through
    Authelia) and JWT secret, the OIDC client secret if you use single sign-on, and the
-   SMTP credentials from step 4. Then from the repository root run `just seal` and
+   SMTP credentials from step 4. Then from the repository root run `just seal` (in the dev container it needs your
+   kubeconfig: open it with `INNBY_DEV_KUBE=1 just dev`) and
    uncomment `sealed-secrets.yaml` in `kustomization.yaml`. `secrets.env` is gitignored;
    never commit it.
 4. **MailerSend.** Verify the sender domain (SPF, DKIM, DMARC), accept the DPA, and

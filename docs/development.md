@@ -50,7 +50,9 @@ is on their page in the admin UI.
 VS Code, RustRover and the `devcontainer` CLI open the same container
 (`.devcontainer/`). The shell is zsh with completion for `just`, `cargo` and `kubectl`;
 Vim and Neovim have rust-analyzer, and `just dev` mounts your own Vim and Neovim
-settings read-only if you have them.
+settings read-only if you have them. It leaves your `~/.kube/config` out, since any
+dependency's build script could read it in there: `INNBY_DEV_KUBE=1 just dev` mounts it
+read-only for `just seal`, and the next `just dev` without that takes it away.
 
 ## Commands
 

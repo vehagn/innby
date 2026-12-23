@@ -16,7 +16,8 @@ default:
     @just --list
 
 # Starts the dev container with Postgres, Mailpit and your Vim settings, and opens a
-# shell in it. `just dev down` stops it, keeping its database and build cache.
+# shell in it. `just dev down` stops it, keeping its database and build cache. With
+# INNBY_DEV_KUBE set, here or in .env, your ~/.kube/config is there too, for `just seal`.
 [doc("Open a shell in the dev container; `just dev down` stops it")]
 [group("dev")]
 dev command="up":
@@ -34,6 +35,12 @@ dev command="up":
     for config in .vimrc .vim .config/nvim; do
       if [[ -e "$HOME/$config" ]]; then mounts+=("\"$HOME/$config:/home/dev/$config:ro\""); fi
     done
+    # The keys to your cluster only when asked for: every build script and dependency run
+    # in there could read them, and nothing but `just seal` needs them.
+    if [[ -n "${INNBY_DEV_KUBE:-}" ]]; then
+      test -f "$HOME/.kube/config" || { echo "INNBY_DEV_KUBE is set, but there's no ~/.kube/config" >&2; exit 1; }
+      mounts+=("\"$HOME/.kube/config:/home/dev/.kube/config:ro\"")
+    fi
     mkdir -p target
     editor=target/compose.editor.yaml
     printf 'services:\n  dev:\n    volumes: [%s]\n' "$(IFS=,; echo "${mounts[*]-}")" > "$editor"
@@ -290,6 +297,8 @@ pack tag="dev":
 [doc("Seal deploy/secrets.env with the cluster's key into deploy/sealed-secrets.yaml")]
 [group("release")]
 seal:
+    @test -z "${INNBY_DEVCONTAINER:-}" || test -f "$HOME/.kube/config" || \
+      { echo "The dev container has no ~/.kube/config: on the host, INNBY_DEV_KUBE=1 just dev" >&2; exit 1; }
     kubectl create secret generic innby --namespace innby \
       --from-env-file=deploy/secrets.env --dry-run=client --output=yaml \
       | kubeseal --controller-namespace sealed-secrets \
