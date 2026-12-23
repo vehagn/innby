@@ -8,17 +8,22 @@ that tab.
 Innby doesn't contain the games. A game is any web page, served from an origin of its
 own, that talks to Innby's scores API. There are two kinds:
 
-- **A game in the browser** sends its scores from the guest's browser. Anyone can make
-  one up with a request, so it suits a game where that doesn't matter.
-  [`games/reaction/`](../games/reaction/index.html) is one: a single HTML file.
+- **A game in the browser** sends its scores from the guest's browser. It can be a single
+  HTML file, but anyone can make a score up with a request, so it suits a game where that
+  doesn't matter.
 - **A game with a server of its own** has that server work the score out, and send it
   to Innby's internal API with the game's key. The browser never says what it scored.
-  [`games/snake/`](../games/snake/) and [`games/tetris/`](../games/tetris/) are two,
-  meant to be copied: the browser plays with the game's rules, and the server replays
-  the moves with the same rules to score them. [`games/spot/`](../games/spot/), Spot the
-  guest, is a third, played with a pointer and scored by how fast it goes.
-  [`games/balloon/`](../games/balloon/) is a fourth, with its rules in Rust, built to
-  WebAssembly that both run.
+
+The examples are all of the second kind, and score in one of two ways:
+
+- **By replaying the round.** The browser plays with the game's rules, and the server
+  replays the moves with the same rules to score them. [`games/snake/`](../games/snake/)
+  and [`games/tetris/`](../games/tetris/) are two, meant to be copied.
+  [`games/spot/`](../games/spot/), Spot the guest, is a third, played with a pointer and
+  scored by how fast it goes. [`games/balloon/`](../games/balloon/) is a fourth, with its
+  rules in Rust, built to WebAssembly that both run.
+- **By playing it on the server**, as it happens. [`games/reaction/`](../games/reaction/)
+  is one: the server says when to click, and times it.
 
 [`games/serve.js`](../games/serve.js) serves the examples, with Node.js and no packages,
 and `just up` runs it on :8082.
@@ -26,20 +31,21 @@ and `just up` runs it on :8082.
 ## Setting games up
 
 1. Serve the games on an origin other than the site's, one game per path:
-   `https://games.example.com/reaction/`, `https://games.example.com/quiz/`. A static
-   file server or a bucket does; Innby needn't reach it.
+   `https://games.example.com/quiz/`, `https://games.example.com/snake/`. For games in the
+   browser, a static file server or a bucket does; Innby needn't reach it.
 2. List them for Innby:
 
    ```sh
    INNBY_GAMES_URL=https://games.example.com
-   INNBY_GAMES="reaction:time:Reaction; quiz:points:Quick quiz"
+   INNBY_GAMES="quiz:points:Quick quiz; reaction:time:server:Reaction"
    ```
 
    Each game is `id:points|time:Name`, apart by `;` or lines. The id is its path under
    `INNBY_GAMES_URL` and how scores name it: letters a to z, digits and `-`. `points`
    means the most wins; `time` is milliseconds taken, and the fewest wins. The name is
    what the pages show, in every language. For a game with a server of its own, put
-   `server:` before the name: `snake:points:server:Snake`. In the chart, put both under
+   `server:` before the name, as for Reaction here, and Innby takes its scores from that
+   server alone. In the chart, put both under
    `extraConfig`, and see [the server's own section](#a-game-with-a-server-of-its-own).
 3. On an event's **Games** tab, tick the games it offers. Turning one off deletes its
    scores.
@@ -117,6 +123,15 @@ application/json`): keeps the score if it's the guest's best, and answers with t
 A score is a whole number from 0: points, or milliseconds for a game of time. Send one a
 round; a client may send 600 an hour.
 
+```js
+const answer = await fetch(`${innby}/api/games/quiz/scores?lang=${lang}`, {
+  method: "POST",
+  headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+  body: JSON.stringify({ score }),
+});
+if (answer.ok) show(await answer.json());
+```
+
 Both answer:
 
 ```json
@@ -150,8 +165,9 @@ Both answer:
 
 ### Things to know
 
-- **Scores can be faked.** Anyone with a token can send any score. It's a party, so
-  Innby doesn't try to stop it; a game that wants to can keep its rounds honest itself.
+- **Scores can be made up** in a game in the browser. Anyone with a token can send any
+  score, whatever the page does to hide how, so give a game where that matters
+  [a server of its own](#a-game-with-a-server-of-its-own).
 - **Names are personal data.** Show them, but don't keep or send them anywhere.
 - **Load nothing from other sites**, so guests' browsers don't tell anyone else who's
   playing.
@@ -162,9 +178,15 @@ The browser can't be trusted with a score, since whoever holds the guest's token
 send any. So the game's server works the score out itself, and is the only one that may
 send it.
 
-### How the examples do it
+**What it can't stop is a program that plays.** The server knows that a round was played,
+by the rules and in real time, but not by whom. Someone who writes a program to play Snake
+gets the score it earns, though that's some work. In Reaction it takes a few lines, since
+there's nothing to it but answering: the server only refuses what's faster than anyone's
+nerves. An admin can still [delete a score](#how-innby-keeps-scores) nobody believes.
 
-A round of Snake, Tetris or Spot the guest goes:
+### Replaying a round
+
+A round of Snake, Tetris, Balloon or Spot the guest goes:
 
 1. The page asks its server for a round, `POST api/rounds`, and gets an id and a random
    seed. The server notes when.
@@ -180,7 +202,30 @@ apart. The server refuses a round that's unknown, finished already, more than tw
 old, not over when the moves run out, or that took less real time than its ticks need.
 That last means a program could still play, but only as fast as a person.
 
-### Writing one
+### Playing it on the server
+
+Some games can't be replayed: Reaction is over before there's anything to replay. So it's
+played on the server, over a WebSocket, and a round goes:
+
+1. The page opens `api/play`, and says who's playing: `{token, lang}`. That's in a message
+   rather than the address, so the token doesn't reach any log.
+2. The server plays the round with it. In Reaction it says `{"go": true}` when the box is
+   to turn green, and times the click that comes back, less the time a message takes there
+   and back.
+3. The server sends the score to Innby with the guest's token and the game's key, and the
+   page gets it with Innby's table: `{score, saved, scores, …}`, or `{error}` for a round
+   that doesn't count.
+
+A round belongs to its connection: when that ends, so does the round, without a score. A
+guest plays one at a time. Whatever's in front of the games has to let WebSockets through
+and keep them open for as long as a round, which most proxies do for as long as something
+is said.
+
+To write one, copy `games/reaction/`: its `server.js` has `play(connection)`, which plays
+a round and returns the score, or nothing for one that doesn't count. `connect` in
+`../lib/client.js` is the page's end of it.
+
+### Writing one that's replayed
 
 Copy `games/snake/` and change three files:
 
@@ -204,11 +249,11 @@ Its music and sounds, in `sound.js`, are made in the browser with Web Audio rath
 played from files, so the game still loads nothing from anywhere; they follow the states
 the page draws, start with the click on *Play*, as browsers require, and can be muted.
 
-`games/serve.js` finds a game by its `logic.js` and serves its API; add tests beside
-those in `games/test/`, which `just test` runs with `node --test`. List the game in
+`games/serve.js` finds a game by its `logic.js`, or its `server.js`, and serves its API; add
+tests beside those in `games/test/`, which `just test` runs with `node --test`. List the game in
 `INNBY_GAMES` with `server:`, and give its server the key.
 
-### Writing one in Rust
+#### In Rust
 
 [`games/balloon/`](../games/balloon/) has its rules in Rust, built to WebAssembly, which
 the page and the server both run, so the rules are still one thing. Copy it and change:
@@ -257,6 +302,7 @@ on its own hostname (`games.url`), with each game's key from a Secret:
 
 ```sh
 kubectl create secret generic innby-games-keys \
+  --from-literal=INNBY_GAME_KEY_REACTION="$(innby game-key reaction)" \
   --from-literal=INNBY_GAME_KEY_SNAKE="$(innby game-key snake)" \
   --from-literal=INNBY_GAME_KEY_TETRIS="$(innby game-key tetris)" \
   --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)" \

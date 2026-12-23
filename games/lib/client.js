@@ -1,6 +1,8 @@
 // What a game's page needs, in the browser: the guest's token from the address, the way
 // back to the event, rounds from the game's server, a steady tick, the moves made, and the
-// high score table. See docs/games.md; snake/, tetris/, balloon/ and spot/ use it.
+// high score table. See docs/games.md; snake/, tetris/, balloon/ and spot/ use it, and
+// reaction/, whose rounds are played on the server, over `connect`.
+
 /**
  * The guest's score token and language, from the fragment Innby's link put them in.
  * They're taken out of the address bar, so a bookmark or a link to this page doesn't
@@ -91,6 +93,27 @@ export async function play(logic, who, draw) {
   };
   requestAnimationFrame(frame);
   return { move: (name) => queued.push(name), done };
+}
+
+/**
+ * Opens a connection for one round of a game that's played on its server, and says who's
+ * playing. `hear(said)` gets what the server says, `{score, …}` or `{error}` last of all,
+ * or `{error: "lost"}` if the connection ends before that. Returns the WebSocket, to
+ * answer on.
+ */
+export function connect(who, hear) {
+  const socket = new WebSocket(new URL("api/play", location.href).href.replace(/^http/, "ws"));
+  let ended = false;
+  socket.addEventListener("open", () => socket.send(JSON.stringify({ token: who.token, lang: who.lang })));
+  socket.addEventListener("message", ({ data }) => {
+    const said = JSON.parse(data);
+    ended ||= "score" in said || "error" in said;
+    hear(said);
+  });
+  socket.addEventListener("close", () => {
+    if (!ended) hear({ error: "lost" });
+  });
+  return socket;
 }
 
 /** The event's high score table, for a guest with a token. */

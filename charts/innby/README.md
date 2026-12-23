@@ -158,12 +158,14 @@ games:
 
 The chart then runs them (`{release}-games`), routes `games.url` to them with the site's
 routes or Ingresses, lists them for Innby, and opens the site's internal port, 8083, to
-their pods alone: they send the scores of the games that work them out there, through the
-`{release}-internal` Service. Each such game needs its key, from `innby game-key {id}`,
-which proves the game's server to Innby, so keep them in a Secret:
+their pods alone: they work the scores out, and send them there through the
+`{release}-internal` Service. Each game needs its key, from `innby game-key {id}`,
+which proves the game's server to Innby, so keep them in a Secret. Without its key, a game
+plays but keeps no scores.
 
 ```sh
 kubectl create secret generic innby-games-keys \
+  --from-literal=INNBY_GAME_KEY_REACTION="$(innby game-key reaction)" \
   --from-literal=INNBY_GAME_KEY_SNAKE="$(innby game-key snake)" \
   --from-literal=INNBY_GAME_KEY_TETRIS="$(innby game-key tetris)" \
   --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)" \

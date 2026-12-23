@@ -225,7 +225,7 @@ flowchart TB
 
     subgraph games [Minigames]
         gamepages[Game pages]
-        gameservers[Game servers<br/>replay the moves]
+        gameservers[Game servers<br/>work out the scores]
     end
 
     external[External gateway<br/>HTTPRoute or Ingress]

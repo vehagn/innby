@@ -145,11 +145,12 @@ migrations/          the schema, applied in order by `innby migrate`: 0001_schem
                      v0.12.1 shipped it, then a migration per change, each never
                      edited once on main; seed/sample.sql is sample data for dev
 bench/               `just bench`: run.sh, and data.sql, an event of 1500 guests
-games/               example minigames on an origin of their own (docs/games.md): reaction/
-                     in the browser; snake/, tetris/ and spot/ (played with a pointer,
-                     scored by time) with a server that replays the moves to score them;
-                     balloon/ the same, its rules in Rust built to WebAssembly
-                     (`just games`); lib/ what they share; serve.js serves them
+games/               example minigames on an origin of their own (docs/games.md), all scored
+                     by their server: snake/, tetris/ and spot/ (played with a pointer,
+                     scored by time) by replaying the moves; balloon/ the same, its rules
+                     in Rust built to WebAssembly (`just games`); reaction/ by playing the
+                     round there, over a WebSocket (its server.js); lib/ what they share;
+                     serve.js serves them
 charts/innby/        the Helm chart; deploy/ is one homelab's install of it
 docs/                the guides for people, and ropa.md, the GDPR record of processing;
                      pictures/ has the README's, each look at 1440×900 by night and by day
