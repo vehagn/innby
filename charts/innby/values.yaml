@@ -126,6 +126,7 @@ games:
     #  app.kubernetes.io/name: my-games
 
 web:
+  # Each pod counts its rate limits by itself, so more pods let more through.
   replicaCount: 2
   service:
     type: ClusterIP

@@ -342,7 +342,10 @@ event as a calendar file, as their page offers it.
   before it could record a mail that went sends that one again. SMTP errors go into the
   outbox row, not the logs, since they often quote the address.
 - Rate limits: adding an address and `/lost` allow 5 mails an hour per client address and
-  100 a day in all.
+  100 a day in all. Like every limit here, they're counted in the memory of each process,
+  so with two pods of the site, as the chart runs, up to twice as much gets through, and
+  a restart starts them over. They're there to stop a flood, not to count exactly, and a
+  count the pods share would mean storing addresses.
 
 ## The front page and remembered devices
 

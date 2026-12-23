@@ -2,7 +2,8 @@
 //! can post (group sign-up and the ones that send mail) and for admin logins; or per
 //! guest, by their RSVP's id, for posts on a message board. Addresses and ids are only
 //! held in memory for the length of a window and never logged or stored, and only so
-//! many at once, so nobody can fill the memory with them.
+//! many at once, so nobody can fill the memory with them. Each process counts by itself,
+//! so a site of two pods lets through up to twice as much.
 
 use std::{
     collections::HashMap,
