@@ -193,7 +193,9 @@ pub async fn mark_failed(db: impl PgExecutor<'_>, id: i64, error: &str) -> sqlx:
 }
 
 /// Queues a reminder for every guest with a confirmed address who hasn't declined and
-/// hasn't had one yet. Returns how many were queued.
+/// hasn't had one lately: as long as the janitor keeps a record of mail that was sent
+/// (`janitor::KEEP_SENT_MAIL`), which is also as long as anyone can know. Returns how many
+/// were queued.
 pub async fn queue_reminders(db: impl PgExecutor<'_>, event_id: Uuid) -> sqlx::Result<u64> {
     let result = sqlx::query!(
         r#"

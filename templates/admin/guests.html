@@ -58,7 +58,7 @@
 {% if organise %}
 <section class="card">
   <h2>{{ a.reminders }}</h2>
-  <p>{{ crate::i18n::count(subscribers, a.subscribers_one, a.subscribers_other) }} {{ a.reminders_hint }}</p>
+  <p>{{ crate::i18n::count(subscribers, a.subscribers_one, a.subscribers_other) }} {{ crate::i18n::filled(a.reminders_hint, "days", crate::janitor::KEEP_SENT_MAIL.as_hours() / 24) }}</p>
   <form method="post" action="{{ links.reminders }}">
     <button class="secondary">{{ a.send_reminders }}</button>
   </form>

@@ -524,7 +524,7 @@ pub(super) fn csv_line(out: &mut String, fields: &[&str]) {
 }
 
 /// Queues a reminder for everyone with a confirmed address who hasn't declined. Each
-/// guest gets at most one.
+/// guest gets at most one while the last is remembered.
 pub(super) async fn remind(
     State(state): State<AdminState>,
     Path(id): Path<Uuid>,

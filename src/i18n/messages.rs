@@ -702,6 +702,7 @@ pub struct AdminMessages {
     pub reminders: String,
     pub subscribers_one: String,
     pub subscribers_other: String,
+    /// `{days}` is how long a sent reminder is remembered, and so keeps the next away.
     pub reminders_hint: String,
     pub send_reminders: String,
     pub reminders_queued_one: String,

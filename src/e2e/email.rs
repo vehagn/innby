@@ -91,9 +91,18 @@ async fn the_host_sends_reminders_to_confirmed_addresses(db: PgPool) {
     world.deliver_mail().await;
     assert_eq!(world.inbox("ola@example.com").len(), 1);
 
-    // Each guest gets one reminder, however often the host presses.
+    // Each guest gets one reminder, however often the host presses, until the record that
+    // they had one is gone.
     host.press(&a.send_reminders).await.expect(&count(
         0,
+        &a.reminders_queued_one,
+        &a.reminders_queued_other,
+    ));
+    let later = jiff::Timestamp::now() + crate::janitor::KEEP_SENT_MAIL;
+    let later = later + jiff::SignedDuration::from_mins(1);
+    crate::janitor::run(&world.db, later).await.unwrap();
+    host.press(&a.send_reminders).await.expect(&count(
+        1,
         &a.reminders_queued_one,
         &a.reminders_queued_other,
     ));
