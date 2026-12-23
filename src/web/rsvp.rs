@@ -164,6 +164,8 @@ pub(super) struct RsvpPage<'a> {
     /// The open questions, with the guest's answers.
     open_questions: Vec<OpenQuestion>,
     first_visit: bool,
+    /// Whether the privacy notice has changed since the version they last saw.
+    notice_changed: bool,
     /// Whether the event's time or place changed after they answered.
     changed: bool,
     accepts_answers: bool,
@@ -205,6 +207,9 @@ impl<'a> RsvpPage<'a> {
             question: Question::new(event, lang, rsvp.choice),
             open_questions: OpenQuestion::all(event, lang, &rsvp.answers),
             first_visit: rsvp.privacy_version.is_none(),
+            // Versions are dates, so they sort as text.
+            notice_changed: (rsvp.privacy_version.as_deref())
+                .is_some_and(|seen| seen < PRIVACY_VERSION),
             changed: matches!(
                 (guest.event.changed_at, rsvp.responded_at),
                 (Some(changed), Some(answered)) if changed > answered
@@ -362,6 +367,7 @@ pub(crate) fn preview(event: &Event, lang: Lang) -> Response {
         question: Question::new(details, lang, None),
         open_questions: OpenQuestion::all(details, lang, &[]),
         first_visit: true,
+        notice_changed: false,
         changed: false,
         accepts_answers: true,
         flash: None,
@@ -570,6 +576,15 @@ pub async fn withdraw(State(state): State<AppState>, guest: Guest, headers: Head
         .ok_or(PageError::Gone(lang))?;
     tracing::info!(rsvp = %guest.rsvp.id, "rsvp withdrawn");
     Ok(Notice::Withdrawn.redirect(paths::RSVP, &guest.link, lang))
+}
+
+/// The guest has seen that the privacy notice changed, so the Event tab stops saying it.
+pub async fn notice_seen(State(state): State<AppState>, guest: Guest) -> Page {
+    if !rsvp::see_notice(&state.db, guest.rsvp.id, PRIVACY_VERSION).await? {
+        return Err(PageError::Gone(guest.lang));
+    }
+    let page = GuestLinks::new(&guest.link, guest.lang).page;
+    Ok(Redirect::to(&page).into_response())
 }
 
 #[derive(Deserialize)]

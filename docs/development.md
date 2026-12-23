@@ -170,7 +170,8 @@ agents, but it's the quickest tour for people too. In short:
 - **Keep personal data:** keep it out of the logs, give it a retention rule in
   `src/db/retention.rs`, and update [ropa.md](ropa.md). If it's a guest's, update the
   privacy notices in `templates/privacy/` too, bumping `PRIVACY_VERSION` in
-  `src/web/mod.rs`. The notices are to guests, so a host's data is in the ROPA alone.
+  `src/web/mod.rs`, so that guests who saw the last version are told on their page. The
+  notices are to guests, so a host's data is in the ROPA alone.
 
 ## Tests
 

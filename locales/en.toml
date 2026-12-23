@@ -63,6 +63,9 @@ first_visit_notice = """
 You're invited! To plan the event, we keep your name, what you add here and any note the \
 hosts make, and delete it all 30 days after. Other guests see your first name and \
 initial, and your full name once you're coming, unless you choose otherwise."""
+# To a guest who answered before the privacy notice last changed, and their button.
+notice_changed = "The privacy notice has changed since you last saw it."
+notice_seen = "Got it"
 keep_link = "This page is yours. Keep the link to change your answer later, and don't share it."
 # On a phone, the link at the top of the page to the answer's form.
 answer_invitation = "Answer the invitation"

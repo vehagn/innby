@@ -825,6 +825,10 @@ input[type="color"] {
   --tone: var(--danger);
 }
 
+.notice > :first-child {
+  margin-top: 0;
+}
+
 .notice > :last-child {
   margin-bottom: 0;
 }

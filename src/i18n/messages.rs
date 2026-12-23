@@ -66,6 +66,10 @@ pub struct Messages {
     /// the whole notice in short, so it holds for whatever the event has: questions, a
     /// message board, games.
     pub first_visit_notice: String,
+    /// To a guest who answered under an earlier version of the privacy notice, before a
+    /// link to it, and the button that says they've seen it.
+    pub notice_changed: String,
+    pub notice_seen: String,
     pub keep_link: String,
     /// On a phone, the link at the top of the Event tab to the answer's form further down.
     pub answer_invitation: String,

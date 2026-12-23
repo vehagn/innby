@@ -39,7 +39,8 @@ use crate::{
 };
 
 /// Version of the privacy notice, recorded with each answer.
-/// Bump it whenever the notice in `templates/privacy/` changes in substance.
+/// Bump it whenever the notice in `templates/privacy/` changes in substance: it's the
+/// date of the change, and guests who saw an earlier one are told on their page.
 pub const PRIVACY_VERSION: &str = "2026-12-22";
 
 const HOUR: Duration = Duration::from_secs(60 * 60);
@@ -151,6 +152,7 @@ pub(crate) fn routers(config: Config, db: PgPool) -> (Router, Option<Router>) {
         .route(paths::RSVP_GAMES, get(games::list))
         .route(paths::RSVP_YOU, get(you::show))
         .route(paths::RSVP_WITHDRAW, post(rsvp::withdraw))
+        .route(paths::RSVP_NOTICE_SEEN, post(rsvp::notice_seen))
         .route(paths::RSVP_BOARD, post(board::create))
         .route(paths::RSVP_BOARD_VOTE, post(board::vote))
         .route(paths::RSVP_BOARD_DELETE, post(board::delete))

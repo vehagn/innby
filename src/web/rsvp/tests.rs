@@ -143,6 +143,39 @@ async fn a_new_time_or_place_shows_the_form_until_answered_again(db: PgPool) {
     assert!(!shows_the_form(&html, &link), "{html}");
 }
 
+/// A guest who answered under an earlier privacy notice is told it changed, until they
+/// say they've seen it or answer again; one who hasn't answered gets the first visit's.
+#[sqlx::test]
+async fn a_changed_privacy_notice_is_said_until_seen(db: PgPool) {
+    let site = Site::new(db);
+    let (kari, link) = site.invite("Kari", 1).await;
+    let page = format!("/r/{link}?lang=en");
+    let changed = escape(&en().notice_changed);
+    let says_so = async || body(site.get(&page).await).await.contains(&changed);
+    let saw = async |version: &str| {
+        let seen = rsvp::see_notice(&site.db, kari.id, version).await;
+        assert!(seen.unwrap());
+    };
+    let answer = async || {
+        let form = "response=attending&party_size=1&name_display=full";
+        let response = site.post(&page, form).await;
+        assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    };
+    assert!(!says_so().await);
+    answer().await;
+    assert!(!says_so().await);
+
+    saw("2026-01-01").await;
+    assert!(says_so().await);
+    let response = site.post(&format!("/r/{link}/notice?lang=en"), "").await;
+    assert_eq!(location(&response), page);
+    assert!(!says_so().await);
+
+    saw("2026-01-01").await;
+    answer().await;
+    assert!(!says_so().await);
+}
+
 #[sqlx::test]
 async fn bad_links_all_look_the_same(db: PgPool) {
     let site = Site::new(db);

@@ -27,6 +27,13 @@
   {% if first_visit %}
   <p class="notice small">{{ t.first_visit_notice }} <a href="{{ lang.privacy() }}">{{ t.privacy_link }}</a></p>
   {% endif %}
+  {#- Until they say so, or answer again, which records the version as well. #}
+  {% if notice_changed %}
+  <form class="notice small" method="post" action="{{ links.notice_seen }}">
+    <p>{{ t.notice_changed }} <a href="{{ lang.privacy() }}">{{ t.privacy_link }}</a></p>
+    <button class="link">{{ t.notice_seen }}</button>
+  </form>
+  {% endif %}
   {#- The form below says as much as "No answer yet" would. #}
   {% if !to_answer %}<p>{{ crate::i18n::bold(t.your_answer, "answer", status)|safe }}</p>{% endif %}
   {% if let Some(deadline) = event.rsvp_deadline %}

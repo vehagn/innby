@@ -578,6 +578,22 @@ pub async fn rename(db: impl PgExecutor<'_>, id: Uuid, name: &str) -> sqlx::Resu
     Ok(result.rows_affected() == 1)
 }
 
+/// Records the version of the privacy notice the guest has seen. False if they're gone.
+pub async fn see_notice(
+    db: impl PgExecutor<'_>,
+    id: Uuid,
+    privacy_version: &str,
+) -> sqlx::Result<bool> {
+    let result = sqlx::query!(
+        "update rsvp set privacy_version = $2 where id = $1",
+        id,
+        privacy_version,
+    )
+    .execute(db)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}
+
 /// Stores a new, unconfirmed address with the guest's consent.
 pub async fn set_email(
     db: impl PgExecutor<'_>,

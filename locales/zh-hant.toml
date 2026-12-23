@@ -57,6 +57,9 @@ greeting = "{name}，你好！"
 first_visit_notice = """
 你被邀請囉！為了籌備聚會，我們會儲存你的姓名、你在這裡填寫的內容以及主人可能寫下的備註，並在聚會結束 30 天後全部\
 刪除。其他賓客會看到你的部分姓名；你確認參加後，他們會看到你的全名，除非你另有選擇。"""
+# To a guest who answered before the privacy notice last changed, and their button.
+notice_changed = "自你上次查看以來，隱私聲明有了變更。"
+notice_seen = "知道了"
 keep_link = "這是你的個人頁面。請保存好連結，以便日後修改回覆，不要分享給別人。"
 # On a phone, the link at the top of the page to the answer's form.
 answer_invitation = "回覆邀請"

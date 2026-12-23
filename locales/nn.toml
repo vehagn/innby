@@ -58,6 +58,9 @@ first_visit_notice = """
 Du er invitert! For å planleggje festen lagrar vi namnet ditt, det du legg inn her og eit \
 eventuelt notat frå vertskapet, og slettar alt 30 dagar etter. Andre gjester ser førenamnet \
 og initialen din, og heile namnet når du har sagt at du kjem, med mindre du vel noko anna."""
+# To a guest who answered before the privacy notice last changed, and their button.
+notice_changed = "Personvernerklæringa er endra sidan du sist såg ho."
+notice_seen = "Greitt"
 keep_link = """
 Dette er den personlege sida di. Ta vare på lenkja for å endre svaret seinare, og ikkje \
 del ho med andre."""

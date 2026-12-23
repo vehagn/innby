@@ -60,6 +60,9 @@ greeting = "{name}，你好！"
 first_visit_notice = """
 你被邀请啦！为了筹备聚会，我们会保存你的姓名、你在这里填写的内容以及主人可能写下的备注，并在聚会结束 30 天后全部\
 删除。其他宾客会看到你的部分姓名；你确认参加后，他们会看到你的全名，除非你另有选择。"""
+# To a guest who answered before the privacy notice last changed, and their button.
+notice_changed = "自你上次查看以来，隐私声明有了变更。"
+notice_seen = "知道了"
 keep_link = "这是你的个人页面。请保存好链接，以便日后修改回复，不要分享给别人。"
 # On a phone, the link at the top of the page to the answer's form.
 answer_invitation = "回复邀请"

@@ -50,6 +50,7 @@ guest expects to give.
   how the name shows on the guest list, including not at all (Art. 21), the guest list on
   a page of its own so that link previews in chat apps never receive names, a
   `robots.txt` and `noindex` that keep crawlers out, a full notice at `/privacy`,
+  a line on their page to guests who saw an earlier version of it,
   self-service access, export and deletion on every RSVP page, rectification there too
   but for the name on a personal invitation, which the host corrects when asked, and
   objection handled as deletion.

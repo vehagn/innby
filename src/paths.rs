@@ -35,6 +35,8 @@ pub const RSVP_GAMES: &str = "/r/{link}/games";
 pub const RSVP_BOARD: &str = "/r/{link}/board";
 pub const RSVP_BOARD_VOTE: &str = "/r/{link}/board/{post}/vote";
 pub const RSVP_BOARD_DELETE: &str = "/r/{link}/board/{post}/delete";
+/// Saying they've seen that the privacy notice changed.
+pub const RSVP_NOTICE_SEEN: &str = "/r/{link}/notice";
 /// The guest's details: their name, e-mail, this device, their data.
 pub const RSVP_YOU: &str = "/r/{link}/you";
 /// Taking the answer back, to not answered yet.
@@ -224,6 +226,7 @@ pub struct GuestLinks {
     pub board: String,
     pub you: String,
     pub withdraw: String,
+    pub notice_seen: String,
     /// The event as a calendar file, in the guest's language.
     pub calendar: String,
     /// The same with the link to the guest's page in it.
@@ -248,6 +251,7 @@ impl GuestLinks {
             board: at(RSVP_BOARD),
             you: at(RSVP_YOU),
             withdraw: at(RSVP_WITHDRAW),
+            notice_seen: at(RSVP_NOTICE_SEEN),
             calendar: at(RSVP_CALENDAR),
             calendar_with_link: format!("{}&link=yes", at(RSVP_CALENDAR)),
             remember: at(RSVP_REMEMBER),

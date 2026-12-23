@@ -63,6 +63,9 @@ Du er invitert! For å planlegge festen lagrer vi navnet ditt, det du legger inn
 eventuelt notat fra vertskapet, og sletter alt 30 dager etter. Andre gjester ser fornavnet \
 og initialen din, og hele navnet når du har sagt at du kommer, med mindre du velger noe \
 annet."""
+# To a guest who answered before the privacy notice last changed, and their button.
+notice_changed = "Personvernerklæringen er endret siden du sist så den."
+notice_seen = "Greit"
 keep_link = """
 Dette er din personlige side. Ta vare på lenken for å endre svaret senere, og ikke del \
 den med andre."""
