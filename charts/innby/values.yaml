@@ -94,7 +94,7 @@ games:
   url: ""
   # INNBY_GAMES: the games guests are offered, the image's by default. Hosts turn them
   # on per event in the admin UI.
-  list: "reaction:time:Reaction; snake:points:server:Snake; tetris:points:server:Tetris; balloon:points:server:Balloon; spot:points:server:Spot the guest"
+  list: "reaction:time:server:Reaction; snake:points:server:Snake; tetris:points:server:Tetris; balloon:points:server:Balloon; spot:points:server:Spot the guest"
   image:
     repository: ghcr.io/vehagn/innby-games
     # Defaults to Innby's image's tag.

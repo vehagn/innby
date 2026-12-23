@@ -1,7 +1,7 @@
-// What a game's server needs, in plain Node with no packages: rounds, working out the
-// score by replaying them, and passing it to Innby's internal API. See docs/games.md.
+// What a game's server needs, in plain Node with no packages: rounds, their scores, and
+// passing those to Innby's internal API. See docs/games.md. There are two kinds of round.
 //
-// A round goes:
+// One that's played in the browser and replayed here, `gameApi`, goes:
 //   1. POST {game}/api/rounds: the server makes a seed, and notes when.
 //   2. The browser plays with the game's logic and that seed, noting every move.
 //   3. POST {game}/api/rounds/{round} with {moves, token, lang}: the server replays the
@@ -11,9 +11,16 @@
 // The browser never says what it scored, so it can't make a score up. It could still
 // send moves a program chose, but only in real time: a round whose moves need longer
 // than it took is refused.
+//
+// One that's played here as it happens, `liveApi`, is for a game that can't be replayed,
+// or is over before a replay would tell anything. It goes:
+//   1. The page opens a WebSocket, {game}/api/play, and says who's playing: {token, lang}.
+//   2. The server plays the round with it, over that connection, and works the score out.
+//   3. It sends the score to Innby, and the page the score and the table.
 import { randomInt, randomUUID } from "node:crypto";
 
 import { replay } from "./replay.js";
+import { accept } from "./websocket.js";
 
 /** How long a round may last before it can't be finished. */
 const ROUND_LIFETIME_MS = 2 * 60 * 60 * 1000;
@@ -113,6 +120,29 @@ export class Innby {
   }
 }
 
+/** Gives Innby a round's score, when there's someone to keep it for, and answers the page. */
+async function keep(innby, { token, lang }, score) {
+  // Without a token, as when someone opens the game by itself, the score isn't kept.
+  if (!token || !innby) return { status: 200, body: { score, saved: false } };
+  const kept = await innby.send(token, score, lang);
+  return { status: kept.status, body: { score, saved: kept.status === 200, ...kept.body } };
+}
+
+function answer(response, { status, body }) {
+  response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  response.end(JSON.stringify(body));
+}
+
+/** Answers `GET scores` with the guest's event's table, and returns false for the rest. */
+async function table(innby, request, response, path) {
+  if (request.method !== "GET" || path !== "scores") return false;
+  const token = request.headers.authorization?.replace(/^Bearer /, "");
+  const lang = new URL(request.url, "http://game").searchParams.get("lang");
+  const none = { status: 401, body: { error: "no token" } };
+  answer(response, token && innby ? await innby.table(token, lang) : none);
+  return true;
+}
+
 /**
  * The API a game's page calls, under `{game}/api/`: rounds, and the table. Answers a
  * request it handles, and returns false for one it doesn't.
@@ -120,35 +150,83 @@ export class Innby {
 export function gameApi(logic, innby) {
   const rounds = new Rounds();
   return async (request, response, path) => {
-    const send = (status, body) => {
-      response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-      response.end(JSON.stringify(body));
-    };
     if (request.method === "POST" && path === "rounds") {
-      send(200, rounds.start());
+      answer(response, { status: 200, body: rounds.start() });
       return true;
     }
     const finishing = path.match(/^rounds\/([0-9a-f-]{36})$/);
     if (request.method === "POST" && finishing) {
       const body = await readJson(request);
       const result = rounds.finish(logic, finishing[1], body?.moves);
-      if (result.error) return send(422, result), true;
-      // Without a token, as when someone opens the game by itself, the score isn't kept.
-      if (!body.token || !innby) return send(200, { score: result.score, saved: false }), true;
-      const kept = await innby.send(body.token, result.score, body.lang);
-      send(kept.status, { score: result.score, saved: kept.status === 200, ...kept.body });
+      answer(response, result.error ? { status: 422, body: result } : await keep(innby, body, result.score));
       return true;
     }
-    if (request.method === "GET" && path === "scores") {
-      const token = request.headers.authorization?.replace(/^Bearer /, "");
-      if (!token || !innby) return send(401, { error: "no token" }), true;
-      const lang = new URL(request.url, "http://game").searchParams.get("lang");
-      const table = await innby.table(token, lang);
-      send(table.status, table.body);
-      return true;
-    }
-    return false;
+    return table(innby, request, response, path);
   };
+}
+
+/** How long a page has to say who's playing. */
+const HELLO_MS = 10_000;
+
+/**
+ * The API of a game that's played on its server: the table, as above, and rounds, each a
+ * WebSocket to `{game}/api/play`. `play(connection)` plays one, and resolves to its score,
+ * or to nothing when the round doesn't count; what the page and it say to each other is
+ * theirs. The page then gets `{score, saved, …}` with Innby's table, or `{error}`.
+ *
+ * There are at most `most` rounds at once, and one for each player.
+ */
+export function liveApi(play, innby, most = 1000) {
+  const playing = new Map();
+
+  async function round(connection, who) {
+    // Someone who's come back, as by loading the page again, is done with the round they left.
+    const player = who.token || connection;
+    playing.get(player)?.close();
+    if (playing.size >= most) return { error: "full" };
+    playing.set(player, connection);
+    connection.once("close", () => {
+      if (playing.get(player) === connection) playing.delete(player);
+    });
+    const score = await play(connection);
+    if (score === undefined || connection.closed) return { error: "no score" };
+    try {
+      return (await keep(innby, who, score)).body;
+    } catch (error) {
+      console.error(error);
+      return { score, saved: false };
+    }
+  }
+
+  return {
+    request: (request, response, path) => table(innby, request, response, path),
+    upgrade(request, socket, head, path) {
+      if (path !== "play") return false;
+      const connection = accept(request, socket, head);
+      if (!connection) return true;
+      const late = setTimeout(() => connection.close(1008), HELLO_MS);
+      connection.once("close", () => clearTimeout(late));
+      connection.once("message", async (hello) => {
+        clearTimeout(late);
+        const { token, lang } = parse(hello) ?? {};
+        const result = await round(connection, { token: token && String(token), lang }).catch((error) => {
+          console.error(error);
+          return { error: "failed" };
+        });
+        connection.send(JSON.stringify(result));
+        connection.close();
+      });
+      return true;
+    },
+  };
+}
+
+function parse(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 /** A request's JSON body, up to 1 MiB, or null. */
@@ -160,9 +238,5 @@ async function readJson(request) {
     if (size > 1024 * 1024) return null;
     chunks.push(chunk);
   }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    return null;
-  }
+  return parse(Buffer.concat(chunks).toString("utf8"));
 }

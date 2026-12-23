@@ -1,12 +1,14 @@
 // Serves the example games, in plain Node with no packages: each game's files at
-// /{game}/, the shared ones at /lib/, and for a game with rules (a logic.js), its API at
-// /{game}/api/, which works its scores out and sends them to Innby. See docs/games.md.
+// /{game}/, the shared ones at /lib/, and the game's API at /{game}/api/, which works its
+// scores out and sends them to Innby. A game with rules (a logic.js) is played in the
+// browser and replayed here; one with a server of its own (a server.js) is played here, over
+// a WebSocket. See docs/games.md.
 //
 //   PORT                 where to listen (8082)
-//   INNBY_URL            the site's origin, which the browser-only games call
-//   INNBY_INTERNAL_URL   Innby's internal API, for games with rules
+//   INNBY_URL            the site's origin, for a game in the browser alone, which calls it
+//   INNBY_INTERNAL_URL   Innby's internal API, which takes the scores
 //                        (http://localhost:8083; in a cluster, its internal Service)
-//   INNBY_GAME_KEY_{ID}  each such game's key, from `innby game-key {id}`, e.g.
+//   INNBY_GAME_KEY_{ID}  each game's key, from `innby game-key {id}`, e.g.
 //                        INNBY_GAME_KEY_SNAKE; without it, the game plays but keeps
 //                        no scores
 //
@@ -17,7 +19,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { Innby, gameApi } from "./lib/server.js";
+import { Innby, gameApi, liveApi } from "./lib/server.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT || 8082);
@@ -43,27 +45,30 @@ const policy = [
   "base-uri 'none'",
 ].join("; ");
 
-/** Each game with rules, by id: its API. */
+/** Each game that scores here, by id: its API, as `{ request, upgrade }`. */
 async function games() {
   const apis = new Map();
-  for (const entry of await readdir(root, { withFileTypes: true })) {
-    const logicFile = join(root, entry.name, "logic.js");
-    if (!entry.isDirectory() || !(await stat(logicFile).catch(() => null))) continue;
-    // A game in Rust needs its .wasm built first: `just games`.
-    const logic = await import(logicFile).catch((error) => {
-      console.warn(`${entry.name}: its rules didn't load, so it's left out: ${error.message}`);
+  for (const { name } of (await readdir(root, { withFileTypes: true })).filter((entry) => entry.isDirectory())) {
+    if (name === "lib" || name === "test") continue;
+    const files = await readdir(join(root, name));
+    const file = ["logic.js", "server.js"].find((file) => files.includes(file));
+    if (!file) continue;
+    // Some of a game may have to be built first: `just games`.
+    const game = await import(join(root, name, file)).catch((error) => {
+      console.warn(`${name}: its ${file} didn't load, so it's left out: ${error.message}`);
     });
-    if (!logic) continue;
-    const key = process.env[`INNBY_GAME_KEY_${entry.name.toUpperCase().replaceAll("-", "_")}`];
-    if (!key) console.warn(`${entry.name}: no INNBY_GAME_KEY, so its scores aren't kept`);
-    apis.set(entry.name, gameApi(logic, key ? new Innby(internal, entry.name, key) : null));
+    if (!game) continue;
+    const key = process.env[`INNBY_GAME_KEY_${name.toUpperCase().replaceAll("-", "_")}`];
+    if (!key) console.warn(`${name}: no INNBY_GAME_KEY, so its scores aren't kept`);
+    const innby = key ? new Innby(internal, name, key) : null;
+    apis.set(name, file === "logic.js" ? { request: gameApi(game, innby) } : liveApi(game.play, innby));
   }
   return apis;
 }
 
 const apis = await games();
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   response.setHeader("Content-Security-Policy", policy);
   response.setHeader("Referrer-Policy", "no-referrer");
   response.setHeader("X-Content-Type-Options", "nosniff");
@@ -77,7 +82,7 @@ createServer(async (request, response) => {
     const [, game, rest] = path.match(/^\/([a-z0-9-]+)\/(.*)$/) ?? [];
     if (game && rest.startsWith("api/")) {
       const api = apis.get(game);
-      if (api && (await api(request, response, rest.slice(4)))) return;
+      if (api && (await api.request(request, response, rest.slice(4)))) return;
       response.writeHead(404).end();
       return;
     }
@@ -111,6 +116,15 @@ createServer(async (request, response) => {
     if (!response.headersSent) response.writeHead(500);
     response.end();
   }
-}).listen(port, () => {
-  console.log(`games on :${port}: ${[...apis.keys()].join(", ") || "none"} with rules`);
+});
+server.on("upgrade", (request, socket, head) => {
+  // Node leaves the socket to us from here, its errors too.
+  socket.on("error", () => socket.destroy());
+  const [, game, rest] = request.url.match(/^\/([a-z0-9-]+)\/api\/([a-z]+)$/) ?? [];
+  if (!apis.get(game)?.upgrade?.(request, socket, head, rest)) {
+    socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+  }
+});
+server.listen(port, () => {
+  console.log(`games on :${port}: ${[...apis.keys()].join(", ") || "none"} keep the scores`);
 });

@@ -27,7 +27,7 @@ That builds and runs your checkout:
 |---|---|
 | http://localhost:8080 | the public site |
 | http://localhost:8081 | the admin UI; user `admin`, password `innby`, or `editor`, `organiser`, `viewer`, `nobody` (no role) or `helper` (a viewer of the Christmas party only), with the same password |
-| http://localhost:8082 | the example minigames in `games/`, on an origin of their own, with the servers of Snake, Tetris, Balloon and Spot the guest |
+| http://localhost:8082 | the example minigames in `games/`, on an origin of their own, with their servers |
 | http://localhost:8025 | Mailpit, the inbox for every mail the site sends, and the links to set a password for users made in the admin UI |
 
 Ctrl-C stops it. `just dev down`, on your machine, stops the dev container; its database
@@ -191,8 +191,9 @@ agents, but it's the quickest tour for people too. In short:
   own. Mail lands in an inbox the test reads, and single sign-on runs against a fake
   provider. `src/e2e/mod.rs` explains how to add a journey.
 - **The example games' tests**, in `games/test/`, with Node.js's own runner
-  (`node --test games/test/*.test.js`): their rules, and their servers' rounds; and those of the games
-  in Rust, beside their rules. `just games` builds those to WebAssembly first.
+  (`node --test games/test/*.test.js`): their rules, their servers' rounds, and the
+  WebSockets some are played over; and those of the games in Rust, beside their rules.
+  `just games` builds those to WebAssembly first.
 
 Router-level helpers: `web::testing::Site` for the public site, `admin::testing::Admin`
 for a logged-in host of any role, or by name with none (`as_user`), with `event()`,
