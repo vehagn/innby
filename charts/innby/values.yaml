@@ -184,28 +184,32 @@ janitor:
 
 # Anonymous metrics for Prometheus: requests by route pattern and how long they took,
 # mail sent and failed, the outbox, data overdue for deletion, database connections and
-# memory. Nothing per event or guest. The site, the admin UI and the mailer each serve them at /metrics on this
-# port, which no route or Ingress reaches; the network policies below say who may.
+# memory. Nothing per event or guest. The site, the admin UI and the mailer each serve
+# them at /metrics on this port, which no route or Ingress reaches; the network policies
+# below say who may.
 metrics:
-  enabled: false
+  enabled: true
   port: 9090
-  # A ServiceMonitor scraping all three, through a ClusterIP Service each, for a cluster
-  # with the Prometheus Operator's CRDs.
+  # A ServiceMonitor scraping all three, through a ClusterIP Service each. auto makes one
+  # when the cluster has the Prometheus Operator's CRDs, as Helm and Argo CD can tell;
+  # `helm template` and Kustomize by themselves can't, so there it takes true.
   serviceMonitor:
-    enabled: false
+    enabled: auto   # or true, false
     # e.g. 30s; Prometheus's own when empty.
     interval: ""
-    # The labels your Prometheus picks ServiceMonitors by, e.g. { release: prometheus }.
-    labels: {}
+    # The labels your Prometheus picks ServiceMonitors by. kube-prometheus-stack's goes by
+    # the name of its release, which this takes to be the chart's own.
+    labels: { release: kube-prometheus-stack }
   # An alert when the janitor isn't deleting what's due, as a PrometheusRule for the same
   # operator: without it, only a failed Job says so.
   prometheusRule:
-    enabled: false
+    enabled: auto   # or true, false
     # How long past its time data may be before it fires: more than the time between two
     # of the janitor's runs, which is an hour.
     overdueHours: 2
-    # The labels your Prometheus picks PrometheusRules by, e.g. { release: prometheus }.
-    labels: {}
+    # The labels your Prometheus picks PrometheusRules by, as for the ServiceMonitor. It
+    # ignores a rule without them, and nothing says so.
+    labels: { release: kube-prometheus-stack }
     # Labels for the alert itself, for Alertmanager to route it by, beside or in place of
     # severity: warning.
     alertLabels: {}

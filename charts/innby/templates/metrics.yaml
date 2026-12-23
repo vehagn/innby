@@ -27,7 +27,7 @@ spec:
 {{- end }}
 {{- end }}
 {{- with .Values.metrics.serviceMonitor }}
-{{- if .enabled }}
+{{- if include "innby.makesOperatorKind" (dict "root" $ "enabled" .enabled "kind" "ServiceMonitor") }}
 {{- if not $.Values.metrics.enabled }}
 {{- fail "metrics.serviceMonitor: turn on metrics.enabled too, or there's nothing to scrape" }}
 {{- end }}
@@ -57,7 +57,7 @@ spec:
 {{- end }}
 {{- end }}
 {{- with .Values.metrics.prometheusRule }}
-{{- if .enabled }}
+{{- if include "innby.makesOperatorKind" (dict "root" $ "enabled" .enabled "kind" "PrometheusRule") }}
 {{- if not $.Values.metrics.enabled }}
 {{- fail "metrics.prometheusRule: turn on metrics.enabled too, or the alert has nothing to go by" }}
 {{- end }}

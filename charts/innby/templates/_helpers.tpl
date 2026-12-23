@@ -276,6 +276,18 @@ securityContext:
 {{- end }}
 {{- end }}
 
+{{/* Whether to make a kind of the Prometheus Operator's: when it's enabled, or, when that's
+     auto, when there are metrics and the cluster has the kind. */}}
+{{- define "innby.makesOperatorKind" -}}
+{{- if eq (toString .enabled) "auto" -}}
+{{- if and .root.Values.metrics.enabled (.root.Capabilities.APIVersions.Has (printf "monitoring.coreos.com/v1/%s" .kind)) -}}
+true
+{{- end -}}
+{{- else if .enabled -}}
+true
+{{- end -}}
+{{- end }}
+
 {{/* NetworkPolicy ingress to the metrics' port, from networkPolicy.metricsFrom. */}}
 {{- define "innby.metricsIngress" -}}
 {{- if .Values.metrics.enabled -}}

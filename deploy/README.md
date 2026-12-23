@@ -47,10 +47,13 @@ name MailerSend and Authelia by hostname.
    `AppProject` destinations.
 6. **Check.** `https://fest.stonegarden.dev/readyz` should answer 200. Create an event
    and a test invitation in the admin UI, open its link, answer, then delete it from the
-   RSVP page.
+   RSVP page. Prometheus's page of alerts should list `InnbyDataOverdueForDeletion`.
 
 To see what Argo CD will apply, `helm template innby charts/innby --namespace innby
---values deploy/values.yaml` from the repository root renders the chart's part.
+--values deploy/values.yaml` from the repository root renders the chart's part. Argo CD
+also tells the chart what the cluster has, which adds the ServiceMonitor and the alert:
+`--api-versions monitoring.coreos.com/v1/ServiceMonitor --api-versions
+monitoring.coreos.com/v1/PrometheusRule` does the same.
 
 ## Things to verify after the first deploy
 

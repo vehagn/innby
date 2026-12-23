@@ -1,4 +1,4 @@
-# An existing CloudNativePG cluster, with both kinds of network policy.
+# An existing CloudNativePG cluster, with both kinds of network policy and no metrics.
 siteUrl: https://fest.example.com
 controller: { name: Kari Nordmann, email: kari@example.com }
 database:
@@ -7,5 +7,6 @@ secrets: { existingSecret: innby }
 mailer:
   from: Innby <fest@example.com>
   smtpUrl: smtp://smtp.example.com:587?tls=required
+metrics: { enabled: false }
 networkPolicy: { enabled: true }
 ciliumNetworkPolicy: { enabled: true, cnpg: { enabled: true } }

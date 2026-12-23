@@ -751,8 +751,8 @@ lower-case address, and a sign-up's group in the sign-up's own event.
 | Hosts' refresh tokens (as keyed hashes), logged-out JWTs and the admin forms' tokens | until they expire; a day for a form's |
 
 Each rule is applied whatever becomes of the others, and the janitor's Job fails if one
-did. Since nobody watches a CronJob, the site's metrics say what's overdue, and the chart
-has an alert on it (see [Metrics](#metrics)).
+did. Since nobody watches a CronJob, the site's metrics say what's overdue, and with the
+Prometheus Operator the chart sets an alert on it (see [Metrics](#metrics)).
 
 Nothing is backed up on purpose: nothing should outlive those 30 days.
 
@@ -801,8 +801,8 @@ processing, with the legal bases; the privacy notice is at `/privacy` in every l
 With `INNBY_METRICS_LISTEN` set, the site, the admin UI and the mailer each serve
 metrics for Prometheus at `/metrics` on that address, a port apart from the pages, which
 no route or Ingress leads to and the network policies open only to whoever scrapes them.
-The chart's `metrics` turns them on, with a ClusterIP Service each, a
-ServiceMonitor and an alert for the Prometheus Operator, and a dashboard for Grafana
+The chart turns them on, with a ClusterIP Service each, a ServiceMonitor and an alert where
+the cluster has the Prometheus Operator, and, if asked, a dashboard for Grafana
 (`charts/innby/dashboards/innby.json`).
 
 They say how Innby is doing, never who did what:

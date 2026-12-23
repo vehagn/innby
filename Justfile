@@ -160,14 +160,34 @@ chart:
     fails --set database.cnpg.cluster=innby-postgres --set database.existingSecret=db
     fails --set games.internal.enabled=true --set networkPolicy.enabled=true
     fails --set games.enabled=true
-    fails --set metrics.serviceMonitor.enabled=true
-    fails --set metrics.prometheusRule.enabled=true
+    fails --set metrics.enabled=false --set metrics.serviceMonitor.enabled=true
+    fails --set metrics.enabled=false --set metrics.prometheusRule.enabled=true
+    fails --set metrics.enabled=false --set metrics.grafanaDashboard.enabled=true
     fails --set metrics.grafanaDashboard.enabled=true
-    fails --set metrics.enabled=true --set metrics.grafanaDashboard.enabled=true
+    fails --set metrics.prometheusRule.enabled=yes-please
     fails --set games.enabled=true --set games.url=https://fest.example.com/games
     fails --set games.internal.enabled=true --set ciliumNetworkPolicy.enabled=true \
       --set ciliumNetworkPolicy.ingressFromEntities[0]=ingress
     echo "The chart refuses the settings that can't work."
+    operator() {
+      local expected="$1"
+      shift
+      local kinds
+      kinds="$(helm template innby "$chart" --values "$chart/ci/minimal-values.yaml" "$@" \
+        | grep -cE '^kind: (ServiceMonitor|PrometheusRule)$' || true)"
+      if [[ "$kinds" != "$expected" ]]; then
+        echo "expected $expected of the Prometheus Operator's kinds, not $kinds: $*" >&2
+        exit 1
+      fi
+    }
+    crds=(--api-versions monitoring.coreos.com/v1/ServiceMonitor
+      --api-versions monitoring.coreos.com/v1/PrometheusRule)
+    operator 0
+    operator 2 "${crds[@]}"
+    operator 0 "${crds[@]}" --set metrics.enabled=false
+    operator 1 "${crds[@]}" --set metrics.prometheusRule.enabled=false
+    operator 2 --set metrics.serviceMonitor.enabled=true --set metrics.prometheusRule.enabled=true
+    echo "The chart makes the alert and the ServiceMonitor where the cluster has their kinds."
 
 # `just db prepare` regenerates the offline query data in .sqlx/, which is committed.
 # `just db reset` drops the dev database and builds it again from the migrations.

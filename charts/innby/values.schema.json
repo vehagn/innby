@@ -185,7 +185,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
+            "enabled": { "enum": [true, false, "auto"] },
             "interval": { "type": "string", "pattern": "^([0-9]+(ms|s|m|h))*$" },
             "labels": { "type": "object", "additionalProperties": { "type": "string" } }
           }
@@ -194,7 +194,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "enabled": { "type": "boolean" },
+            "enabled": { "enum": [true, false, "auto"] },
             "overdueHours": { "type": "integer", "minimum": 1 },
             "labels": { "type": "object", "additionalProperties": { "type": "string" } },
             "alertLabels": { "type": "object", "additionalProperties": { "type": "string" } }

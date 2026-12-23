@@ -11,8 +11,9 @@ runs its four workloads on your own Postgres:
 | `janitor` | CronJob, hourly | Deletes what the retention rules say is due |
 
 It needs no CRDs. With the Gateway API installed it can make HTTPRoutes, or else
-Ingresses; it can add NetworkPolicies, or CiliumNetworkPolicies with Cilium; and it
-can use a CloudNativePG cluster by name. Pods run as non-root with a read-only root
+Ingresses; it can add NetworkPolicies, or CiliumNetworkPolicies with Cilium; it can use a
+CloudNativePG cluster by name; and where it finds the Prometheus Operator it has it
+scrape Innby and warn when guests' data isn't deleted on time. Pods run as non-root with a read-only root
 filesystem and no API token, so they fit the `restricted` Pod Security Standard.
 
 ## Install
@@ -180,24 +181,33 @@ and what a game must do.
 
 ## Metrics
 
-`metrics.enabled` has the site, the admin UI and the mailer serve anonymous metrics for
-Prometheus at `/metrics` on `metrics.port`, 9090, a port of its own that no route or
+The site, the admin UI and the mailer serve anonymous metrics for Prometheus, unless
+`metrics.enabled` is false, at `/metrics` on `metrics.port`, 9090, a port of its own that no route or
 Ingress reaches: requests by route pattern and status, how long they took, mail sent and
 failed, the outbox, data overdue for deletion, database connections and memory. Nothing
 per event or guest, and never a link; [docs/architecture.md](../../docs/architecture.md#metrics) lists them.
 
 Each workload's metrics get a ClusterIP Service of their own,
 `{release}-{web,admin,mailer}-metrics`, apart from the pages' Services, so a LoadBalancer
-or NodePort for those never exposes them. With the Prometheus Operator,
-`metrics.serviceMonitor.enabled` adds a ServiceMonitor for them, whose targets' job is
-their workload, and `metrics.serviceMonitor.labels` the labels your Prometheus selects it
-by.
+or NodePort for those never exposes them. In a cluster with the Prometheus Operator, two
+more things come with them:
 
-Everything is promised to be deleted 30 days after an event, and only the janitor's CronJob
-sees to it, so turn on `metrics.prometheusRule.enabled` as well: a PrometheusRule with one
-alert, `InnbyDataOverdueForDeletion`, which fires when data is more than
-`metrics.prometheusRule.overdueHours`, 2, past its time. Raise that if you have
-`janitor.schedule` run less often than hourly.
+- `metrics.serviceMonitor`: a ServiceMonitor for them, whose targets' job is their
+  workload.
+- `metrics.prometheusRule`: a PrometheusRule with one alert, `InnbyDataOverdueForDeletion`.
+  Everything is promised to be deleted 30 days after an event, and only the janitor's
+  CronJob sees to it, so the alert fires when data is more than `overdueHours`, 2, past
+  its time. Raise that if you have `janitor.schedule` run less often than hourly.
+
+Both have `enabled: auto`, which makes them only when the cluster has the operator's CRDs.
+Helm sees that when it installs, and so does Argo CD, but `helm template` and Kustomize by
+themselves don't, so set `true` there, or `false` to go without.
+
+Prometheus must also be told to load them. Both are labelled
+`release: kube-prometheus-stack`, which is what that chart's Prometheus goes by when its
+release has the chart's own name. If yours goes by another label, set it in `labels`: a rule
+without it is ignored, and nothing says so. Prometheus's page of alerts lists
+`InnbyDataOverdueForDeletion` once it's loaded.
 
 `dashboards/innby.json` is a Grafana dashboard of them: requests by status and route,
 answer times, mail and the outbox, overdue deletions, memory and database connections. With the Grafana
@@ -213,7 +223,7 @@ anyone, or for Cilium to anything in the cluster.
 ## Network policies
 
 Either kind lets each workload reach only what it needs: the site and the admin UI
-accept traffic on their ports, the mailer nothing but Prometheus when `metrics` is on,
+accept traffic on their ports, the mailer nothing but Prometheus unless `metrics` is off,
 the janitor nothing, and each may reach DNS and Postgres, the mailer its SMTP server,
 and the admin UI its OIDC provider. Turn on one kind, not both.
 
