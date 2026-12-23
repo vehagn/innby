@@ -1,0 +1,6 @@
+dependencies:
+- name: innby-arena
+  repository: oci://ghcr.io/vehagn/charts
+  version: 0.1.0
+digest: sha256:d84d6065e4f120914a9e0537971b6853c1e9449ce9a90c14844bb78e9f78ff38
+generated: "2026-12-23T21:11:41.154416000Z"

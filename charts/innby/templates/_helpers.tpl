@@ -226,19 +226,52 @@ securityContext:
 
 {{/* Whether the site opens its internal port for games' servers. */}}
 {{- define "innby.gamesInternal" -}}
-{{- if or .Values.games.enabled .Values.games.internal.enabled }}true{{ end }}
+{{- if or .Values.games.enabled .Values.games.internal.enabled .Values.arena.enabled }}true{{ end }}
 {{- end }}
 
-{{/* The labels of the pods that may send scores: the chart's games', or those named. */}}
-{{- define "innby.gamesPodLabels" -}}
-{{- $labels := .Values.games.internal.podLabels }}
-{{- if and (not $labels) .Values.games.enabled }}
-{{- $labels = include "innby.selectorLabels" (dict "root" . "component" "games") | fromYaml }}
+{{/* INNBY_GAMES: extraConfig's, or the example games when they're on, and Arena before
+them when it is. */}}
+{{- define "innby.gamesList" -}}
+{{- $list := .Values.extraConfig.INNBY_GAMES }}
+{{- if and (not $list) .Values.games.enabled }}
+{{- $list = required "games.list: the games guests are offered" .Values.games.list }}
 {{- end }}
-{{- if not $labels }}
+{{- $arena := ternary "arena:points:server:Arena" "" .Values.arena.enabled }}
+{{- list $arena $list | compact | join "; " }}
+{{- end }}
+
+{{/* Where guests reach Arena, which its own chart makes the route to. */}}
+{{- define "innby.arenaUrl" -}}
+{{- $url := required "arena.url: where guests reach Arena, a hostname of its own, e.g. https://arena.example.com" .Values.arena.url }}
+{{- if eq (urlParse $url).host (urlParse (include "innby.siteUrl" .)).host }}
+{{- fail "arena.url: Arena needs a hostname of its own; on the site's, a game could read guests' links" }}
+{{- end }}
+{{- if and (or .Values.nameOverride .Values.fullnameOverride) (not .Values.arena.internalUrl) }}
+{{- fail (printf "arena.internalUrl: with Innby's names overridden, say where its internal API is: http://%s:8083" (include "innby.component" (dict "root" . "component" "internal"))) }}
+{{- end }}
+{{- $url }}
+{{- end }}
+
+{{/* The pods that may send scores, as a list of selectors: the chart's games, Arena, and
+those named. */}}
+{{- define "innby.gamesPods" -}}
+{{- if .Values.arena.enabled }}
+- matchLabels:
+    app.kubernetes.io/name: innby-arena
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+{{- if .Values.games.enabled }}
+- matchLabels:
+    {{- include "innby.selectorLabels" (dict "root" . "component" "games") | nindent 4 }}
+{{- end }}
+{{- with .Values.games.internal.podLabels }}
+- matchLabels:
+    {{- toYaml . | nindent 4 }}
+{{- else }}
+{{- if .Values.games.internal.enabled }}
 {{- fail "games.internal.podLabels: name the labels of the games' servers' pods, which alone may send scores" }}
 {{- end }}
-{{- toYaml $labels }}
+{{- end }}
 {{- end }}
 
 {{/* Where guests reach the games: an origin of its own, never the site's. */}}

@@ -19,3 +19,8 @@ games:
   internal:
     enabled: true
     podLabels: { app.kubernetes.io/name: innby-games }
+arena:
+  enabled: true
+  url: https://arena.example.com
+  key: { existingSecret: innby-games-keys }
+  ciliumNetworkPolicy: { enabled: true }

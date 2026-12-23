@@ -133,6 +133,11 @@
         }
       }
     },
+    "arena": {
+      "description": "Its own chart's schema has the rest.",
+      "type": "object",
+      "properties": { "enabled": { "type": "boolean" }, "url": { "$ref": "#/definitions/url" } }
+    },
     "admin": {
       "type": "object",
       "additionalProperties": false,

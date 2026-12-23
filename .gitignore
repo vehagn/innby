@@ -1,4 +1,6 @@
 /target
+# Fetched by `helm dependency build`, as charts/innby/Chart.lock says
+/charts/innby/charts/
 # Built by `just games`
 /games/*/*.wasm
 .env

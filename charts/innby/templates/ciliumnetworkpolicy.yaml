@@ -20,7 +20,7 @@ spec:
     {{- include "innby.ciliumIngress" (dict "entities" $policy.ingressFromEntities "endpoints" $policy.ingressFromEndpoints "port" 8080) | nindent 4 }}
     {{- if include "innby.gamesInternal" . }}
     # Games' servers, sending scores.
-    {{- $games := list (dict "matchLabels" (include "innby.gamesPodLabels" . | fromYaml)) }}
+    {{- $games := include "innby.gamesPods" . | fromYamlArray }}
     {{- include "innby.ciliumIngress" (dict "endpoints" $games "port" 8083) | nindent 4 }}
     {{- end }}
     {{- include "innby.ciliumMetricsIngress" . | nindent 4 }}

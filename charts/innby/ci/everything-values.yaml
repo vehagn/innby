@@ -45,3 +45,14 @@ games:
   url: https://games.example.com
   keys:
     values: { snake: c25ha2Uta2V5, tetris: dGV0cmlzLWtleQ, balloon: YmFsbG9vbi1rZXk, spot: c3BvdC1rZXk }
+  internal:
+    enabled: true
+    podLabels: { app.kubernetes.io/name: more-games }
+arena:
+  enabled: true
+  url: https://arena.example.com
+  key: { existingSecret: innby-games-keys }
+  httpRoute:
+    enabled: true
+    parentRefs: [{ name: external, namespace: gateway }]
+  networkPolicy: { enabled: true }

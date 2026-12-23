@@ -22,9 +22,10 @@ spec:
     {{- if include "innby.gamesInternal" . }}
     # Games' servers, sending scores.
     - from:
+        {{- range include "innby.gamesPods" . | fromYamlArray }}
         - podSelector:
-            matchLabels:
-              {{- include "innby.gamesPodLabels" . | nindent 14 }}
+            {{- toYaml . | nindent 12 }}
+        {{- end }}
       ports:
         - { port: 8083, protocol: TCP }
     {{- end }}
