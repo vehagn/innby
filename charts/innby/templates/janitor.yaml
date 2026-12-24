@@ -3,6 +3,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "innby.component" $ctx }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $ctx | nindent 4 }}
 spec:

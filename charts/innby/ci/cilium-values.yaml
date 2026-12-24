@@ -1,4 +1,5 @@
-# Cilium's network policies, with the admin UI on its own hostname and single sign-on.
+# Cilium's network policies, with the admin UI on its own hostname, single sign-on and
+# games.
 siteUrl: https://fest.example.com
 controller: { name: Kari Nordmann, email: kari@example.com }
 database: { existingSecret: innby-postgres-app }
@@ -16,6 +17,9 @@ ciliumNetworkPolicy:
     ingressFromEndpoints: [{ matchLabels: { k8s:io.kubernetes.pod.namespace: gateway } }]
   databaseEndpoints: [{ matchLabels: { cnpg.io/cluster: innby-postgres } }]
 games:
+  enabled: true
+  url: https://games.example.com
+  keys: { existingSecret: innby-games-keys }
   internal:
     enabled: true
     podLabels: { app.kubernetes.io/name: innby-games }
