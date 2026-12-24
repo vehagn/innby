@@ -8,6 +8,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "innby.component" $ctx }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $ctx | nindent 4 }}
 spec:
@@ -61,6 +62,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "innby.component" $ctx }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $ctx | nindent 4 }}
 spec:
@@ -77,6 +79,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: {{ include "innby.gamesKeysSecret" . }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $ctx | nindent 4 }}
 type: Opaque

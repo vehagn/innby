@@ -5,6 +5,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "innby.component" $web }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $web | nindent 4 }}
 spec:
@@ -39,6 +40,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "innby.component" $admin }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $admin | nindent 4 }}
 spec:
@@ -69,6 +71,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "innby.component" $mailer }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $mailer | nindent 4 }}
 spec:
@@ -91,6 +94,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "innby.component" $janitor }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $janitor | nindent 4 }}
 spec:
@@ -108,6 +112,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ include "innby.component" $games }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $games | nindent 4 }}
 spec:

@@ -13,6 +13,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "innby.component" $ctx }}-metrics
+  namespace: {{ $.Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $metrics | nindent 4 }}
     innby/workload: {{ . }}
@@ -37,6 +38,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "innby.fullname" $ }}
+  namespace: {{ $.Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" (dict "root" $ "component" "metrics") | nindent 4 }}
     {{- with .labels }}
@@ -68,6 +70,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: {{ include "innby.fullname" $ }}
+  namespace: {{ $.Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" (dict "root" $ "component" "metrics") | nindent 4 }}
     {{- with .labels }}
@@ -105,6 +108,7 @@ apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDashboard
 metadata:
   name: {{ include "innby.fullname" $ }}
+  namespace: {{ $.Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" (dict "root" $ "component" "metrics") | nindent 4 }}
 spec:

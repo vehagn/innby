@@ -201,6 +201,18 @@ chart:
     operator 1 "${crds[@]}" --set metrics.prometheusRule.enabled=false
     operator 2 --set metrics.serviceMonitor.enabled=true --set metrics.prometheusRule.enabled=true
     echo "The chart makes the alert and the ServiceMonitor where the cluster has their kinds."
+    # Kustomize, from 5.8 on, leaves it to a chart to say what namespace its resources are
+    # in, and one that doesn't say lands wherever Argo CD puts the rest. Arena's chart is
+    # for its own repository to check.
+    for values in "$chart"/ci/*.yaml; do
+      adrift="$(helm template innby "$chart" --namespace party --values "$values" "${crds[@]}" \
+        | perl -0777 -ne 'for (split /^---\n/m) {
+            next unless m{^# Source: innby/templates/(\S+)}m;
+            print " $1" unless /^metadata:\n  name: .*\n  namespace: "party"$/m;
+          }')"
+      [[ -z "$adrift" ]] || { echo "expected the release's namespace, with $values, in:$adrift" >&2; exit 1; }
+    done
+    echo "The chart's resources are all in the release's namespace."
 
 # `just db prepare` regenerates the offline query data in .sqlx/, which is committed.
 # `just db reset` drops the dev database and builds it again from the migrations.

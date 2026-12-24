@@ -8,6 +8,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: {{ include "innby.component" $web }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $web | nindent 4 }}
   {{- with $route.annotations }}
@@ -33,6 +34,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: {{ include "innby.component" $admin }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $admin | nindent 4 }}
   {{- with $route.annotations }}
@@ -59,6 +61,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: {{ include "innby.component" $games }}
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "innby.labels" $games | nindent 4 }}
   {{- with $route.annotations }}
