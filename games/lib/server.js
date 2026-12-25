@@ -18,6 +18,8 @@
 //   2. The server plays the round with it, over that connection, and works the score out.
 //   3. It sends the score to Innby, and the page the score and the table.
 import { randomInt, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import { replay } from "./replay.js";
 import { accept } from "./websocket.js";
@@ -81,9 +83,23 @@ function validMoves(logic, moves) {
 }
 
 /**
- * Innby's internal API, for one game: where it is (INNBY_INTERNAL_URL) and the game's
- * key (from `innby game-key {id}`).
+ * A game's key, from `innby game-key {id}`: in INNBY_GAME_KEY_{ID}, or in the file named by
+ * the game's id in the folder INNBY_GAME_KEYS_DIR, where `innby game-key --dir` puts it.
+ * Undefined without one.
  */
+export async function gameKey(game, env = process.env) {
+  const key = env[`INNBY_GAME_KEY_${game.toUpperCase().replaceAll("-", "_")}`];
+  if (key || !env.INNBY_GAME_KEYS_DIR) return key || undefined;
+  try {
+    return (await readFile(join(env.INNBY_GAME_KEYS_DIR, game), "utf8")).trim() || undefined;
+  } catch (error) {
+    // Innby doesn't offer the game. Anything else, such as a folder it may not read, is a fault.
+    if (error.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
+/** Innby's internal API, for one game: where it is (INNBY_INTERNAL_URL) and the game's key. */
 export class Innby {
   constructor(url, game, key) {
     this.url = url.replace(/\/$/, "");

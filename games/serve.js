@@ -11,6 +11,8 @@
 //   INNBY_GAME_KEY_{ID}  each game's key, from `innby game-key {id}`, e.g.
 //                        INNBY_GAME_KEY_SNAKE; without it, the game plays but keeps
 //                        no scores
+//   INNBY_GAME_KEYS_DIR  or a folder with a file for each key, named by the game's id, as
+//                        `innby game-key --dir` writes them
 //
 // It's a small server for small games: put a proxy in front for HTTPS.
 import { createReadStream } from "node:fs";
@@ -19,7 +21,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { Innby, gameApi, liveApi } from "./lib/server.js";
+import { Innby, gameApi, gameKey, liveApi } from "./lib/server.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT || 8082);
@@ -58,8 +60,8 @@ async function games() {
       console.warn(`${name}: its ${file} didn't load, so it's left out: ${error.message}`);
     });
     if (!game) continue;
-    const key = process.env[`INNBY_GAME_KEY_${name.toUpperCase().replaceAll("-", "_")}`];
-    if (!key) console.warn(`${name}: no INNBY_GAME_KEY, so its scores aren't kept`);
+    const key = await gameKey(name);
+    if (!key) console.warn(`${name}: no key, so its scores aren't kept`);
     const innby = key ? new Innby(internal, name, key) : null;
     apis.set(name, file === "logic.js" ? { request: gameApi(game, innby) } : liveApi(game.play, innby));
   }

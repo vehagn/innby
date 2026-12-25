@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { random } from "../lib/random.js";
-import { Rounds } from "../lib/server.js";
+import { Rounds, gameKey } from "../lib/server.js";
 import * as balloon from "../balloon/logic.js";
 import * as snake from "../snake/logic.js";
 import * as spot from "../spot/logic.js";
@@ -48,4 +51,18 @@ test("moves must be in order, and known", () => {
     const { round } = rounds.start(0);
     assert.match(rounds.finish(snake, round, moves, 60_000).error, /moves are/);
   }
+});
+
+test("a game's key is in its variable, or in its file", async (t) => {
+  const folder = await mkdtemp(join(tmpdir(), "keys-"));
+  t.after(() => rm(folder, { recursive: true }));
+  await writeFile(join(folder, "big-game"), "from-the-file\n");
+  const files = { INNBY_GAME_KEYS_DIR: folder };
+  assert.equal(await gameKey("big-game", files), "from-the-file");
+  assert.equal(await gameKey("big-game", { ...files, INNBY_GAME_KEY_BIG_GAME: "its-own" }), "its-own");
+  // One that Innby doesn't offer has no file, and one that nobody gave a key has neither.
+  assert.equal(await gameKey("snake", files), undefined);
+  assert.equal(await gameKey("snake", { INNBY_GAME_KEY_SNAKE: "" }), undefined);
+  // A folder that can't be read is a fault, not a game without a key.
+  await assert.rejects(gameKey("snake", { INNBY_GAME_KEYS_DIR: join(folder, "big-game") }), { code: "ENOTDIR" });
 });

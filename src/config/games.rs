@@ -8,7 +8,7 @@
 
 use anyhow::{Result, anyhow, bail, ensure};
 
-use super::env::Env;
+use super::{Config, env::Env};
 
 /// How a game's scores rank.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
@@ -50,6 +50,9 @@ pub struct Game {
     pub id: String,
     /// Where its page is, with no slash at the end: `https://games.example.com/snake`.
     pub url: String,
+    /// Whether that's an address of its own, `INNBY_GAME_URL_{ID}`, rather than one under
+    /// `INNBY_GAMES_URL`.
+    pub own_url: bool,
     pub kind: ScoreKind,
     /// Whether the game's own server sends its scores, through the internal API with
     /// the game's key, having worked them out itself. Browsers can't send them then,
@@ -94,6 +97,34 @@ impl Games {
     }
 }
 
+impl Config {
+    /// The keys games' servers send scores with, each with its game's id: the one asked
+    /// for, or those of all the games at `INNBY_GAMES_URL`, which one server has. A game
+    /// at an address of its own has a server of its own, so its key isn't among them.
+    pub fn game_keys(&self, game: Option<&str>) -> Result<Vec<(&str, String)>> {
+        let games: Vec<&Game> = match game {
+            Some(id) => vec![
+                self.games
+                    .find(id)
+                    .filter(|game| game.server)
+                    .ok_or_else(|| {
+                        anyhow!("INNBY_GAMES has no game {id:?} with server: before its name")
+                    })?,
+            ],
+            None => self
+                .games
+                .list
+                .iter()
+                .filter(|game| game.server && !game.own_url)
+                .collect(),
+        };
+        Ok(games
+            .into_iter()
+            .map(|game| (game.id.as_str(), self.link_key.game_key(&game.id)))
+            .collect())
+    }
+}
+
 impl<F: Fn(&str) -> Option<String>> Env<F> {
     /// `INNBY_GAMES`: `id:points|time:Name` each, apart by lines or `;`, as in
     /// `pinball:points:Pinball; quiz:time:Quick quiz`, with `server:` before the name
@@ -121,9 +152,9 @@ impl<F: Fn(&str) -> Option<String>> Env<F> {
                 "INNBY_GAME_URL_{}",
                 game.id.to_ascii_uppercase().replace('-', "_")
             );
-            game.url = match (self.games_address(&own, base_url)?, &shared) {
-                (Some(url), _) => url,
-                (None, Some(shared)) => format!("{shared}/{}", game.id),
+            (game.url, game.own_url) = match (self.games_address(&own, base_url)?, &shared) {
+                (Some(url), _) => (url, true),
+                (None, Some(shared)) => (format!("{shared}/{}", game.id), false),
                 (None, None) => bail!(
                     "INNBY_GAMES_URL must be set for INNBY_GAMES, or {own} for {}",
                     game.id
@@ -186,6 +217,7 @@ fn parse_game(entry: &str) -> Result<Game> {
     Ok(Game {
         id: id.to_owned(),
         url: String::new(),
+        own_url: false,
         kind,
         server,
         name: name.to_owned(),
@@ -288,6 +320,34 @@ mod tests {
         assert!(snake.server && snake.name == "Snake");
         let quiz = found.find("quiz").unwrap();
         assert!(quiz.server && quiz.name == "the quiz");
+    }
+
+    #[test]
+    fn a_games_server_gets_the_keys_of_the_games_it_has() {
+        let config = crate::config::tests::parse(&[
+            ("INNBY_GAMES_URL", "https://games.example.com"),
+            ("INNBY_GAME_URL_BIG_GAME", "https://big.example.org"),
+            (
+                "INNBY_GAMES",
+                "big-game:points:server:Big game; snake:points:server:Snake; quiz:time:Quiz; \
+                 spot:points:server:Spot",
+            ),
+        ])
+        .unwrap();
+        let key = |id: &str| config.link_key.game_key(id);
+        // Not the quiz's, which has no server, nor that of the game on another's.
+        assert_eq!(
+            config.game_keys(None).unwrap(),
+            [("snake", key("snake")), ("spot", key("spot"))]
+        );
+        assert_eq!(
+            config.game_keys(Some("big-game")).unwrap(),
+            [("big-game", key("big-game"))]
+        );
+        for id in ["quiz", "tetris", "../snake"] {
+            let refused = config.game_keys(Some(id)).unwrap_err().to_string();
+            assert!(refused.contains("with server: before"), "{refused}");
+        }
     }
 
     #[test]

@@ -89,10 +89,17 @@ enum Command {
     Languages,
     /// Hash a password read from stdin, for INNBY_ADMIN_PASSWORD_HASH or INNBY_ADMIN_USERS.
     HashPassword,
-    /// Print the key a game's server sends its scores with (see docs/games.md).
+    /// Print the key a game's server sends its scores with, or put it in a file (see
+    /// docs/games.md).
     GameKey {
-        /// The game's id in INNBY_GAMES, e.g. "snake".
-        game: String,
+        /// The game's id in INNBY_GAMES, e.g. "snake". With --dir it can be left out, for
+        /// the keys of all those with a server at INNBY_GAMES_URL.
+        #[arg(required_unless_present = "dir")]
+        game: Option<String>,
+        /// Write each key to a file in this folder, named by the game's id, rather than
+        /// print it.
+        #[arg(long)]
+        dir: Option<std::path::PathBuf>,
     },
 }
 
@@ -189,13 +196,18 @@ async fn run() -> anyhow::Result<()> {
             }
             Ok(())
         }
-        Command::GameKey { game } => {
+        Command::GameKey { game, dir } => {
             let config = Config::from_env()?;
-            anyhow::ensure!(
-                config.games.find(&game).is_some_and(|game| game.server),
-                "INNBY_GAMES has no game {game:?} with server: before its name"
-            );
-            println!("{}", config.link_key.game_key(&game));
+            for (id, key) in config.game_keys(game.as_deref())? {
+                match &dir {
+                    None => println!("{key}"),
+                    Some(dir) => {
+                        let file = dir.join(id);
+                        std::fs::write(&file, key)
+                            .with_context(|| format!("writing {}", file.display()))?;
+                    }
+                }
+            }
             Ok(())
         }
         Command::Languages => {

@@ -300,8 +300,12 @@ WebAssembly can do the same.
 
 `innby game-key {id}` prints it. It's derived from `INNBY_LINK_KEY` and the game's id,
 so Innby keeps nothing new, and changing the link key changes every game's key. The
-game's server needs it, and nothing else does: keep it in a Secret, as
-`INNBY_GAME_KEY_{ID}` for `games/serve.js` (`INNBY_GAME_KEY_SNAKE`).
+game's server needs it, and nothing else does. `games/serve.js` takes it as
+`INNBY_GAME_KEY_{ID}` (`INNBY_GAME_KEY_SNAKE`).
+
+`innby game-key --dir {folder} {id}` writes it to a file there instead, named by the game's
+id, and without an id writes those of all the games with a server at `INNBY_GAMES_URL`.
+`games/serve.js` reads them from the folder in `INNBY_GAME_KEYS_DIR`.
 
 ### Innby's internal API
 
