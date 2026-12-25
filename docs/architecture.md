@@ -205,6 +205,7 @@ Postgres links them.
 | `innby mailer` | Deployment, 1 replica | Sends the mail queued in the database, over SMTP | the database, the link key, SMTP |
 | `innby janitor` | CronJob, hourly | Deletes what the retention rules say is due | the database |
 | `innby migrate` | init container of `serve` | Brings the database schema up to date | the database |
+| `innby game-key --dir DIR [GAME]` | init container of the games | Works out the keys the games send their scores with, a file for each ([games.md](games.md)) | the link key |
 | `innby invite [--event ID] NAME [MAX]` | by hand | Makes an invitation and prints its link | the database, the link key |
 | `innby event list`, `export ID`, `import FILE` | by hand | Lists events, prints one as an event file, or makes one from a file | the database |
 | `innby hash-password` | by hand | Hashes a host's password, read from stdin | nothing |

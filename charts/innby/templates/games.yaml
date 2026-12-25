@@ -2,6 +2,7 @@
 {{- $ctx := dict "root" . "component" "games" }}
 {{- $url := include "innby.gamesUrl" . }}
 {{- $keys := .Values.games.keys }}
+{{- $given := or $keys.existingSecret $keys.values }}
 # The example games (docs/games.md): their pages, and the servers of those that work
 # their scores out, which send them to the site's internal port.
 apiVersion: apps/v1
@@ -24,12 +25,24 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       annotations:
+        {{- if $given }}
         checksum/keys: {{ toJson $keys | sha256sum }}
+        {{- else }}
+        checksum/keys: {{ list .Values.secrets.linkKey (include "innby.gamesList" .) .Values.extraConfig | toJson | sha256sum }}
+        {{- end }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
       {{- include "innby.podSpec" . | nindent 6 }}
+      {{- if not $given }}
+      initContainers:
+        {{- include "innby.gameKeysInit" (dict "root" .) | nindent 8 }}
+      volumes:
+        # In memory, as a Secret's would be.
+        - name: keys
+          emptyDir: { medium: Memory, sizeLimit: 1Mi }
+      {{- end }}
       containers:
         - name: games
           image: {{ include "innby.gamesImage" . }}
@@ -39,10 +52,16 @@ spec:
             - { name: INNBY_URL, value: {{ include "innby.siteUrl" . | quote }} }
             - name: INNBY_INTERNAL_URL
               value: {{ printf "http://%s:8083" (include "innby.component" (dict "root" . "component" "internal")) | quote }}
-          {{- if or $keys.existingSecret $keys.values }}
+            {{- if not $given }}
+            - { name: INNBY_GAME_KEYS_DIR, value: /keys }
+            {{- end }}
+          {{- if $given }}
           envFrom:
             - secretRef:
                 name: {{ include "innby.gamesKeysSecret" . }}
+          {{- else }}
+          volumeMounts:
+            - { name: keys, mountPath: /keys, readOnly: true }
           {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}

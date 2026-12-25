@@ -1,5 +1,5 @@
 # Cilium's network policies, with the admin UI on its own hostname, single sign-on and
-# games.
+# games, the examples' keys worked out as they start.
 siteUrl: https://fest.example.com
 controller: { name: Kari Nordmann, email: kari@example.com }
 database: { existingSecret: innby-postgres-app }
@@ -19,7 +19,6 @@ ciliumNetworkPolicy:
 games:
   enabled: true
   url: https://games.example.com
-  keys: { existingSecret: innby-games-keys }
   internal:
     enabled: true
     podLabels: { app.kubernetes.io/name: innby-games }

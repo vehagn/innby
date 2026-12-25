@@ -182,6 +182,22 @@ chart:
     for pods in "component: games" "name: innby-arena" "name: more-games"; do
       [[ "$let_in" == *"$pods"* ]] || { echo "expected the site to let in $pods" >&2; exit 1; }
     done
+    # Games' keys are worked out where none are given, and only the init container that does
+    # it gets the link key, which signs every guest's link.
+    keys() {
+      helm template innby "$chart" --values "$chart/ci/minimal-values.yaml" \
+        --set games.enabled=true --set games.url=https://games.example.com "$@" \
+        --show-only templates/games.yaml
+    }
+    link_keys() { grep -c 'key: INNBY_LINK_KEY' || true; }
+    [[ "$(keys | sed -n '/^      initContainers:/,/^      containers:/p' | link_keys)" == 1 ]] \
+      || { echo "expected an init container with the link key for the games" >&2; exit 1; }
+    [[ "$(keys | sed '/^      initContainers:/,/^      containers:/d' | link_keys)" == 0 ]] \
+      || { echo "expected no game to get the link key" >&2; exit 1; }
+    given="$(keys --set games.keys.existingSecret=keys)"
+    [[ "$given" != *initContainers* && "$(grep -c 'name: keys$' <<< "$given")" == 1 ]] \
+      || { echo "expected the keys given to be used, and none worked out" >&2; exit 1; }
+    echo "The chart works out the games' keys that aren't given, and keeps the link key from the games."
     operator() {
       local expected="$1"
       shift

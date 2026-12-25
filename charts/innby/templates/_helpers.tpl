@@ -295,7 +295,22 @@ those named. */}}
 {{- end }}
 {{- end }}
 
-{{/* The Secret with the games' keys. */}}
+{{/* An init container that works games' keys out from the link key, as `innby game-key`
+does, into the volume `keys`: a file for each, named by its game's id. It alone gets the
+link key, never the game's own container. */}}
+{{- define "innby.gameKeysInit" -}}
+- name: game-keys
+  {{- include "innby.container" .root | nindent 2 }}
+  args: [game-key, --dir, /keys]
+  env:
+    {{- include "innby.secretEnv" (dict "root" .root "key" "INNBY_LINK_KEY") | nindent 4 }}
+  volumeMounts:
+    - { name: keys, mountPath: /keys }
+  resources:
+    {{- toYaml .root.Values.web.resources | nindent 4 }}
+{{- end }}
+
+{{/* The Secret with the games' keys, when they're given rather than worked out. */}}
 {{- define "innby.gamesKeysSecret" -}}
 {{- default (include "innby.component" (dict "root" . "component" "games")) .Values.games.keys.existingSecret }}
 {{- end }}

@@ -152,28 +152,22 @@ hostname of their own, never the site's:
 games:
   enabled: true
   url: https://games.example.com
-  keys:
-    existingSecret: innby-games-keys
 ```
 
 The chart then runs them (`{release}-games`), routes `games.url` to them with the site's
 routes or Ingresses, lists them for Innby, and opens the site's internal port, 8083, to
 their pods alone: they work the scores out, and send them there through the
-`{release}-internal` Service. Each game needs its key, from `innby game-key {id}`,
-which proves the game's server to Innby, so keep them in a Secret. Without its key, a game
-plays but keeps no scores.
+`{release}-internal` Service. Hosts turn games on per event in the admin UI.
 
-```sh
-kubectl create secret generic innby-games-keys \
-  --from-literal=INNBY_GAME_KEY_REACTION="$(innby game-key reaction)" \
-  --from-literal=INNBY_GAME_KEY_SNAKE="$(innby game-key snake)" \
-  --from-literal=INNBY_GAME_KEY_TETRIS="$(innby game-key tetris)" \
-  --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)" \
-  --from-literal=INNBY_GAME_KEY_SPOT="$(innby game-key spot)"
-```
+Each game has a key, which proves its server to Innby. There's none to make: it comes from
+the link key, and an init container with Innby's own image works it out as the game's pod
+starts, and leaves it in a volume in memory. Only that container is given the link key; the
+game gets no key but its own. After changing the link key in a Secret of your own, restart
+the games as well as Innby.
 
-or give them as `games.keys.values` (`snake: …`), which go into one the chart makes. Hosts
-turn games on per event in the admin UI.
+Up to 0.16 the keys had to be made by hand. Those you gave, in `games.keys`, go on being
+used, so an upgrade changes nothing. To be rid of them, take `games.keys` out of your values,
+and once the pods have restarted, delete the Secret.
 
 ### Arena
 

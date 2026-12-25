@@ -305,7 +305,9 @@ game's server needs it, and nothing else does. `games/serve.js` takes it as
 
 `innby game-key --dir {folder} {id}` writes it to a file there instead, named by the game's
 id, and without an id writes those of all the games with a server at `INNBY_GAMES_URL`.
-`games/serve.js` reads them from the folder in `INNBY_GAME_KEYS_DIR`.
+`games/serve.js` reads them from the folder in `INNBY_GAME_KEYS_DIR`. The chart runs that in
+an init container, with Innby's image and the link key, so that nobody has to copy keys
+about, and the games are never near the link key.
 
 ### Innby's internal API
 
@@ -341,23 +343,12 @@ sending a score for such a game to the public API gets a 403.
 The examples come as an image, `ghcr.io/vehagn/innby-games`, which CI builds with each of
 Innby's (`just games-image` writes it locally): `games/`, with the Rust games built, on
 Google's distroless Node.js, as one layer more. The chart runs it with `games.enabled`,
-on its own hostname (`games.url`), with each game's key from a Secret:
-
-```sh
-kubectl create secret generic innby-games-keys \
-  --from-literal=INNBY_GAME_KEY_REACTION="$(innby game-key reaction)" \
-  --from-literal=INNBY_GAME_KEY_SNAKE="$(innby game-key snake)" \
-  --from-literal=INNBY_GAME_KEY_TETRIS="$(innby game-key tetris)" \
-  --from-literal=INNBY_GAME_KEY_BALLOON="$(innby game-key balloon)" \
-  --from-literal=INNBY_GAME_KEY_SPOT="$(innby game-key spot)"
-```
+on its own hostname (`games.url`), and works each game's key out as the pod starts:
 
 ```yaml
 games:
   enabled: true
   url: https://games.example.com
-  keys:
-    existingSecret: innby-games-keys
 ```
 
 The site's pods then open 8083 behind the `{release}-internal` Service, the chart's
@@ -371,7 +362,9 @@ of its own, which comes with Innby's and is turned on with `arena.enabled`
 
 For a games server of your own, run it in the release's namespace with labels of its
 own, list its games in `extraConfig`, or in `games.list` with the examples, and set
-`games.internal.enabled` with those labels in `games.internal.podLabels`.
+`games.internal.enabled` with those labels in `games.internal.podLabels`. Give it its keys
+from a Secret, or with an init container like the chart's (`innby.gameKeysInit` in its
+`_helpers.tpl`).
 
 ## How Innby keeps scores
 

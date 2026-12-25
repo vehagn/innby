@@ -110,9 +110,10 @@ games:
   resources:
     requests: { cpu: 10m, memory: 32Mi }
     limits: { memory: 128Mi }
-  # Each game server's key, from `innby game-key {id}`, as INNBY_GAME_KEY_{ID}: a Secret
-  # you made, or the keys here, by game, which go into one the chart makes. A game
-  # without its key plays, but keeps no scores.
+  # Leave these empty, and an init container works each game's key out from the link key as
+  # the pod starts. Keys given here are used instead: a Secret you made, with each as
+  # INNBY_GAME_KEY_{ID}, from `innby game-key {id}`, or the keys themselves, by game, which
+  # go into one the chart makes. Then a game without its key plays, but keeps no scores.
   keys:
     existingSecret: ""
     values: {}
