@@ -8,16 +8,35 @@ use crate::{
 };
 
 #[sqlx::test]
-async fn a_guest_who_is_coming_can_add_the_event_to_their_calendar(db: PgPool) {
+async fn a_guest_who_may_come_can_add_the_event_to_their_calendar(db: PgPool) {
     let site = Site::new(db);
     let (invite, link) = site.invite("Kari Nordmann", 2).await;
     let t = en();
     let page = format!("/r/{link}?lang=en");
     let calendar = format!("/r/{link}/event.ics?lang=en");
 
-    // Not before they say they're coming.
+    // Before they answer, beside the time, and with the link below the answer's form,
+    // where they're told who could use it.
     let html = body(site.get(&page).await).await;
-    assert!(!html.contains(&escape(&t.add_to_calendar)));
+    assert!(html.contains(&format!(r#"href="{calendar}""#)), "{html}");
+    let with_link = format!("{calendar}&link=yes");
+    assert!(html.contains(&escape(&with_link)), "{html}");
+    assert!(html.contains(&escape(&t.calendar_keep_link)), "{html}");
+
+    // Not once they've said they can't come.
+    rsvp::respond(
+        &site.db,
+        invite.id,
+        rsvp::Response::Declined,
+        Lang::EN,
+        crate::web::PRIVACY_VERSION,
+    )
+    .await
+    .unwrap();
+    let html = body(site.get(&page).await).await;
+    assert!(!html.contains(&escape(&t.add_to_calendar)), "{html}");
+    let you = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
+    assert!(!you.contains(&escape(&with_link)), "{you}");
 
     rsvp::respond(
         &site.db,
@@ -47,7 +66,6 @@ async fn a_guest_who_is_coming_can_add_the_event_to_their_calendar(db: PgPool) {
 
     // Unless they ask for the way back to their page, as Update answer offers it.
     let you = body(site.get(&format!("/r/{link}/you?lang=en")).await).await;
-    let with_link = format!("{calendar}&link=yes");
     assert!(you.contains(&escape(&with_link)), "{you}");
     let file = body(site.get(&with_link).await).await;
     let unfolded = file.replace("\r\n ", "");

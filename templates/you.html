@@ -50,7 +50,7 @@
 
 {#- The file the Event tab offers holds the event alone; this one the way back here too,
     for a guest who chooses it, knowing who sees their calendar. #}
-{% if attending %}
+{% if self.offers_calendar() %}
 <section class="card" aria-labelledby="calendar-heading">
   <h2 id="calendar-heading">{{ t.calendar_heading }}</h2>
   <p>{{ t.calendar_with_link_text }}</p>

@@ -120,6 +120,12 @@ impl<'a> YouPage<'a> {
             error: None,
         }
     }
+
+    /// Whether they're offered the event for their calendar: unless they've said they
+    /// can't come, or answers have closed without their saying they will.
+    fn offers_calendar(&self) -> bool {
+        self.attending || (self.accepts_answers && !self.declined)
+    }
 }
 
 impl FormPage for YouPage<'_> {

@@ -95,6 +95,8 @@ pub struct Messages {
     pub calendar_heading: String,
     pub calendar_with_link_text: String,
     pub calendar_with_link: String,
+    /// Below the answer's form, before the guest has answered, ahead of `calendar_with_link`.
+    pub calendar_keep_link: String,
     /// In that file, after the event's own text: "{link}" to the guest's page.
     pub calendar_link: String,
     /// The link beside where the event is, and what it does, in a tooltip.

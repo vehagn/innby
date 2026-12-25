@@ -20,7 +20,7 @@ explains why it's built this way, and [development.md](development.md) how to wo
 
 **A guest** opens their personal link (`/r/{link}`). Nothing else is needed: no account,
 no password, no e-mail address. Their pages are tabs, each a page of its own under the
-link: **Event** (the event, its calendar file once they're coming, the answer, and
+link: **Event** (the event, its calendar file unless they can't come, the answer, and
 below it the message board when it's on for guests), **Guest list**, **Games** when the
 event offers any, and **Update answer** (the answer's form again, name, e-mail, this
 device, their data). Until they've answered, the Event tab is the answer's form: how
@@ -39,9 +39,10 @@ they're one person, with nothing picked or answered. There they:
 - choose how their name shows on the guest list: in full, as first name and initial, or
   not at all;
 - see the guest list, on a page of its own (`/r/{link}/guests`);
-- once coming, add the event to their calendar, as a file (`/r/{link}/event.ics`) with
-  the event alone in it, never their name or link; an event with no set end lasts three
-  hours there;
+- unless they've said they can't come, add the event to their calendar, as a file
+  (`/r/{link}/event.ics`) with the event alone in it, never their name or link, unless
+  they choose a file with their link (below the answer's form before they answer, on
+  Update answer after); an event with no set end lasts three hours there;
 - optionally add an e-mail address, to get reminders and their link by mail;
 - optionally have the device remember them, so the front page leads back here
   ([below](#the-front-page-and-remembered-devices));

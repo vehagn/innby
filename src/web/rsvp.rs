@@ -149,7 +149,7 @@ pub(super) struct RsvpPage<'a> {
     rsvp: &'a Rsvp,
     /// The guest's current answer, e.g. "I'm coming · 3 people".
     status: String,
-    /// Whether they're coming, and so are offered the event for their calendar.
+    /// Whether they're coming: the answer's button shows which is theirs.
     attending: bool,
     /// Whether they've said they aren't: the answer's button shows which is theirs.
     declined: bool,
@@ -228,6 +228,12 @@ impl<'a> RsvpPage<'a> {
     /// Whether the guest has answered, coming or not.
     fn answered(&self) -> bool {
         self.attending || self.declined
+    }
+
+    /// Whether they're offered the event for their calendar: unless they've said they
+    /// can't come, or answers have closed without their saying they will.
+    fn offers_calendar(&self) -> bool {
+        self.attending || (self.accepts_answers && !self.declined)
     }
 
     /// Whether the answer's form gives way to a link to it on Update answer. Once the
