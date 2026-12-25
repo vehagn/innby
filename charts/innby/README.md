@@ -19,7 +19,7 @@ filesystem and no API token, so they fit the `restricted` Pod Security Standard.
 ## Install
 
 ```bash
-helm install innby oci://ghcr.io/vehagn/charts/innby --version 0.15.0 \
+helm install innby oci://ghcr.io/vehagn/charts/innby --version 0.16.0 \
   --namespace innby --create-namespace --values my-values.yaml
 ```
 
