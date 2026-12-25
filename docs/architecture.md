@@ -97,7 +97,7 @@ fits on a phone. The pages are:
   one of them, such as one that was made up. Every host of the event may play them from
   here too: once they choose to, each game has a link with a score token of theirs, and
   their scores are ranked with the guests', signed with their name and role, as
-  "Hagen (Editor)", until they stop playing, which deletes them.
+  "Hagen (Editor)", until they delete them, which takes their name off too.
 - **Board:** what the event's message board is, and while there is one, its posts, with
   every guest's name in full, to post and reply as a host, vote, or delete any post. A
   host's post is signed with their name (below) and their role for the event when they

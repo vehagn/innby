@@ -307,7 +307,7 @@ async fn every_host_of_an_event_plays_its_games(db: PgPool) {
         "{html}"
     );
 
-    // Stopping deletes their scores.
+    // Deleting their scores takes them off the table.
     let response = viewer.post(&leave, "").await;
     assert_eq!(location(&response), games_tab);
     assert!(
