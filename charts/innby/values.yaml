@@ -136,8 +136,8 @@ arena:
   enabled: false
   # Where guests reach it: a hostname of its own, e.g. https://arena.example.com.
   url: ""
-  # Its key, from `innby game-key arena`: a Secret you made, which has it as
-  # INNBY_GAME_KEY_ARENA, or the key itself.
+  # Its key, worked out as the pod starts when these are empty, as the example games' are.
+  # Or a Secret you made, which has it as INNBY_GAME_KEY_ARENA, or the key itself.
   key:
     existingSecret: ""
     value: ""

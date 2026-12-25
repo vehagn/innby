@@ -297,11 +297,11 @@ those named. */}}
 
 {{/* An init container that works games' keys out from the link key, as `innby game-key`
 does, into the volume `keys`: a file for each, named by its game's id. It alone gets the
-link key, never the game's own container. */}}
+link key, never the game's own container. Of the `game` named, or else those at games.url. */}}
 {{- define "innby.gameKeysInit" -}}
 - name: game-keys
   {{- include "innby.container" .root | nindent 2 }}
-  args: [game-key, --dir, /keys]
+  args: [game-key, --dir, /keys{{ with .game }}, {{ . }}{{ end }}]
   env:
     {{- include "innby.secretEnv" (dict "root" .root "key" "INNBY_LINK_KEY") | nindent 4 }}
   volumeMounts:

@@ -170,11 +170,10 @@ chart:
     fails --set games.enabled=true --set games.url=https://fest.example.com/games
     fails --set games.internal.enabled=true --set ciliumNetworkPolicy.enabled=true \
       --set ciliumNetworkPolicy.ingressFromEntities[0]=ingress
-    arena=(--set arena.enabled=true --set arena.key.value=key)
+    arena=(--set arena.enabled=true)
     fails "${arena[@]}"
     fails "${arena[@]}" --set arena.url=https://fest.example.com
     fails "${arena[@]}" --set arena.url=https://arena.example.com --set fullnameOverride=party
-    fails --set arena.enabled=true --set arena.url=https://arena.example.com
     echo "The chart refuses the settings that can't work."
     # The site's policy lets in the chart's own games, Arena and those named.
     let_in="$(helm template innby "$chart" --values "$chart/ci/everything-values.yaml" \
@@ -182,20 +181,21 @@ chart:
     for pods in "component: games" "name: innby-arena" "name: more-games"; do
       [[ "$let_in" == *"$pods"* ]] || { echo "expected the site to let in $pods" >&2; exit 1; }
     done
-    # Games' keys are worked out where none are given, and only the init container that does
-    # it gets the link key, which signs every guest's link.
+    # Games' keys are worked out where none are given, and only the init containers that do
+    # it get the link key, which signs every guest's link.
     keys() {
       helm template innby "$chart" --values "$chart/ci/minimal-values.yaml" \
-        --set games.enabled=true --set games.url=https://games.example.com "$@" \
-        --show-only templates/games.yaml
+        --set games.enabled=true --set games.url=https://games.example.com \
+        --set arena.enabled=true --set arena.url=https://arena.example.com "$@" \
+        --show-only templates/games.yaml --show-only templates/arena.yaml
     }
     link_keys() { grep -c 'key: INNBY_LINK_KEY' || true; }
-    [[ "$(keys | sed -n '/^      initContainers:/,/^      containers:/p' | link_keys)" == 1 ]] \
-      || { echo "expected an init container with the link key for the games" >&2; exit 1; }
+    [[ "$(keys | sed -n '/^      initContainers:/,/^      containers:/p' | link_keys)" == 2 ]] \
+      || { echo "expected an init container with the link key for the games, and one for Arena" >&2; exit 1; }
     [[ "$(keys | sed '/^      initContainers:/,/^      containers:/d' | link_keys)" == 0 ]] \
       || { echo "expected no game to get the link key" >&2; exit 1; }
-    given="$(keys --set games.keys.existingSecret=keys)"
-    [[ "$given" != *initContainers* && "$(grep -c 'name: keys$' <<< "$given")" == 1 ]] \
+    given="$(keys --set games.keys.existingSecret=keys --set arena.key.existingSecret=keys)"
+    [[ "$given" != *initContainers* && "$(grep -c 'name: keys$' <<< "$given")" == 2 ]] \
       || { echo "expected the keys given to be used, and none worked out" >&2; exit 1; }
     echo "The chart works out the games' keys that aren't given, and keeps the link key from the games."
     operator() {

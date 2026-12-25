@@ -1,0 +1,8 @@
+{{- if .Values.arena.enabled }}
+{{- /* Arena's own chart has the rest of it, and what's in its Deployment too, but can't see
+Innby's image and Secret, which work its key out as it starts. */}}
+{{- include "innby-arena.deployment" (dict
+      "arena" .Subcharts.arena
+      "keyInit" (include "innby.gameKeysInit" (dict "root" . "game" "arena"))
+      "linkKey" .Values.secrets.linkKey) }}
+{{- end }}

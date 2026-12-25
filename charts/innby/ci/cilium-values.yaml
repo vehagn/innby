@@ -1,5 +1,5 @@
 # Cilium's network policies, with the admin UI on its own hostname, single sign-on and
-# games, the examples' keys worked out as they start.
+# games, whose keys are worked out as they start.
 siteUrl: https://fest.example.com
 controller: { name: Kari Nordmann, email: kari@example.com }
 database: { existingSecret: innby-postgres-app }
@@ -25,5 +25,4 @@ games:
 arena:
   enabled: true
   url: https://arena.example.com
-  key: { existingSecret: innby-games-keys }
   ciliumNetworkPolicy: { enabled: true }

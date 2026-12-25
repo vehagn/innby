@@ -165,9 +165,9 @@ starts, and leaves it in a volume in memory. Only that container is given the li
 game gets no key but its own. After changing the link key in a Secret of your own, restart
 the games as well as Innby.
 
-Up to 0.16 the keys had to be made by hand. Those you gave, in `games.keys`, go on being
-used, so an upgrade changes nothing. To be rid of them, take `games.keys` out of your values,
-and once the pods have restarted, delete the Secret.
+Up to 0.16 the keys had to be made by hand. Those you gave, in `games.keys` or `arena.key`,
+go on being used, so an upgrade changes nothing. To be rid of them, take `games.keys` and
+`arena.key` out of your values, and once the pods have restarted, delete the Secret.
 
 ### Arena
 
@@ -179,14 +179,15 @@ comes with this one and is off until you turn it on:
 ```yaml
 arena:
   enabled: true
-  url: https://arena.example.com          # a hostname of its own, never the site's
-  key: { existingSecret: innby-games-keys }   # INNBY_GAME_KEY_ARENA, from innby game-key arena
+  url: https://arena.example.com   # a hostname of its own, never the site's
   httpRoute:
     enabled: true
     parentRefs: [{ name: external, namespace: gateway }]
 ```
 
-This chart then lists it for Innby and lets its pods send scores. The rest is that chart's:
+This chart then lists it for Innby, works its key out and lets its pods send scores. Its
+pod starts with Innby's image for that, so it restarts with each release of Innby, and
+matches being played then are lost. The rest is that chart's:
 it doesn't go by the routes, Ingresses and network policies set for Innby, so set those it
 should have under `arena` too. It gives the game 1 GB, for eight matches at once.
 [Its values](https://github.com/vehagn/innby-arena/blob/main/charts/innby-arena/values.yaml)
