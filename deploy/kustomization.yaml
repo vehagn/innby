@@ -20,5 +20,5 @@ helmCharts:
     namespace: innby
     # The chart is released with the app, under the same version. `just release` keeps
     # this one up to date; the copy in vehagn/homelab says what's running.
-    version: 0.16.0
+    version: 0.17.0
     valuesFile: values.yaml
