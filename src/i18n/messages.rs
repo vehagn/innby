@@ -556,8 +556,8 @@ pub struct AdminMessages {
     pub games_play: String,
     pub games_play_hint: String,
     pub games_join: String,
+    /// Takes the host off the tables too: their name is only there beside their scores.
     pub games_leave: String,
-    pub games_leave_hint: String,
     /// Deleting "{name}"'s score, for screen readers; it starts with `delete`.
     pub games_delete_score: String,
 

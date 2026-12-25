@@ -545,8 +545,7 @@ games_play_hint = """
 Spill selv. Den beste poengsummen din i hvert spill står på resultatlisten, som \
 gjestene også ser, signert {name}."""
 games_join = "Spill spillene"
-games_leave = "Slutt å spille"
-games_leave_hint = "Tar deg av resultatlistene, og sletter resultatene dine."
+games_leave = "Slett resultatene mine"
 games_delete_score = "Slett resultatet til {name}"
 
 board = "Tavle"

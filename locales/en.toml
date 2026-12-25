@@ -563,8 +563,7 @@ games_play_hint = """
 Play the games yourself. Your best score in each is on its high score table, which \
 guests see too, signed {name}."""
 games_join = "Play the games"
-games_leave = "Stop playing"
-games_leave_hint = "Takes you off the high score tables, and deletes your scores."
+games_leave = "Delete my scores"
 games_delete_score = "Delete the score of {name}"
 
 # Message board
