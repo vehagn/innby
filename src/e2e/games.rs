@@ -50,7 +50,7 @@ async fn a_host_plays_the_games_beside_the_guests(db: PgPool) {
         .expect("admin (Admin) 8.76 s")
         .expect("Kari Nordmann 9.87 s");
 
-    // Stopping takes the host off the table, and the old link no longer counts.
+    // Deleting their scores takes the host off the table, and the old link no longer counts.
     let old_link = host.link("Play Quick quiz");
     host.press(&a.games_leave)
         .await

@@ -6,7 +6,7 @@
 //! makes them a row of `game_host`, and then each game's link carries a score token of
 //! theirs, as a guest's page does with the guest's (`web::games`). Their scores are
 //! ranked with the guests', signed with their name and role, as "Hagen (Editor)", until
-//! they stop playing (`delete`), which deletes them.
+//! they delete them (`delete`), which stops them playing too.
 //!
 //! An admin may delete anyone's score in a game (`delete_score`), such as one that was
 //! made up.
